@@ -5,7 +5,6 @@ import {
   Bell,
   ChevronDown,
   ChevronLeft,
-  ChevronRight,
   Cpu,
   FileText,
   Info,
@@ -124,21 +123,24 @@ export function Sidebar({
   };
 
   const itemBase =
-    'group relative flex h-[38px] items-center rounded-[6px] font-heading text-[16px] font-semibold tracking-[-0.04em] transition-colors';
+    'group relative flex h-[38px] w-full items-center gap-[10px] rounded-[6px] px-[10px] font-heading text-[16px] font-semibold tracking-[-0.04em] transition-colors';
   const itemActive =
     'bg-white text-[#202027] shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#202027] dark:text-white';
   const itemInactive =
     'text-[#676D7C] hover:bg-white/60 hover:text-[#202027] dark:text-[#A3AEB3] dark:hover:bg-[#202027]/50 dark:hover:text-white';
 
+  const labelTransition = (isCollapsed: boolean) =>
+    `whitespace-nowrap transition-[opacity,transform] ease-out ${
+      isCollapsed
+        ? 'pointer-events-none -translate-x-1 opacity-0 duration-100'
+        : 'translate-x-0 opacity-100 duration-200 delay-75'
+    }`;
+
   const renderSidebarBody = (isCollapsed: boolean, isMobile = false) => (
-    <div className="flex h-full flex-col bg-[#F6F8FA] dark:bg-[#303237]">
-      {/* Brand header */}
-      <div
-        className={`flex items-center pt-[33px] ${
-          isCollapsed ? 'justify-center px-0' : 'justify-between px-6'
-        }`}
-      >
-        <div className="flex items-center gap-[10px]">
+    <div className="flex h-full flex-col overflow-x-hidden bg-[#F6F8FA] dark:bg-[#303237]">
+      {/* Brand header — fixed left padding so the logo never jumps */}
+      <div className="flex items-center justify-between px-6 pt-[33px]">
+        <div className="flex min-w-0 items-center gap-[10px]">
           <div
             className="flex size-[38px] shrink-0 items-center justify-center rounded-[6px]"
             style={{
@@ -147,42 +149,47 @@ export function Sidebar({
           >
             <img src={vyosLogoWhite} alt="VyOS" className="size-[28px]" />
           </div>
-          {!isCollapsed && (
-            <div className="min-w-0 leading-tight">
-              <div className="truncate font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#3A3E47] dark:text-white">
-                {routerData?.router.hostname ?? 'VyOS'}
-              </div>
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="truncate font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-                  {routerData?.router.versionLabel ?? '—'}
-                </span>
-                <button
-                  type="button"
-                  onClick={openBuildInfo}
-                  disabled={!routerData}
-                  aria-label={t('nav.showBuildInfo')}
-                  className="inline-flex size-4 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101] disabled:cursor-default disabled:opacity-40"
-                >
-                  <Info className="size-3.5" />
-                </button>
-              </div>
+          <div
+            aria-hidden={isCollapsed}
+            className={`min-w-0 overflow-hidden leading-tight ${labelTransition(isCollapsed)}`}
+          >
+            <div className="truncate font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#3A3E47] dark:text-white">
+              {routerData?.router.hostname ?? 'VyOS'}
             </div>
-          )}
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <span className="truncate font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+                {routerData?.router.versionLabel ?? '—'}
+              </span>
+              <button
+                type="button"
+                tabIndex={isCollapsed ? -1 : 0}
+                onClick={openBuildInfo}
+                disabled={!routerData}
+                aria-label={t('nav.showBuildInfo')}
+                className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101] disabled:cursor-default disabled:opacity-40"
+              >
+                <Info className="size-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
         {isMobile && (
           <button
             type="button"
             onClick={onCloseMobile}
             aria-label={t('common.closeMenu')}
-            className="flex size-8 items-center justify-center rounded-[6px] text-[#676D7C] hover:bg-white/70 dark:text-[#A3AEB3] dark:hover:bg-[#202027]"
+            className="flex size-8 shrink-0 items-center justify-center rounded-[6px] text-[#676D7C] hover:bg-white/70 dark:text-[#A3AEB3] dark:hover:bg-[#202027]"
           >
             <X className="size-5" />
           </button>
         )}
       </div>
 
-      {/* Navigation */}
-      <nav aria-label="Sidebar navigation" className="mt-[33px] flex-1 overflow-y-auto px-6 pb-6">
+      {/* Navigation — fixed px-6 so 88px - 48px = 40px centers 20px icons cleanly */}
+      <nav
+        aria-label="Sidebar navigation"
+        className="mt-[33px] flex-1 overflow-x-hidden overflow-y-auto px-6 pb-6"
+      >
         <div className="flex flex-col gap-2">
           {/* Dashboard */}
           <Tooltip>
@@ -191,14 +198,16 @@ export function Sidebar({
                 <Link
                   to="/"
                   onClick={isMobile ? onCloseMobile : undefined}
-                  className={`${itemBase} ${
-                    isCollapsed ? 'w-[40px] justify-center px-0' : 'w-full gap-[10px] px-[10px]'
-                  } ${isPathActive('/', true) ? itemActive : itemInactive}`}
+                  className={`${itemBase} overflow-hidden ${
+                    isPathActive('/', true) ? itemActive : itemInactive
+                  }`}
                 />
               }
             >
               <LayoutGrid className="size-5 shrink-0" />
-              {!isCollapsed && <span>{t('nav.dashboard')}</span>}
+              <span aria-hidden={isCollapsed} className={labelTransition(isCollapsed)}>
+                {t('nav.dashboard')}
+              </span>
             </TooltipTrigger>
             {isCollapsed && <TooltipContent side="right">{t('nav.dashboard')}</TooltipContent>}
           </Tooltip>
@@ -211,23 +220,39 @@ export function Sidebar({
                   to="/alerts"
                   onClick={isMobile ? onCloseMobile : undefined}
                   className={`${itemBase} ${
-                    isCollapsed ? 'w-[40px] justify-center px-0' : 'w-full gap-[10px] px-[10px]'
+                    alertsCount > 0 && isCollapsed ? 'overflow-visible' : 'overflow-hidden'
                   } ${isPathActive('/alerts') ? itemActive : itemInactive}`}
                 />
               }
             >
               <Bell className="size-5 shrink-0" />
-              {!isCollapsed && <span className="flex-1">{t('nav.alerts')}</span>}
+              <span
+                aria-hidden={isCollapsed}
+                className={`flex-1 ${labelTransition(isCollapsed)}`}
+              >
+                {t('nav.alerts')}
+              </span>
               {alertsCount > 0 && (
-                <span
-                  className={
-                    isCollapsed
-                      ? 'absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#EB5757] px-1.5 font-heading text-[11px] font-semibold leading-none text-white'
-                      : 'mr-0.5 flex h-[18px] min-w-[20px] items-center justify-center rounded-full bg-[#EB5757] px-[7px] font-heading text-[12px] font-semibold leading-none text-white'
-                  }
-                >
-                  {alertsCount}
-                </span>
+                <>
+                  {/* Expanded inline badge */}
+                  <span
+                    aria-hidden={isCollapsed}
+                    className={`mr-0.5 flex h-[18px] min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#EB5757] px-[7px] font-heading text-[12px] font-semibold leading-none text-white transition-opacity ${
+                      isCollapsed ? 'pointer-events-none opacity-0 duration-100' : 'opacity-100 duration-200 delay-75'
+                    }`}
+                  >
+                    {alertsCount}
+                  </span>
+                  {/* Collapsed corner badge */}
+                  <span
+                    aria-hidden={!isCollapsed}
+                    className={`absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#EB5757] px-1.5 font-heading text-[11px] font-semibold leading-none text-white transition-opacity ${
+                      isCollapsed ? 'opacity-100 duration-200 delay-100' : 'pointer-events-none opacity-0 duration-75'
+                    }`}
+                  >
+                    {alertsCount}
+                  </span>
+                </>
               )}
             </TooltipTrigger>
             {isCollapsed && (
@@ -246,69 +271,81 @@ export function Sidebar({
             const isOpen = Boolean(expandedGroups[group.key] || hasActiveChild);
             const groupLabel = t(group.labelKey);
 
-            if (isCollapsed) {
-              return (
-                <Tooltip key={group.key}>
+            return (
+              <div key={group.key} className="flex flex-col">
+                <Tooltip>
                   <TooltipTrigger
                     render={
-                      <Link
-                        to={group.children[0].to}
-                        onClick={isMobile ? onCloseMobile : undefined}
-                        className={`${itemBase} w-[40px] justify-center px-0 ${
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isCollapsed && !isMobile) {
+                            setExpandedGroups((prev) => ({ ...prev, [group.key]: true }));
+                            onToggleCollapse();
+                            return;
+                          }
+                          toggleGroup(group.key);
+                        }}
+                        aria-expanded={!isCollapsed && isOpen}
+                        className={`${itemBase} cursor-pointer overflow-hidden ${
                           hasActiveChild ? itemActive : itemInactive
                         }`}
                       />
                     }
                   >
                     <Icon className="size-5 shrink-0" />
+                    <span
+                      aria-hidden={isCollapsed}
+                      className={`flex-1 text-left ${labelTransition(isCollapsed)}`}
+                    >
+                      {groupLabel}
+                    </span>
+                    <ChevronDown
+                      aria-hidden={isCollapsed}
+                      className={`size-4 shrink-0 text-[#FF9101] transition-[opacity,transform] duration-200 ${
+                        isCollapsed
+                          ? 'pointer-events-none opacity-0'
+                          : `opacity-100 delay-75 ${isOpen ? 'rotate-180' : ''}`
+                      }`}
+                    />
                   </TooltipTrigger>
-                  <TooltipContent side="right">{groupLabel}</TooltipContent>
+                  {isCollapsed && <TooltipContent side="right">{groupLabel}</TooltipContent>}
                 </Tooltip>
-              );
-            }
 
-            return (
-              <div key={group.key} className="flex flex-col">
-                <button
-                  type="button"
-                  onClick={() => toggleGroup(group.key)}
-                  aria-expanded={isOpen}
-                  className={`${itemBase} w-full cursor-pointer gap-[10px] px-[10px] ${
-                    hasActiveChild ? itemActive : itemInactive
+                {/* Animated submenu */}
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                    !isCollapsed && isOpen
+                      ? 'grid-rows-[1fr] opacity-100'
+                      : 'pointer-events-none grid-rows-[0fr] opacity-0'
                   }`}
                 >
-                  <Icon className="size-5 shrink-0" />
-                  <span className="flex-1 text-left">{groupLabel}</span>
-                  <ChevronDown
-                    className={`size-4 shrink-0 text-[#FF9101] transition-transform duration-150 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="mt-1 flex flex-col gap-0.5 pl-[37px]">
-                    {group.children.map((child) => {
-                      const active =
-                        child.to === '/routing'
-                          ? isPathActive('/routing', true)
-                          : isPathActive(child.to);
-                      return (
-                        <Link
-                          key={child.to}
-                          to={child.to}
-                          onClick={isMobile ? onCloseMobile : undefined}
-                          className={`flex h-[32px] items-center rounded-[6px] px-2.5 font-sans text-[14px] font-medium tracking-[-0.03em] transition-colors ${
-                            active
-                              ? 'bg-white text-[#202027] dark:bg-[#202027] dark:text-white'
-                              : 'text-[#676D7C] hover:text-[#202027] dark:text-[#A3AEB3] dark:hover:text-white'
-                          }`}
-                        >
-                          {t(child.labelKey)}
-                        </Link>
-                      );
-                    })}
+                  <div className="overflow-hidden">
+                    <div className="mt-1 flex flex-col gap-0.5 pl-[37px]">
+                      {group.children.map((child) => {
+                        const active =
+                          child.to === '/routing'
+                            ? isPathActive('/routing', true)
+                            : isPathActive(child.to);
+                        return (
+                          <Link
+                            key={child.to}
+                            to={child.to}
+                            tabIndex={!isCollapsed && isOpen ? 0 : -1}
+                            onClick={isMobile ? onCloseMobile : undefined}
+                            className={`flex h-[32px] items-center whitespace-nowrap rounded-[6px] px-2.5 font-sans text-[14px] font-medium tracking-[-0.03em] transition-colors ${
+                              active
+                                ? 'bg-white text-[#202027] dark:bg-[#202027] dark:text-white'
+                                : 'text-[#676D7C] hover:text-[#202027] dark:text-[#A3AEB3] dark:hover:text-white'
+                            }`}
+                          >
+                            {t(child.labelKey)}
+                          </Link>
+                        );
+                      })}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
@@ -320,14 +357,19 @@ export function Sidebar({
                 <Link
                   to="/interfaces"
                   onClick={isMobile ? onCloseMobile : undefined}
-                  className={`${itemBase} ${
-                    isCollapsed ? 'w-[40px] justify-center px-0' : 'w-full gap-[10px] px-[10px]'
-                  } ${isPathActive('/interfaces') ? itemActive : itemInactive}`}
+                  className={`${itemBase} overflow-hidden ${
+                    isPathActive('/interfaces') ? itemActive : itemInactive
+                  }`}
                 />
               }
             >
               <Cpu className="size-5 shrink-0" />
-              {!isCollapsed && <span className="truncate">{t('nav.interfaces')}</span>}
+              <span
+                aria-hidden={isCollapsed}
+                className={`truncate ${labelTransition(isCollapsed)}`}
+              >
+                {t('nav.interfaces')}
+              </span>
             </TooltipTrigger>
             {isCollapsed && <TooltipContent side="right">{t('nav.interfaces')}</TooltipContent>}
           </Tooltip>
@@ -339,14 +381,16 @@ export function Sidebar({
                 <Link
                   to="/logs"
                   onClick={isMobile ? onCloseMobile : undefined}
-                  className={`${itemBase} ${
-                    isCollapsed ? 'w-[40px] justify-center px-0' : 'w-full gap-[10px] px-[10px]'
-                  } ${isPathActive('/logs') ? itemActive : itemInactive}`}
+                  className={`${itemBase} overflow-hidden ${
+                    isPathActive('/logs') ? itemActive : itemInactive
+                  }`}
                 />
               }
             >
               <FileText className="size-5 shrink-0" />
-              {!isCollapsed && <span>{t('nav.logs')}</span>}
+              <span aria-hidden={isCollapsed} className={labelTransition(isCollapsed)}>
+                {t('nav.logs')}
+              </span>
             </TooltipTrigger>
             {isCollapsed && <TooltipContent side="right">{t('nav.logs')}</TooltipContent>}
           </Tooltip>
@@ -362,33 +406,35 @@ export function Sidebar({
               <Link
                 to="/system"
                 onClick={isMobile ? onCloseMobile : undefined}
-                className={`${itemBase} ${
-                  isCollapsed ? 'w-[40px] justify-center px-0' : 'w-full gap-[10px] px-[10px]'
-                } ${isPathActive('/system') ? itemActive : itemInactive}`}
+                className={`${itemBase} overflow-hidden ${
+                  isPathActive('/system') ? itemActive : itemInactive
+                }`}
               />
             }
           >
             <Settings className="size-5 shrink-0" />
-            {!isCollapsed && <span>{t('nav.system')}</span>}
+            <span aria-hidden={isCollapsed} className={labelTransition(isCollapsed)}>
+              {t('nav.system')}
+            </span>
           </TooltipTrigger>
           {isCollapsed && <TooltipContent side="right">{t('nav.system')}</TooltipContent>}
         </Tooltip>
       </nav>
 
-      {/* Collapse toggle (desktop only) */}
+      {/* Collapse toggle (desktop only) — stays centered in 88px with px-6 */}
       {!isMobile && (
-        <div className={`flex pb-[21px] ${isCollapsed ? 'justify-center' : 'justify-end px-6'}`}>
+        <div className="flex justify-end px-6 pb-[21px]">
           <button
             type="button"
             onClick={onToggleCollapse}
             aria-label={isCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
-            className="flex size-[40px] cursor-pointer items-center justify-center rounded-[6px] bg-white text-[#FF9101] shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-colors hover:bg-[#FFF8EF] dark:bg-[#202027] dark:hover:bg-[#2A2C34]"
+            className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-white text-[#FF9101] shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-colors hover:bg-[#FFF8EF] dark:bg-[#202027] dark:hover:bg-[#2A2C34]"
           >
-            {isCollapsed ? (
-              <ChevronRight className="size-5" />
-            ) : (
-              <ChevronLeft className="size-5" />
-            )}
+            <ChevronLeft
+              className={`size-5 transition-transform duration-250 ease-out ${
+                isCollapsed ? 'rotate-180' : 'rotate-0'
+              }`}
+            />
           </button>
         </div>
       )}
@@ -399,12 +445,12 @@ export function Sidebar({
     <>
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden shrink-0 transition-[width] duration-200 lg:block ${
+        className={`hidden shrink-0 overflow-x-hidden transition-[width] duration-250 ease-out lg:block ${
           collapsed ? 'w-[88px]' : 'w-[272px]'
         }`}
       >
         <div
-          className={`fixed inset-y-0 left-0 z-20 transition-[width] duration-200 ${
+          className={`fixed inset-y-0 left-0 z-20 overflow-x-hidden transition-[width] duration-250 ease-out ${
             collapsed ? 'w-[88px]' : 'w-[272px]'
           }`}
         >
