@@ -41,6 +41,10 @@
   --primary-active: #cc7400;
   --primary-edge: transparent;
   --primary-clip: border-box;
+  --accent: color-mix(in oklab, var(--primary) 16%, transparent);
+  --accent-foreground: #202027;
+  --selected: color-mix(in oklab, var(--primary) 20%, transparent);
+  --selected-hover: color-mix(in oklab, var(--primary) 26%, transparent);
   --muted: #f3f5f8;
   --muted-foreground: #676d7c;
   --destructive: #eb5757;
@@ -80,6 +84,10 @@
   --primary-active: #cc7400;
   --primary-edge: transparent;
   --primary-clip: border-box;
+  --accent: color-mix(in oklab, var(--primary) 22%, transparent);
+  --accent-foreground: #ffffff;
+  --selected: color-mix(in oklab, var(--primary) 26%, transparent);
+  --selected-hover: color-mix(in oklab, var(--primary) 34%, transparent);
   --muted: #303237;
   --muted-foreground: #a3aeb3;
   --destructive: #eb5757;
