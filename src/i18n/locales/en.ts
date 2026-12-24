@@ -203,7 +203,6 @@ const en = {
     storage: {
       filesystem: 'Filesystem',
       mountPoint: 'Mount Point',
-      filesystem: 'Filesystem',
       totalSize: 'Total Size',
       usedSpace: 'Used Space',
       availableSpace: 'Available Space',
@@ -227,6 +226,7 @@ const en = {
     searchPlaceholder: 'Type something here...',
     resultsCount: 'Results: {{filtered}} of {{total}} entries',
     filters: 'Filters',
+    closeFilters: 'Close Filters',
     clearFilters: 'Clear Filters',
     applyFilters: 'Set',
     sortingLabel: 'Sorting:',
@@ -258,7 +258,7 @@ const en = {
     blackhole: 'Blackhole',
     interfaceBadge: 'Interface',
     nextHopBadge: 'next-hop',
-    typeBadge: 'Type',
+    typeBadge: 'type',
     empty: 'No routes match your current filter.',
     emptyTableTitle: 'There are no routes',
     emptyTableDescription: 'There are no routes in this table, click the button below to add a route',
@@ -312,6 +312,7 @@ const en = {
       invalidMetric: 'Enter a number from 1 to 255',
       successTitle: 'New route created',
       successDesc: 'Route with address {{prefix}} successfully created',
+      helpTooltip: 'Enter an IPv4/IPv6 network prefix (e.g. 10.0.0.0/24), a next-hop IP, interface name, or Blackhole, and an optional metric (1–255).',
     },
     addTableModal: {
       title: 'Add new Table',

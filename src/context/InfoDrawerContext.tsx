@@ -1,10 +1,11 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import type { InfoDetailItem } from '@/api/types';
+import type { InfoDetailCardGroup, InfoDetailItem } from '@/api/types';
 
 export interface InfoDrawerPayload {
   title: string;
   subtitle?: string;
   items: InfoDetailItem[];
+  cardGroups?: InfoDetailCardGroup[];
 }
 
 interface InfoDrawerContextValue {

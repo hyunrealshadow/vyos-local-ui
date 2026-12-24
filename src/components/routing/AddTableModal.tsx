@@ -1,19 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, X } from 'lucide-react';
 import { Button } from '@unrealshadow/ui-kit/components/button';
 import {
   Dialog,
-  DialogBody,
   DialogContent,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
 } from '@unrealshadow/ui-kit/components/dialog';
-import { toast } from '@unrealshadow/ui-kit/components/sonner';
 import { WriteApiUnavailableError, vyosApi } from '@/api/client';
 import type { CreateRoutingTableInput } from '@/api/types';
+import { showRouteSuccessToast } from './RouteToast';
 import { RESERVED_TABLE_IDS } from './utils';
 
 interface AddTableModalProps {
@@ -30,16 +27,16 @@ export function AddTableModal({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  const [number, setNumber] = useState('');
   const [name, setName] = useState('');
+  const [number, setNumber] = useState('');
   const [touched, setTouched] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [cliFallback, setCliFallback] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setNumber('');
       setName('');
+      setNumber('');
       setTouched(false);
       setSubmitError(null);
       setCliFallback(null);
@@ -64,12 +61,13 @@ export function AddTableModal({
   const mutation = useMutation({
     mutationFn: (input: CreateRoutingTableInput) => vyosApi.createRoutingTable(input),
     onSuccess: (_data, input) => {
-      toast.success(t('routing.addTableModal.successTitle'), {
-        description: t('routing.addTableModal.successDesc', {
+      showRouteSuccessToast(
+        t('routing.addTableModal.successTitle'),
+        t('routing.addTableModal.successDesc', {
           number: input.tableId,
           name: input.name,
         }),
-      });
+      );
       void queryClient.invalidateQueries({ queryKey: ['routingTables'] });
       onOpenChange(false);
     },
@@ -106,104 +104,119 @@ export function AddTableModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-[4px] bg-white sm:max-w-[584px] dark:bg-[#202027]">
-        <form onSubmit={handleSubmit} className="contents">
-          <DialogHeader>
-            <DialogTitle className="font-heading text-[24px] font-semibold tracking-[-0.02em] text-[#202027] dark:text-white">
+      <DialogContent
+        showCloseButton={false}
+        className="overflow-visible rounded-[4px] border-0 bg-white p-0 shadow-[0_8px_32px_rgba(0,0,0,0.16)] ring-0 sm:max-w-[584px] dark:bg-[#202027] [&>div]:gap-0 [&>div]:p-0"
+      >
+        <form onSubmit={handleSubmit} className="relative flex flex-col">
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            aria-label={t('common.close')}
+            className="absolute top-7 right-6 flex size-8 cursor-pointer items-center justify-center rounded-full bg-[#F3F5F8] text-[#676D7C] transition-colors hover:bg-[#E7ECF1] hover:text-[#202027] sm:top-8 sm:right-10 dark:bg-[#303237] dark:text-[#A3AEB3] dark:hover:bg-[#3C3F47] dark:hover:text-white"
+          >
+            <X className="size-4" strokeWidth={2.25} />
+          </button>
+
+          <div className="px-6 pt-8 pb-8 sm:px-16 sm:pt-10 sm:pb-10">
+            <DialogTitle className="font-heading text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-[#303237] dark:text-white">
               {t('routing.addTableModal.title')}
             </DialogTitle>
-          </DialogHeader>
 
-          <DialogBody className="gap-5">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="table-number"
-                className="font-sans text-[13px] font-medium text-[#676D7C] dark:text-[#A3AEB3]"
-              >
-                {t('routing.addTableModal.numberLabel')}
-              </label>
-              <input
-                id="table-number"
-                type="number"
-                min={1}
-                max={255}
-                value={number}
-                onChange={(e) => setNumber(e.target.value)}
-                placeholder={t('routing.addTableModal.numberPlaceholder')}
-                className={`h-10 w-full rounded-[4px] border bg-white px-3 font-mono text-[13px] text-[#202027] placeholder:font-sans placeholder:text-[#A3AEB3] focus:border-[#FF9101] focus:outline-none focus:ring-2 focus:ring-[#FF9101]/25 dark:bg-[#303237] dark:text-white ${
-                  numberError
-                    ? 'border-[#EB5757]'
-                    : 'border-[#D5E0E7] dark:border-[#676D7C]/60'
-                }`}
-              />
-              {numberError && (
-                <p className="font-sans text-[12px] font-medium text-[#EB5757]">
-                  {numberError}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="table-name"
-                className="font-sans text-[13px] font-medium text-[#676D7C] dark:text-[#A3AEB3]"
-              >
-                {t('routing.addTableModal.nameLabel')}
-              </label>
-              <input
-                id="table-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t('routing.addTableModal.namePlaceholder')}
-                className={`h-10 w-full rounded-[4px] border bg-white px-3 font-sans text-[13px] text-[#202027] placeholder:text-[#A3AEB3] focus:border-[#FF9101] focus:outline-none focus:ring-2 focus:ring-[#FF9101]/25 dark:bg-[#303237] dark:text-white ${
-                  nameError
-                    ? 'border-[#EB5757]'
-                    : 'border-[#D5E0E7] dark:border-[#676D7C]/60'
-                }`}
-              />
-              {nameError && (
-                <p className="font-sans text-[12px] font-medium text-[#EB5757]">
-                  {nameError}
-                </p>
-              )}
-            </div>
-
-            {submitError && (
-              <div
-                role="alert"
-                className="flex flex-col gap-2 rounded-[4px] border border-[#EB5757]/30 bg-[#EB5757]/10 p-3 text-[13px] text-[#EB5757]"
-              >
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="mt-0.5 size-4 shrink-0" />
-                  <span>{submitError}</span>
-                </div>
-                {cliFallback && (
-                  <pre className="overflow-x-auto rounded-[4px] bg-[#202027] p-2.5 font-mono text-[12px] text-[#FFBF12]">
-                    {cliFallback}
-                  </pre>
+            <div className="mt-7 flex flex-col gap-5">
+              {/* Name FIRST (matches Penpot d0570498) */}
+              <div className="flex flex-col">
+                <label
+                  htmlFor="table-name"
+                  className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
+                >
+                  {t('routing.addTableModal.nameLabel')}
+                </label>
+                <input
+                  id="table-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t('routing.addTableModal.namePlaceholder')}
+                  className={`h-10 w-full rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
+                    nameError
+                      ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
+                      : 'border-[#D5E0E7] bg-white focus:border-2 focus:border-[#FF9101] focus:ring-[3px] focus:ring-[#FF9101]/20 dark:border-[#676D7C]/50 dark:bg-[#303237]'
+                  }`}
+                />
+                {nameError && (
+                  <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
+                    {nameError}
+                  </p>
                 )}
               </div>
-            )}
-          </DialogBody>
 
-          <DialogFooter className="border-t border-[#D5E0E7] pt-4 dark:border-[#303237]">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              className="h-9 rounded-[4px] border-[#A3AEB3] px-4 font-sans text-[14px] font-semibold text-[#303237] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white"
-            >
-              {t('routing.addTableModal.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              disabled={mutation.isPending}
-              className="h-9 rounded-[4px] bg-[#FF9101] px-5 font-sans text-[14px] font-semibold text-white hover:bg-[#E68200] disabled:opacity-60"
-            >
-              {t('routing.addTableModal.submit')}
-            </Button>
-          </DialogFooter>
+              {/* Number SECOND */}
+              <div className="flex flex-col">
+                <label
+                  htmlFor="table-number"
+                  className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
+                >
+                  {t('routing.addTableModal.numberLabel')}
+                </label>
+                <input
+                  id="table-number"
+                  type="number"
+                  min={1}
+                  max={255}
+                  value={number}
+                  onChange={(e) => setNumber(e.target.value)}
+                  placeholder={t('routing.addTableModal.numberPlaceholder')}
+                  className={`h-10 w-full rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
+                    numberError
+                      ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
+                      : 'border-[#D5E0E7] bg-white focus:border-2 focus:border-[#FF9101] focus:ring-[3px] focus:ring-[#FF9101]/20 dark:border-[#676D7C]/50 dark:bg-[#303237]'
+                  }`}
+                />
+                {numberError && (
+                  <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
+                    {numberError}
+                  </p>
+                )}
+              </div>
+
+              {submitError && (
+                <div
+                  role="alert"
+                  className="flex flex-col gap-2 rounded-[4px] border border-[#F65555]/30 bg-[#F65555]/10 p-3 text-[13px] text-[#F65555]"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                    <span>{submitError}</span>
+                  </div>
+                  {cliFallback && (
+                    <pre className="overflow-x-auto rounded-[4px] bg-[#202027] p-2.5 font-mono text-[12px] text-[#FFBF12]">
+                      {cliFallback}
+                    </pre>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex h-[96px] items-center justify-between border-t border-[#D5E0E7] px-6 sm:px-16 dark:border-[#303237]">
+            <div className="flex items-center gap-5">
+              <Button
+                type="submit"
+                disabled={mutation.isPending}
+                className="h-10 rounded-[4px] bg-[#FF9101] px-4 font-sans text-[16px] font-semibold tracking-[-0.02em] text-white hover:bg-[#E68200] disabled:opacity-60"
+              >
+                {t('routing.addTableModal.submit')}
+              </Button>
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                className="cursor-pointer bg-transparent p-0 font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#303237] transition-colors hover:text-[#FF9101] dark:text-[#D5E0E7] dark:hover:text-white"
+              >
+                {t('routing.addTableModal.cancel')}
+              </button>
+            </div>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

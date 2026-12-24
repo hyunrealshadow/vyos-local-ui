@@ -1,5 +1,10 @@
 import type { TFunction } from 'i18next';
-import type { InfoDetailItem, RouteEntry, RouteNexthop } from '@/api/types';
+import type {
+  InfoDetailCardGroup,
+  InfoDetailItem,
+  RouteEntry,
+  RouteNexthop,
+} from '@/api/types';
 
 export interface ProtocolOption {
   key: string;
@@ -67,7 +72,8 @@ export function filterRoutes(
   selectedProtocols: string[],
   search: string,
 ): RouteEntry[] {
-  const q = search.trim().toLowerCase();
+  const raw = search.trim().toLowerCase();
+  const q = raw.startsWith('host:') ? raw.slice(5).trim() : raw;
   const protoSet = selectedProtocols.length > 0 ? new Set(selectedProtocols) : null;
 
   return routes.filter((r) => {
@@ -156,7 +162,7 @@ export function buildRouteDetailItems(route: RouteEntry, t: TFunction): InfoDeta
   const display = (val: string | number | undefined | null) =>
     val === undefined || val === null || val === '' ? '—' : String(val);
 
-  const items: InfoDetailItem[] = [
+  return [
     { label: 'Prefix', labelKey: 'routing.drawerFields.prefix', value: route.prefix },
     {
       label: 'Prefix Len',
@@ -217,42 +223,87 @@ export function buildRouteDetailItems(route: RouteEntry, t: TFunction): InfoDeta
     },
     { label: 'Uptime', labelKey: 'routing.drawerFields.uptime', value: route.uptime },
   ];
+}
 
-  if (route.nexthops.length > 0) {
-    items.push({
-      label: 'Nexthops',
-      labelKey: 'routing.drawerFields.nexthopsSection',
-      value: `${route.nexthops.length}`,
-    });
+export function buildRouteNexthopCards(
+  route: RouteEntry,
+  t: TFunction,
+): InfoDetailCardGroup[] {
+  if (route.nexthops.length === 0) return [];
+  const boolText = (val?: boolean) =>
+    val ? t('routing.drawerFields.trueValue') : t('routing.drawerFields.falseValue');
 
-    route.nexthops.forEach((nh, idx) => {
-      const suffix = route.nexthops.length > 1 ? ` #${idx + 1}` : '';
-      const nhSummary = [
-        nh.flags !== undefined ? `${t('routing.drawerFields.nhFlags')}: ${nh.flags}` : null,
-        `${t('routing.drawerFields.nhFib')}: ${boolText(nh.fib)}`,
-        nh.ip ? `${t('routing.drawerFields.nhIp')}: ${nh.ip}` : null,
-        nh.blackhole ? t('routing.blackhole') : null,
-        nh.afi ? `${t('routing.drawerFields.nhAfi')}: ${nh.afi}` : null,
-        nh.interfaceIndex !== undefined
-          ? `${t('routing.drawerFields.nhIfIndex')}: ${nh.interfaceIndex}`
-          : null,
-        nh.interfaceName
-          ? `${t('routing.drawerFields.nhIfName')}: ${nh.interfaceName}`
-          : null,
-        `${t('routing.drawerFields.nhActive')}: ${boolText(nh.active)}`,
-        nh.weight !== undefined ? `${t('routing.drawerFields.nhWeight')}: ${nh.weight}` : null,
-      ]
-        .filter(Boolean)
-        .join('\n');
-
+  const cards: InfoDetailItem[][] = route.nexthops.map((nh) => {
+    const items: InfoDetailItem[] = [];
+    if (nh.flags !== undefined) {
       items.push({
-        label: `Nexthop${suffix}`,
-        value: nhSummary,
+        label: 'Flags',
+        labelKey: 'routing.drawerFields.nhFlags',
+        value: String(nh.flags),
       });
+    }
+    items.push({
+      label: 'FIB',
+      labelKey: 'routing.drawerFields.nhFib',
+      value: boolText(nh.fib),
     });
-  }
+    if (nh.ip) {
+      items.push({
+        label: 'IP',
+        labelKey: 'routing.drawerFields.nhIp',
+        value: nh.ip,
+      });
+    }
+    if (nh.blackhole) {
+      items.push({
+        label: 'Blackhole',
+        labelKey: 'routing.blackhole',
+        value: boolText(true),
+      });
+    }
+    if (nh.afi) {
+      items.push({
+        label: 'AFI',
+        labelKey: 'routing.drawerFields.nhAfi',
+        value: nh.afi,
+      });
+    }
+    if (nh.interfaceIndex !== undefined) {
+      items.push({
+        label: 'Interface Index',
+        labelKey: 'routing.drawerFields.nhIfIndex',
+        value: String(nh.interfaceIndex),
+      });
+    }
+    if (nh.interfaceName) {
+      items.push({
+        label: 'Interface Name',
+        labelKey: 'routing.drawerFields.nhIfName',
+        value: nh.interfaceName,
+      });
+    }
+    items.push({
+      label: 'Active',
+      labelKey: 'routing.drawerFields.nhActive',
+      value: boolText(nh.active),
+    });
+    if (nh.weight !== undefined) {
+      items.push({
+        label: 'Weight',
+        labelKey: 'routing.drawerFields.nhWeight',
+        value: String(nh.weight),
+      });
+    }
+    return items;
+  });
 
-  return items;
+  return [
+    {
+      heading: 'Nexthops:',
+      headingKey: 'routing.drawerFields.nexthopsSection',
+      cards,
+    },
+  ];
 }
 
 export function isValidIpv4(ip: string): boolean {

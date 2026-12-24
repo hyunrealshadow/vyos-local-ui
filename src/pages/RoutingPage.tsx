@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Plus } from 'lucide-react';
 import { Button } from '@unrealshadow/ui-kit/components/button';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import type { FamilyRoute } from '@/graphql/generated/graphql';
@@ -25,6 +25,7 @@ import { AddRouteModal } from '@/components/routing/AddRouteModal';
 import { AddTableModal } from '@/components/routing/AddTableModal';
 import {
   buildRouteDetailItems,
+  buildRouteNexthopCards,
   filterRoutes,
   sortRoutes,
   type SortField,
@@ -47,7 +48,6 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
   const [sort, setSort] = useState<SortState>({ field: 'prefix', dir: 'asc' });
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
-  const [compactMobile, setCompactMobile] = useState(false);
   const [addRouteOpen, setAddRouteOpen] = useState(false);
   const [addTableOpen, setAddTableOpen] = useState(false);
 
@@ -112,8 +112,8 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
   const handleSelectRoute = (route: RouteEntry) => {
     openDrawer({
       title: t('routing.drawerTitle'),
-      subtitle: `${route.prefix} (${route.protocol})`,
       items: buildRouteDetailItems(route, t),
+      cardGroups: buildRouteNexthopCards(route, t),
     });
   };
 
@@ -123,7 +123,15 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
+      <RoutingToolbar
+        selectedProtocols={selectedProtocols}
+        onToggleProtocol={handleToggleProtocol}
+        onSetProtocols={setSelectedProtocols}
+        search={search}
+        onSearchChange={setSearch}
+      />
+
       <RoutingTableTabs
         tables={tables}
         activeTableId={activeTableId}
@@ -132,20 +140,14 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
         onOpenAddRoute={() => setAddRouteOpen(true)}
       />
 
-      <RoutingToolbar
-        selectedProtocols={selectedProtocols}
-        onToggleProtocol={handleToggleProtocol}
-        onSetProtocols={setSelectedProtocols}
-        search={search}
-        onSearchChange={setSearch}
-        sort={sort}
-        onSortChange={setSort}
-        compactMobile={compactMobile}
-        onToggleCompactMobile={() => setCompactMobile((prev) => !prev)}
-        onOpenAddRoute={() => setAddRouteOpen(true)}
-        totalCount={rawRoutes.length}
-        filteredCount={sortedRoutes.length}
-      />
+      {isFiltered && !routesQuery.isPending && (
+        <p className="-mb-3 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+          {t('routing.resultsCount', {
+            filtered: sortedRoutes.length,
+            total: rawRoutes.length,
+          })}
+        </p>
+      )}
 
       {error && (
         <div
@@ -182,8 +184,9 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
           onOpenAddRoute={() => setAddRouteOpen(true)}
         />
       ) : (
-        <>
+        <div className="flex flex-col">
           <RoutesDesktopTable
+            family={family}
             routes={pagedRoutes}
             sort={sort}
             onSortColumn={handleSortColumn}
@@ -191,18 +194,30 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
           />
           <RoutesMobileList
             routes={pagedRoutes}
-            compact={compactMobile}
+            sort={sort}
+            onSortChange={setSort}
             onSelectRoute={handleSelectRoute}
           />
           <RoutesPaginator
+            tableId={activeTableId}
             totalItems={sortedRoutes.length}
             pageSize={pageSize}
             currentPage={safePage}
             onPageSizeChange={setPageSize}
             onPageChange={setCurrentPage}
           />
-        </>
+        </div>
       )}
+
+      {/* Tablet & Mobile Floating Action Button (48x48) */}
+      <button
+        type="button"
+        onClick={() => setAddRouteOpen(true)}
+        aria-label={t('routing.addNewRoute')}
+        className="fixed right-5 bottom-6 z-30 flex size-12 cursor-pointer items-center justify-center rounded-full bg-[#FF9101] text-white shadow-[0_4px_12px_rgba(0,0,0,0.18)] ring-1 ring-black/10 transition-transform hover:bg-[#E68200] active:scale-95 lg:hidden"
+      >
+        <Plus className="size-6" strokeWidth={2.5} />
+      </button>
 
       <AddRouteModal
         open={addRouteOpen}

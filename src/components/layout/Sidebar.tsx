@@ -322,7 +322,14 @@ export function Sidebar({
             const groupLabel = t(group.labelKey);
 
             return (
-              <div key={group.key} className="flex flex-col">
+              <div
+                key={group.key}
+                className={`flex flex-col rounded-[6px] transition-colors ${
+                  !isCollapsed && isOpen
+                    ? 'bg-[#202027]/[0.05] pb-2 dark:bg-white/[0.04]'
+                    : ''
+                }`}
+              >
                 <Tooltip>
                   <TooltipTrigger
                     render={
@@ -338,7 +345,9 @@ export function Sidebar({
                         }}
                         aria-expanded={!isCollapsed && isOpen}
                         className={`${itemBase} cursor-pointer overflow-hidden ${
-                          hasActiveChild ? itemActive : itemInactive
+                          hasActiveChild && (isCollapsed || !isOpen)
+                            ? itemActive
+                            : itemInactive
                         }`}
                       />
                     }
@@ -371,7 +380,7 @@ export function Sidebar({
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="mt-1 flex flex-col gap-0.5 pl-[37px]">
+                    <div className="mt-1 flex flex-col gap-1 px-2">
                       {group.children.map((child) => {
                         const active =
                           child.to === '/routing'
@@ -383,9 +392,9 @@ export function Sidebar({
                             to={child.to}
                             tabIndex={!isCollapsed && isOpen ? 0 : -1}
                             onClick={isMobile ? onCloseMobile : undefined}
-                            className={`flex h-[32px] items-center whitespace-nowrap rounded-[6px] px-2.5 font-sans text-[14px] font-medium tracking-[-0.03em] transition-colors ${
+                            className={`flex h-[38px] items-center whitespace-nowrap rounded-[6px] pl-[29px] pr-2.5 font-sans text-[14px] font-medium tracking-[-0.03em] transition-colors ${
                               active
-                                ? 'bg-white text-[#202027] dark:bg-[#202027] dark:text-white'
+                                ? 'bg-white text-[#202027] shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#202027] dark:text-white'
                                 : 'text-[#676D7C] hover:text-[#202027] dark:text-[#A3AEB3] dark:hover:text-white'
                             }`}
                           >

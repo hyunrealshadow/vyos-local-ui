@@ -28,6 +28,12 @@ export interface InfoDetailItem {
   collapsible?: boolean;
 }
 
+export interface InfoDetailCardGroup {
+  heading: string;
+  headingKey?: string;
+  cards: InfoDetailItem[][];
+}
+
 export interface RouterMeta {
   hostname: string;
   versionLabel: string;

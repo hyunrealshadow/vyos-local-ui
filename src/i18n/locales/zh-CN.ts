@@ -203,7 +203,6 @@ const zhCN = {
     storage: {
       filesystem: '文件系统',
       mountPoint: '挂载点',
-      filesystem: '文件系统',
       totalSize: '总容量',
       usedSpace: '已用空间',
       availableSpace: '可用空间',
@@ -227,6 +226,7 @@ const zhCN = {
     searchPlaceholder: '输入前缀、下一跳或接口...',
     resultsCount: '结果：{{filtered}} / {{total}} 条',
     filters: '筛选',
+    closeFilters: '收起筛选',
     clearFilters: '清空筛选',
     applyFilters: '应用',
     sortingLabel: '排序：',
@@ -312,6 +312,7 @@ const zhCN = {
       invalidMetric: '请输入 1 到 255 之间的数字',
       successTitle: '路由已创建',
       successDesc: '地址为 {{prefix}} 的路由已成功创建',
+      helpTooltip: '请输入 IPv4/IPv6 网络前缀（如 10.0.0.0/24）、下一跳 IP / 接口名 / Blackhole，以及可选管理距离（1–255）。',
     },
     addTableModal: {
       title: '新建路由表',

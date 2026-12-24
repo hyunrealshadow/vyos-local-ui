@@ -1,6 +1,7 @@
-import { Plus, Route } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@unrealshadow/ui-kit/components/button';
+import { EmptyRoutesIllustration } from './EmptyRoutesIllustration';
 
 interface RoutesEmptyStateProps {
   isFiltered: boolean;
@@ -17,15 +18,16 @@ export function RoutesEmptyState({
 
   if (isFiltered) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded-[6px] border border-[#D5E0E7] bg-white px-6 py-14 text-center dark:border-[#303237] dark:bg-[#202027]">
-        <p className="font-sans text-[14px] font-medium text-[#676D7C] dark:text-[#A3AEB3]">
+      <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+        <EmptyRoutesIllustration className="size-[140px]" />
+        <p className="mt-4 font-sans text-[15px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
           {t('routing.empty')}
         </p>
         <Button
           type="button"
           variant="outline"
           onClick={onClearFilters}
-          className="h-8 rounded-[4px] border-[#A3AEB3] px-3 font-sans text-[13px] font-semibold text-[#303237] dark:border-[#676D7C] dark:text-white"
+          className="mt-5 h-9 rounded-[4px] border-2 border-[#A3AEB3] bg-white px-4 font-sans text-[14px] font-semibold tracking-[-0.02em] text-[#303237] shadow-none hover:bg-[#F6F8FA] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:bg-[#303237]"
         >
           {t('routing.clearFilters')}
         </Button>
@@ -34,24 +36,20 @@ export function RoutesEmptyState({
   }
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-      <div className="flex size-20 items-center justify-center rounded-full bg-[#F3F5F8] text-[#A3AEB3] dark:bg-[#303237] dark:text-[#676D7C]">
-        <Route className="size-9" strokeWidth={1.75} />
-      </div>
-      <div className="max-w-[340px]">
-        <h2 className="font-heading text-[20px] font-semibold tracking-[-0.02em] text-[#202027] dark:text-white">
-          {t('routing.emptyTableTitle')}
-        </h2>
-        <p className="mt-1.5 font-sans text-[14px] leading-relaxed text-[#676D7C] dark:text-[#A3AEB3]">
-          {t('routing.emptyTableDescription')}
-        </p>
-      </div>
+    <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+      <EmptyRoutesIllustration className="size-[192px]" />
+      <h2 className="mt-4 font-heading text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-[#303237] dark:text-white">
+        {t('routing.emptyTableTitle')}
+      </h2>
+      <p className="mt-4 max-w-[404px] font-sans text-[16px] font-medium leading-[1.5] tracking-[-0.04em] text-[#A3AEB3]">
+        {t('routing.emptyTableDescription')}
+      </p>
       <Button
         type="button"
         onClick={onOpenAddRoute}
-        className="mt-1 inline-flex h-10 items-center gap-1.5 rounded-[4px] bg-[#FF9101] px-5 font-sans text-[14px] font-semibold text-white hover:bg-[#E68200]"
+        className="mt-8 inline-flex h-10 items-center gap-1.5 rounded-[4px] bg-[#FF9101] px-4 font-sans text-[16px] font-semibold leading-[20px] tracking-[-0.02em] text-white hover:bg-[#E68200]"
       >
-        <Plus className="size-4" strokeWidth={2.5} />
+        <Plus className="size-5" strokeWidth={2.5} />
         {t('routing.addNewRoute')}
       </Button>
     </div>

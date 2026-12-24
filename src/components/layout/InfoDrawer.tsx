@@ -134,6 +134,36 @@ export function InfoDrawer() {
                 )}
               </div>
             ))}
+
+            {payload?.cardGroups?.map((group) => (
+              <div key={group.heading} className="flex flex-col gap-4">
+                <span className="font-heading text-[14px] font-normal tracking-[-0.02em] text-[#676D7C] dark:text-[#A3AEB3]">
+                  {group.headingKey ? t(group.headingKey) : group.heading}
+                </span>
+                <div className="flex flex-col gap-4">
+                  {group.cards.map((card, cardIdx) => (
+                    <div
+                      key={`${group.heading}-${cardIdx}`}
+                      className="flex flex-col gap-6 rounded-[8px] border border-[#F3F5F8] bg-[#F6F8FA] p-4 dark:border-transparent dark:bg-[#303237]"
+                    >
+                      {card.map((item) => (
+                        <div
+                          key={item.label}
+                          className="flex flex-col gap-1 text-[14px] leading-normal"
+                        >
+                          <span className="font-heading font-normal tracking-[-0.02em] text-[#676D7C] dark:text-[#A3AEB3]">
+                            {item.labelKey ? t(item.labelKey) : item.label}
+                          </span>
+                          <span className="break-all font-sans font-medium tracking-[-0.04em] text-[#202027] dark:text-white">
+                            {item.value}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </ScrollArea>
 
