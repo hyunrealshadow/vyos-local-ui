@@ -175,7 +175,7 @@ export function Sidebar({
   const itemActive =
     'bg-white text-[#202027] shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#202027] dark:text-white';
   const itemInactive =
-    'text-[#676D7C] hover:bg-white/60 hover:text-[#202027] dark:text-[#A3AEB3] dark:hover:bg-[#202027]/50 dark:hover:text-white';
+    'text-[#676D7C] hover:bg-white/60 hover:text-[#202027] dark:text-[#A3AEB3] dark:hover:bg-[#202027]/50 dark:hover:text-white dark:[&>svg:first-child]:text-[#D5E0E7] dark:hover:[&>svg:first-child]:text-white';
 
   const labelTransition = (isCollapsed: boolean) =>
     `whitespace-nowrap transition-[opacity,transform] ease-out ${

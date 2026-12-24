@@ -10,9 +10,12 @@ export function InfoIcon({ className = 'size-3.5' }: InfoIconProps) {
       aria-hidden="true"
       className={className}
     >
-      <circle cx="8" cy="8" r="7" fill="currentColor" />
-      <circle cx="8" cy="4.75" r="1" fill="#FFFFFF" />
-      <rect x="7.15" y="6.8" width="1.7" height="4.8" rx="0.85" fill="#FFFFFF" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill="currentColor"
+        d="M8 1a7 7 0 1 0 0 14A7 7 0 1 0 8 1Zm0 2.75a1 1 0 1 0 0 2 1 1 0 1 0 0-2Zm0 3.05c.47 0 .85.38.85.85v3.1a.85.85 0 0 1-1.7 0v-3.1c0-.47.38-.85.85-.85Z"
+      />
     </svg>
   );
 }

@@ -52,7 +52,7 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
               <InfoIcon className="size-3.5" />
             </button>
           </div>
-          <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C]">
+          <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
             {cpu.model}
           </p>
         </div>
@@ -116,7 +116,7 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
                 <InfoIcon className="size-3.5" />
               </button>
             </div>
-            <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C]">
+            <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
               {ram.totalLabel}
             </p>
           </div>
@@ -159,7 +159,7 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
                 <InfoIcon className="size-3.5" />
               </button>
             </div>
-            <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C]">
+            <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
               {storage.totalLabel}
             </p>
           </div>

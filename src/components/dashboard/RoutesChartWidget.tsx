@@ -16,12 +16,18 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
   const items = family === 'ipv4' ? data.ipv4 : data.ipv6;
   const total = family === 'ipv4' ? data.ipv4Total : data.ipv6Total;
 
+  const maxCount = items.reduce((max, item) => Math.max(max, item.count), 0);
+  const rawMax = Math.max(4, maxCount);
+  const step = Math.ceil(rawMax / 4);
+  const maxTick = step * 4;
+  const xTicks = [0, step, step * 2, step * 3, maxTick];
+
   const hoveredItem = hoveredProtocol
     ? items.find((item) => item.protocol === hoveredProtocol) ?? null
     : null;
   const hoveredPct =
-    hoveredItem && data.maxTick > 0
-      ? Math.max(2, Math.min(100, (hoveredItem.count / data.maxTick) * 100))
+    hoveredItem && maxTick > 0
+      ? Math.max(2, Math.min(100, (hoveredItem.count / maxTick) * 100))
       : null;
 
   // Adapt row thickness and spacing cleanly based on protocol count
@@ -102,8 +108,8 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
           >
             {/* Vertical dashed gridlines aligned strictly to xTicks */}
             <div className="pointer-events-none absolute inset-0">
-              {data.xTicks.map((tick) => {
-                const pct = data.maxTick > 0 ? (tick / data.maxTick) * 100 : 0;
+              {xTicks.map((tick) => {
+                const pct = maxTick > 0 ? (tick / maxTick) * 100 : 0;
                 const isEnd = pct >= 100;
                 return (
                   <div
@@ -137,8 +143,8 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
               <div className={`relative z-10 flex h-full flex-col ${density.list}`}>
                 {items.map((row) => {
                   const widthPct =
-                    data.maxTick > 0
-                      ? Math.max(2, Math.min(100, (row.count / data.maxTick) * 100))
+                    maxTick > 0
+                      ? Math.max(2, Math.min(100, (row.count / maxTick) * 100))
                       : 0;
                   const isHovered = hoveredProtocol === row.protocol;
                   const insideLabel = widthPct > 84 || (isHovered && widthPct > 28);
@@ -203,8 +209,8 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
         <div className="mt-1.5 grid grid-cols-[64px_1fr]">
           <div />
           <div className="relative h-[14px] font-sans text-[12px] font-medium leading-[14px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-            {data.xTicks.map((tick) => {
-              const pct = data.maxTick > 0 ? (tick / data.maxTick) * 100 : 0;
+            {xTicks.map((tick) => {
+              const pct = maxTick > 0 ? (tick / maxTick) * 100 : 0;
               const alignClass =
                 pct <= 0
                   ? 'translate-x-0'
