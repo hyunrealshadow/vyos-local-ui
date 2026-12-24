@@ -1,6 +1,6 @@
-import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { DashboardData, DhcpServerItem } from '@/api/types';
+import { InfoIcon } from '@/components/common/InfoIcon';
 import {
   Tooltip,
   TooltipContent,
@@ -49,7 +49,7 @@ export function ServiceWidgetsRow({ dhcp, l2tp, openvpn }: ServiceWidgetsRowProp
   return (
     <section
       aria-label={t('dashboard.networkServices')}
-      className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
+      className="grid grid-cols-1 gap-7 xl:grid-cols-3 xl:gap-6"
     >
       {/* DHCP */}
       {hasDhcp && (
@@ -61,7 +61,7 @@ export function ServiceWidgetsRow({ dhcp, l2tp, openvpn }: ServiceWidgetsRowProp
             {t('dashboard.dhcp.servers', { count: dhcp.serversCount })}
           </p>
 
-          <div className="mt-4 flex flex-col gap-2.5">
+          <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-1">
             {dhcp.items.map((item) => {
               const hint = formatPoolHint(item);
               const poolCount = item.poolCount ?? 1;
@@ -120,7 +120,7 @@ export function ServiceWidgetsRow({ dhcp, l2tp, openvpn }: ServiceWidgetsRowProp
                                   <span className="ml-0.5 inline-flex size-4 cursor-help items-center justify-center text-[#A3AEB3]" />
                                 }
                               >
-                                <Info className="size-3.5" />
+                                <InfoIcon className="size-3.5" />
                               </TooltipTrigger>
                               <TooltipContent>{hint}</TooltipContent>
                             </Tooltip>
@@ -150,7 +150,7 @@ export function ServiceWidgetsRow({ dhcp, l2tp, openvpn }: ServiceWidgetsRowProp
             {t('dashboard.l2tp.servers', { count: l2tp.serversCount })}
           </p>
 
-          <div className="mt-4 flex flex-col gap-2.5">
+          <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-1">
             {l2tp.items.map((item) => (
               <div key={item.id} className={cardClassName}>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -191,7 +191,7 @@ export function ServiceWidgetsRow({ dhcp, l2tp, openvpn }: ServiceWidgetsRowProp
             {t('dashboard.openvpn.vpns', { count: openvpn.vpnsCount })}
           </p>
 
-          <div className="mt-4 flex flex-col gap-2.5">
+          <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-1">
             {openvpn.items.map((item) => (
               <div key={item.id} className={cardClassName}>
                 <div className="flex flex-wrap items-center gap-1.5">

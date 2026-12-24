@@ -1,7 +1,9 @@
 const zhCN = {
   common: {
     logOut: '退出登录',
+    close: '关闭',
     closePanel: '关闭面板',
+    darkMode: '深色模式：',
     details: '详情',
     openMenu: '打开导航菜单',
     closeMenu: '关闭导航菜单',

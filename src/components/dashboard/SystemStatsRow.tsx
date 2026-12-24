@@ -1,6 +1,6 @@
-import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CpuStats, RamStats, StorageStats } from '@/api/types';
+import { InfoIcon } from '@/components/common/InfoIcon';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
 
 interface SystemStatsRowProps {
@@ -28,7 +28,7 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
   return (
     <section
       aria-label={t('dashboard.systemResources')}
-      className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,2.1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] md:gap-x-8 md:gap-y-0"
+      className="grid grid-cols-1 gap-y-5 md:grid-cols-[minmax(0,2.1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] md:gap-x-6 md:gap-y-0 lg:gap-x-8"
     >
       {/* CPU */}
       <div className="flex flex-col justify-between">
@@ -49,7 +49,7 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
               aria-label={t('dashboard.showCpuInfo')}
               className="inline-flex size-4 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101]"
             >
-              <Info className="size-3.5" />
+              <InfoIcon className="size-3.5" />
             </button>
           </div>
           <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C]">
@@ -57,11 +57,11 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
           </p>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-baseline gap-x-7 gap-y-2">
+        <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2 sm:gap-x-6 lg:gap-x-7">
           <div className="flex items-baseline gap-1">
-            <span className="font-heading text-[32px] font-extrabold leading-none tracking-[-0.02em] text-[#202027] dark:text-white">
+            <span className="font-heading text-[22px] font-extrabold leading-none tracking-[-0.02em] text-[#202027] lg:text-[32px] dark:text-white">
               {cpu.loadPercent}
-              <span className="text-[20px]">%</span>
+              <span className="text-[14px] lg:text-[20px]">%</span>
             </span>
             <span className="font-sans text-[12px] leading-none tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
               {t('dashboard.load')}
@@ -74,9 +74,9 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
             { value: cpu.load15m, count: 15 },
           ].map((metric) => (
             <div key={metric.count} className="flex items-baseline gap-0.5">
-              <span className="font-heading text-[22px] font-extrabold leading-none tracking-[-0.02em] text-[#202027] dark:text-white">
+              <span className="font-heading text-[18px] font-extrabold leading-none tracking-[-0.02em] text-[#202027] lg:text-[22px] dark:text-white">
                 {metric.value}
-                <span className="text-[18px]">%</span>
+                <span className="text-[14px] lg:text-[18px]">%</span>
               </span>
               <span className="font-sans text-[12px] leading-none tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
                 {t('dashboard.minutes', { count: metric.count })}
@@ -88,90 +88,94 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
         <StatProgressBar percent={cpu.progressPercent} />
       </div>
 
-      {/* Vertical divider */}
+      {/* Dividers */}
+      <div className="h-px w-full bg-[#D5E0E7] md:hidden dark:bg-[#303237]" />
       <div className="hidden h-full w-px bg-[#D5E0E7] md:block dark:bg-[#303237]" />
 
-      {/* RAM */}
-      <div className="flex flex-col justify-between">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <h2 className="font-sans text-[16px] font-semibold leading-[20px] tracking-[-0.04em] text-[#202027] dark:text-white">
-              {t('dashboard.ram')}
-            </h2>
-            <button
-              type="button"
-              onClick={() =>
-                openDrawer({
-                  title: t('dashboard.ramInfoTitle'),
-                  subtitle: ram.totalLabel,
-                  items: ram.details,
-                })
-              }
-              aria-label={t('dashboard.showRamInfo')}
-              className="inline-flex size-4 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101]"
-            >
-              <Info className="size-3.5" />
-            </button>
+      {/* RAM & Storage — side-by-side on mobile, direct grid items on md+ */}
+      <div className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-x-5 md:contents">
+        {/* RAM */}
+        <div className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-sans text-[16px] font-semibold leading-[20px] tracking-[-0.04em] text-[#202027] dark:text-white">
+                {t('dashboard.ram')}
+              </h2>
+              <button
+                type="button"
+                onClick={() =>
+                  openDrawer({
+                    title: t('dashboard.ramInfoTitle'),
+                    subtitle: ram.totalLabel,
+                    items: ram.details,
+                  })
+                }
+                aria-label={t('dashboard.showRamInfo')}
+                className="inline-flex size-4 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101]"
+              >
+                <InfoIcon className="size-3.5" />
+              </button>
+            </div>
+            <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C]">
+              {ram.totalLabel}
+            </p>
           </div>
-          <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C]">
-            {ram.totalLabel}
-          </p>
-        </div>
 
-        <div className="mt-3 flex items-baseline gap-1">
-          <span className="font-heading text-[32px] font-extrabold leading-none tracking-[-0.02em] text-[#202027] dark:text-white">
-            {ram.freeValue}
-            <span className="text-[20px]">{ram.freeUnit}</span>
-          </span>
-          <span className="font-sans text-[12px] leading-none tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-            {t('dashboard.free')}
-          </span>
-        </div>
-
-        <StatProgressBar percent={ram.usedPercent} />
-      </div>
-
-      {/* Vertical divider */}
-      <div className="hidden h-full w-px bg-[#D5E0E7] md:block dark:bg-[#303237]" />
-
-      {/* Storage */}
-      <div className="flex flex-col justify-between">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <h2 className="font-sans text-[16px] font-semibold leading-[20px] tracking-[-0.04em] text-[#202027] dark:text-white">
-              {t('dashboard.storage')}
-            </h2>
-            <button
-              type="button"
-              onClick={() =>
-                openDrawer({
-                  title: t('dashboard.storageInfoTitle'),
-                  subtitle: t('dashboard.storageInfoSubtitle', { total: storage.totalLabel }),
-                  items: storage.details,
-                })
-              }
-              aria-label={t('dashboard.showStorageInfo')}
-              className="inline-flex size-4 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101]"
-            >
-              <Info className="size-3.5" />
-            </button>
+          <div className="mt-3 flex items-baseline gap-1">
+            <span className="font-heading text-[22px] font-extrabold leading-none tracking-[-0.02em] text-[#202027] lg:text-[32px] dark:text-white">
+              {ram.freeValue}
+              <span className="text-[14px] lg:text-[20px]">{ram.freeUnit}</span>
+            </span>
+            <span className="font-sans text-[12px] leading-none tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+              {t('dashboard.free')}
+            </span>
           </div>
-          <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C]">
-            {storage.totalLabel}
-          </p>
+
+          <StatProgressBar percent={ram.usedPercent} />
         </div>
 
-        <div className="mt-3 flex items-baseline gap-1">
-          <span className="font-heading text-[32px] font-extrabold leading-none tracking-[-0.02em] text-[#202027] dark:text-white">
-            {storage.freeValue}
-            <span className="text-[20px]">{storage.freeUnit}</span>
-          </span>
-          <span className="font-sans text-[12px] leading-none tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-            {t('dashboard.free')}
-          </span>
-        </div>
+        {/* Vertical divider */}
+        <div className="h-full w-px bg-[#D5E0E7] dark:bg-[#303237]" />
 
-        <StatProgressBar percent={storage.usedPercent} />
+        {/* Storage */}
+        <div className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-sans text-[16px] font-semibold leading-[20px] tracking-[-0.04em] text-[#202027] dark:text-white">
+                {t('dashboard.storage')}
+              </h2>
+              <button
+                type="button"
+                onClick={() =>
+                  openDrawer({
+                    title: t('dashboard.storageInfoTitle'),
+                    subtitle: t('dashboard.storageInfoSubtitle', { total: storage.totalLabel }),
+                    items: storage.details,
+                  })
+                }
+                aria-label={t('dashboard.showStorageInfo')}
+                className="inline-flex size-4 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101]"
+              >
+                <InfoIcon className="size-3.5" />
+              </button>
+            </div>
+            <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C]">
+              {storage.totalLabel}
+            </p>
+          </div>
+
+          <div className="mt-3 flex items-baseline gap-1">
+            <span className="font-heading text-[22px] font-extrabold leading-none tracking-[-0.02em] text-[#202027] lg:text-[32px] dark:text-white">
+              {storage.freeValue}
+              <span className="text-[14px] lg:text-[20px]">{storage.freeUnit}</span>
+            </span>
+            <span className="font-sans text-[12px] leading-none tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+              {t('dashboard.free')}
+            </span>
+          </div>
+
+          <StatProgressBar percent={storage.usedPercent} />
+        </div>
       </div>
     </section>
   );

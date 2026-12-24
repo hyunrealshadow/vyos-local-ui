@@ -72,13 +72,6 @@ export function DashboardPage() {
       ? `${data.bgp.routerId ? `${data.bgp.routerId}, ` : ''}AS ${data.bgp.asn}`
       : '';
 
-  const row2GridClass =
-    hasBgp && hasIpsec
-      ? 'grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] xl:gap-x-7'
-      : hasBgp || hasIpsec
-        ? 'grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_1px_minmax(0,1fr)] lg:gap-x-7'
-        : 'grid grid-cols-1';
-
   return (
     <div className="flex flex-col">
       {/* Row 1: CPU / RAM / Storage */}
@@ -87,18 +80,46 @@ export function DashboardPage() {
       <div className="my-7 h-px w-full bg-[#D5E0E7] dark:bg-[#303237]" />
 
       {/* Row 2: Routes bar chart / optional BGP donut / optional IPsec donut */}
-      <section aria-label={t('dashboard.routingAndVpn')} className={row2GridClass}>
-        <div className={hasBgp && hasIpsec ? 'md:col-span-2 xl:col-span-1' : ''}>
+      {hasBgp && hasIpsec ? (
+        <section
+          aria-label={t('dashboard.routingAndVpn')}
+          className="grid grid-cols-1 gap-y-7 xl:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] xl:gap-x-7 xl:gap-y-0"
+        >
           <RoutesChartWidget data={data.routes} />
-        </div>
-
-        {hasBgp && (
-          <>
-            <div
-              className={`hidden h-full w-px bg-[#D5E0E7] dark:bg-[#303237] ${
-                hasIpsec ? 'xl:block' : 'lg:block'
-              }`}
+          <div className="h-px w-full bg-[#D5E0E7] xl:hidden dark:bg-[#303237]" />
+          <div className="hidden h-full w-px bg-[#D5E0E7] xl:block dark:bg-[#303237]" />
+          <div className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-x-4 md:gap-x-7 xl:contents">
+            <DonutWidget
+              compactMobile
+              title={t('dashboard.bgp.title')}
+              subtitle={bgpSubtitle}
+              total={data.bgp.total}
+              segments={data.bgp.segments}
+              actions={[
+                { label: t('dashboard.bgp.neighbors'), to: '/routing/bgp' },
+                { label: t('dashboard.bgp.routes'), to: '/routing' },
+              ]}
             />
+            <div className="h-full w-px bg-[#D5E0E7] dark:bg-[#303237]" />
+            <DonutWidget
+              compactMobile
+              title={t('dashboard.ipsec.title')}
+              subtitle={t('dashboard.ipsec.subtitle')}
+              total={data.ipsec.total}
+              segments={data.ipsec.segments}
+              actions={[{ label: t('dashboard.ipsec.listAction'), to: '/vpn/ipsec' }]}
+            />
+          </div>
+        </section>
+      ) : hasBgp || hasIpsec ? (
+        <section
+          aria-label={t('dashboard.routingAndVpn')}
+          className="grid grid-cols-1 gap-y-7 md:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] md:gap-x-7 md:gap-y-0 lg:grid-cols-[minmax(0,2fr)_1px_minmax(0,1fr)]"
+        >
+          <RoutesChartWidget data={data.routes} />
+          <div className="h-px w-full bg-[#D5E0E7] md:hidden dark:bg-[#303237]" />
+          <div className="hidden h-full w-px bg-[#D5E0E7] md:block dark:bg-[#303237]" />
+          {hasBgp ? (
             <DonutWidget
               title={t('dashboard.bgp.title')}
               subtitle={bgpSubtitle}
@@ -109,16 +130,7 @@ export function DashboardPage() {
                 { label: t('dashboard.bgp.routes'), to: '/routing' },
               ]}
             />
-          </>
-        )}
-
-        {hasIpsec && (
-          <>
-            <div
-              className={`hidden h-full w-px bg-[#D5E0E7] dark:bg-[#303237] ${
-                hasBgp ? 'xl:block' : 'lg:block'
-              }`}
-            />
+          ) : (
             <DonutWidget
               title={t('dashboard.ipsec.title')}
               subtitle={t('dashboard.ipsec.subtitle')}
@@ -126,9 +138,13 @@ export function DashboardPage() {
               segments={data.ipsec.segments}
               actions={[{ label: t('dashboard.ipsec.listAction'), to: '/vpn/ipsec' }]}
             />
-          </>
-        )}
-      </section>
+          )}
+        </section>
+      ) : (
+        <section aria-label={t('dashboard.routingAndVpn')} className="grid grid-cols-1">
+          <RoutesChartWidget data={data.routes} />
+        </section>
+      )}
 
       {hasAnyService && (
         <>

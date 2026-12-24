@@ -45,6 +45,7 @@ export function AppShell() {
             <div className="flex min-w-0 flex-1 flex-col">
               <TopHeader
                 title={t(titleKey)}
+                pathname={location.pathname}
                 onOpenMobileMenu={() => setMobileMenuOpen(true)}
               />
               <main className="flex-1 px-5 pt-5 pb-10 sm:px-8 lg:px-10">

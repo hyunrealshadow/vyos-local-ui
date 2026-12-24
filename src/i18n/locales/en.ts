@@ -1,7 +1,9 @@
 const en = {
   common: {
     logOut: 'Log Out',
+    close: 'Close',
     closePanel: 'Close panel',
+    darkMode: 'Dark Mode:',
     details: 'Details',
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',

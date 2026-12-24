@@ -11,6 +11,22 @@ import {
 import { ScrollArea } from '@unrealshadow/ui-kit/components/scroll-area';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
 
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return isMobile;
+}
+
 function CollapsibleDetailValue({ value, resetKey }: { value: string; resetKey: string }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -49,15 +65,26 @@ function CollapsibleDetailValue({ value, resetKey }: { value: string; resetKey: 
 export function InfoDrawer() {
   const { open, payload, closeDrawer } = useInfoDrawer();
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
 
   return (
     <Sheet open={open} onOpenChange={(next) => !next && closeDrawer()}>
       <SheetContent
-        side="right"
+        side={isMobile ? 'bottom' : 'right'}
         showCloseButton={false}
-        className="w-full max-w-[375px] gap-0 border-l border-[#D5E0E7] bg-white p-0 shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:border-[#454852] dark:bg-[#202027]"
+        className={
+          isMobile
+            ? 'flex max-h-[calc(100vh-68px)] w-full max-w-none flex-col gap-0 rounded-t-[8px] border-t border-[#D5E0E7] bg-white p-0 shadow-[0_-4px_24px_rgba(0,0,0,0.12)] dark:border-[#676D7C]/30 dark:bg-[#202027]'
+            : 'w-full max-w-[375px] gap-0 border-l border-[#D5E0E7] bg-white p-0 shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:border-[#303237] dark:bg-[#202027]'
+        }
       >
-        <SheetHeader className="flex h-[90px] flex-row items-center justify-between border-b border-[#D5E0E7] px-8 py-0 dark:border-[#303237]">
+        <SheetHeader
+          className={
+            isMobile
+              ? 'flex shrink-0 flex-row items-center justify-between border-b border-[#D5E0E7] px-6 py-3.5 dark:border-[#454852]'
+              : 'flex h-[90px] flex-row items-center justify-between border-b border-[#D5E0E7] px-8 py-0 dark:border-[#454852]'
+          }
+        >
           <div className="min-w-0 pr-3">
             <SheetTitle className="truncate font-sans text-[18px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
               {payload?.title ?? t('common.details')}
@@ -72,14 +99,24 @@ export function InfoDrawer() {
             type="button"
             onClick={closeDrawer}
             aria-label={t('common.closePanel')}
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F3F5F8] text-[#676D7C] transition-colors hover:bg-[#E7ECF1] hover:text-[#202027] dark:bg-[#303237] dark:text-[#A3AEB3] dark:hover:bg-[#3B3F47] dark:hover:text-white"
+            className={
+              isMobile
+                ? 'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F3F5F8] text-[#676D7C] transition-colors hover:bg-[#E7ECF1] hover:text-[#202027] dark:bg-[#303237] dark:text-[#A3AEB3] dark:hover:bg-[#3B3F47] dark:hover:text-white'
+                : 'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F3F5F8] text-[#676D7C] transition-colors hover:bg-[#E7ECF1] hover:text-[#202027] dark:bg-[#303237] dark:text-[#A3AEB3] dark:hover:bg-[#3B3F47] dark:hover:text-white'
+            }
           >
-            <X className="size-4" />
+            <X className={isMobile ? 'size-3.5' : 'size-4'} />
           </button>
         </SheetHeader>
 
-        <ScrollArea className="h-[calc(100vh-90px)]">
-          <div className="flex flex-col gap-6 px-8 py-6">
+        <ScrollArea className={isMobile ? 'min-h-0 flex-1' : 'h-[calc(100vh-90px)]'}>
+          <div
+            className={
+              isMobile
+                ? 'flex flex-col gap-5 px-6 py-5'
+                : 'flex flex-col gap-6 px-8 py-6'
+            }
+          >
             {payload?.items.map((item) => (
               <div key={item.label} className="flex flex-col gap-1 text-[14px] leading-normal">
                 <span className="font-heading font-normal tracking-[-0.02em] text-[#676D7C] dark:text-[#A3AEB3]">
@@ -99,6 +136,18 @@ export function InfoDrawer() {
             ))}
           </div>
         </ScrollArea>
+
+        {isMobile && (
+          <div className="shrink-0 border-t border-[#D5E0E7] dark:border-[#454852]">
+            <button
+              type="button"
+              onClick={closeDrawer}
+              className="flex h-[44px] w-full cursor-pointer items-center px-6 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] transition-colors hover:bg-[#F6F8FA] hover:text-[#202027] dark:text-[#D5E0E7] dark:hover:bg-[#303237] dark:hover:text-white"
+            >
+              {t('common.close')}
+            </button>
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   );

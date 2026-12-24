@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   Cpu,
   FileText,
-  Info,
   LayoutGrid,
   Network,
   Route,
@@ -16,8 +15,11 @@ import {
   X,
 } from 'lucide-react';
 import vyosLogoWhite from '@/assets/figma/vyos-logo-white.svg';
+import { InfoIcon } from '@/components/common/InfoIcon';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
 import { useRouterData } from '@/context/RouterDataContext';
+import { useTheme } from '@/context/ThemeContext';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import {
   Tooltip,
   TooltipContent,
@@ -141,6 +143,7 @@ export function Sidebar({
   const { t } = useTranslation();
   const { openDrawer } = useInfoDrawer();
   const { data: routerData } = useRouterData();
+  const { theme, toggleTheme } = useTheme();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     vpn: false,
     routing: false,
@@ -214,7 +217,7 @@ export function Sidebar({
                 aria-label={t('nav.showBuildInfo')}
                 className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101] disabled:cursor-default disabled:opacity-40"
               >
-                <Info className="size-3.5" />
+                <InfoIcon className="size-3.5" />
               </button>
             </div>
           </div>
@@ -443,7 +446,7 @@ export function Sidebar({
         </div>
 
         {/* Divider */}
-        <div className="my-4 h-px w-full bg-[#D5E0E7] dark:bg-[#454852]" />
+        <div className="my-4 h-px w-full bg-[#D5E0E7] dark:bg-[#202027]" />
 
         {/* System */}
         <Tooltip>
@@ -466,6 +469,36 @@ export function Sidebar({
           {isCollapsed && <TooltipContent side="right">{t('nav.system')}</TooltipContent>}
         </Tooltip>
       </nav>
+
+      {/* Mobile / Tablet footer: Dark Mode switch (+ LanguageSwitcher on mobile) */}
+      {isMobile && (
+        <div className="flex items-center justify-between border-t border-[#D5E0E7] px-6 py-4 dark:border-[#202027]">
+          <div className="flex items-center gap-2.5">
+            <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+              {t('common.darkMode')}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={theme === 'dark'}
+              aria-label={theme === 'light' ? t('common.switchToDark') : t('common.switchToLight')}
+              onClick={toggleTheme}
+              className={`relative inline-flex h-[22px] w-[36px] shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                theme === 'dark' ? 'bg-[#FF9101]' : 'bg-[#A3AEB3]'
+              }`}
+            >
+              <span
+                className={`inline-block size-[16px] rounded-full bg-white shadow-xs transition-transform ${
+                  theme === 'dark' ? 'translate-x-[17px]' : 'translate-x-[3px]'
+                }`}
+              />
+            </button>
+          </div>
+          <div className="sm:hidden">
+            <LanguageSwitcher />
+          </div>
+        </div>
+      )}
 
       {/* Collapse toggle (desktop only) — stays centered in 88px with px-6 */}
       {!isMobile && (
