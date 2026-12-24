@@ -11,7 +11,7 @@ const zhCN = {
     switchToDark: '切换到深色模式',
     switchToLight: '切换到浅色模式',
     theme: '主题',
-    themeSystem: '自适应',
+    themeSystem: '跟随系统',
     themeLight: '亮色',
     themeDark: '暗黑',
     language: '语言',
