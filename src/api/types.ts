@@ -116,6 +116,36 @@ export interface OpenVpnItem {
   usagePercent: number;
 }
 
+export interface RouteNexthop {
+  ip?: string;
+  interfaceName?: string;
+  active: boolean;
+  fib: boolean;
+  blackhole: boolean;
+  directlyConnected: boolean;
+}
+
+export interface RouteEntry {
+  id: string;
+  prefix: string;
+  protocol: string;
+  color: string;
+  barBgLight: string;
+  barBgDark: string;
+  vrf: string;
+  distance: number;
+  metric: number;
+  selected: boolean;
+  installed: boolean;
+  uptime: string;
+  nexthops: RouteNexthop[];
+}
+
+export interface VrfSummary {
+  name: string;
+  tableId?: string;
+}
+
 export interface DashboardData {
   router: RouterMeta;
   buildInfoSubtitle: string;

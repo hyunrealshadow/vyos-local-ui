@@ -8,6 +8,7 @@ import {
 import { AppShell } from '@/components/layout/AppShell';
 import { LoginPage } from '@/pages/LoginPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { RoutingPage } from '@/pages/RoutingPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 
@@ -65,12 +66,7 @@ const alertsRoute = createRoute({
 const routingRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/routing',
-  component: () => (
-    <PlaceholderPage
-      titleKey="placeholder.routing.title"
-      descriptionKey="placeholder.routing.description"
-    />
-  ),
+  component: RoutingPage,
 });
 
 const vrfRoute = createRoute({

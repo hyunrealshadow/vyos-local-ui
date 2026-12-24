@@ -1,4 +1,11 @@
-import type { DashboardData, InfoDetailItem, RouteProtocolCount } from './types';
+import type {
+  DashboardData,
+  InfoDetailItem,
+  RouteEntry,
+  RouteNexthop,
+  RouteProtocolCount,
+  VrfSummary,
+} from './types';
 
 export interface VyosSystemStatusResult {
   host_name?: string;
@@ -59,6 +66,36 @@ export interface VyosRouteSummaryResult {
   routes_total_fib?: number;
 }
 
+export interface VyosRawRouteEntry {
+  protocol?: string;
+  prefix?: string;
+  distance?: number;
+  metric?: number;
+  selected?: boolean;
+  dest_selected?: boolean;
+  installed?: boolean;
+  vrf_name?: string;
+  uptime?: string;
+  table?: number;
+  nexthops?: Array<{
+    ip?: string;
+    interface_name?: string;
+    active?: boolean;
+    fib?: boolean;
+    blackhole?: boolean;
+    unreachable?: boolean;
+    directly_connected?: boolean;
+  }>;
+}
+
+export interface VyosDhcpPoolStat {
+  pool?: string;
+  size?: number;
+  leases?: number;
+  available?: number;
+  use_percentage?: number;
+}
+
 export interface VyosGraphqlEnvelope<T = unknown> {
   success: boolean;
   errors?: string[] | null;
@@ -76,11 +113,11 @@ export interface VyosDashboardGraphqlPayload {
   r6?: VyosGraphqlEnvelope<VyosRouteSummaryResult>;
   ShowSummaryBgp?: VyosGraphqlEnvelope<Record<string, unknown>>;
   ShowConnectionsSummaryIpsec?: VyosGraphqlEnvelope<Record<string, unknown>>;
-  ShowServerPoolStatisticsDhcp?: VyosGraphqlEnvelope<Record<string, unknown>>;
+  ShowServerPoolStatisticsDhcp?: VyosGraphqlEnvelope<VyosDhcpPoolStat[]>;
   ShowSessionsAccelppp?: VyosGraphqlEnvelope<Record<string, unknown>>;
 }
 
-const ROUTE_COLORS: Record<string, { color: string; bgLight: string; bgDark: string }> = {
+export const ROUTE_COLORS: Record<string, { color: string; bgLight: string; bgDark: string }> = {
   kernel: {
     color: '#FF9101',
     bgLight: 'rgba(255, 145, 1, 0.28)',
@@ -148,6 +185,16 @@ const ROUTE_COLORS: Record<string, { color: string; bgLight: string; bgDark: str
   },
 };
 
+const DEFAULT_ROUTE_PALETTE = {
+  color: '#A3AEB3',
+  bgLight: 'rgba(163, 174, 179, 0.3)',
+  bgDark: 'rgba(163, 174, 179, 0.32)',
+};
+
+export function getRoutePalette(protocol: string) {
+  return ROUTE_COLORS[protocol.toLowerCase()] ?? DEFAULT_ROUTE_PALETTE;
+}
+
 function cleanHostname(raw?: string): string {
   if (!raw) return 'vyos';
   const lines = raw
@@ -188,12 +235,7 @@ function mapRoutes(result?: VyosRouteSummaryResult): {
 } {
   const routes = result?.routes ?? [];
   const items: RouteProtocolCount[] = routes.map((r) => {
-    const rawType = (r.type || 'other').toLowerCase();
-    const palette = ROUTE_COLORS[rawType] ?? {
-      color: '#A3AEB3',
-      bgLight: 'rgba(163, 174, 179, 0.3)',
-      bgDark: 'rgba(163, 174, 179, 0.32)',
-    };
+    const palette = getRoutePalette(r.type || 'other');
     return {
       protocol: r.type || 'other',
       count: Number(r.rib ?? r.fib ?? 0),
@@ -222,17 +264,20 @@ function computeAxis(maxValue: number): { maxTick: number; xTicks: number[] } {
 }
 
 function mapBgpSummary(raw?: Record<string, unknown>): DashboardData['bgp'] {
-  const ipv4Unicast = raw?.ipv4Unicast as Record<string, unknown> | undefined;
+  // VyOS 1.5 GraphQL returns snake_case `ipv4_unicast` / `router_id`
+  const v4 = (raw?.ipv4_unicast ?? raw?.ipv4Unicast) as Record<string, unknown> | undefined;
   const routerId =
-    (typeof ipv4Unicast?.routerId === 'string' && ipv4Unicast.routerId) ||
+    (typeof v4?.router_id === 'string' && v4.router_id) ||
+    (typeof v4?.routerId === 'string' && v4.routerId) ||
+    (typeof raw?.router_id === 'string' && raw.router_id) ||
     (typeof raw?.routerId === 'string' && raw.routerId) ||
     '';
   const asn =
-    (typeof ipv4Unicast?.as === 'number' && ipv4Unicast.as) ||
+    (typeof v4?.as === 'number' && v4.as) ||
     (typeof raw?.as === 'number' && raw.as) ||
     0;
 
-  const peers = ipv4Unicast?.peers as Record<string, { state?: string }> | undefined;
+  const peers = v4?.peers as Record<string, { state?: string }> | undefined;
   if (!peers || Object.keys(peers).length === 0) {
     return {
       routerId,
@@ -251,9 +296,9 @@ function mapBgpSummary(raw?: Record<string, unknown>): DashboardData['bgp'] {
   for (const peer of Object.values(peers)) {
     const state = (peer?.state || '').toLowerCase();
     if (state === 'established') established++;
-    else if (state === 'active') active++;
-    else if (state === 'connect') connect++;
-    else if (state === 'idle') idle++;
+    else if (state.startsWith('active')) active++;
+    else if (state.startsWith('connect')) connect++;
+    else if (state.startsWith('idle')) idle++;
     else other++;
   }
 
@@ -270,6 +315,82 @@ function mapBgpSummary(raw?: Record<string, unknown>): DashboardData['bgp'] {
       { label: 'other', labelKey: 'dashboard.bgp.segments.other', count: other, color: '#D5E0E7' },
     ].filter((s) => s.count > 0),
   };
+}
+
+function mapDhcpStats(stats?: VyosDhcpPoolStat[]): DashboardData['dhcp'] {
+  if (!Array.isArray(stats) || stats.length === 0) {
+    return { serversCount: 0, items: [] };
+  }
+  return {
+    serversCount: stats.length,
+    items: stats.map((s, idx) => {
+      const name = s.pool || `pool-${idx}`;
+      const size = Number(s.size ?? 0);
+      const leases = Number(s.leases ?? 0);
+      const usagePercent =
+        typeof s.use_percentage === 'number'
+          ? Math.round(s.use_percentage)
+          : size > 0
+            ? Math.round((leases / size) * 100)
+            : 0;
+      return {
+        id: name,
+        name: name.replace(/-/g, ' '),
+        subnet: `${leases} / ${size}`,
+        poolLabel: '1 pool',
+        poolHintType: 'range',
+        poolHintValue: `${s.available ?? Math.max(0, size - leases)} available`,
+        usagePercent: Math.max(0, Math.min(100, usagePercent)),
+      };
+    }),
+  };
+}
+
+export function mapRoutesTable(raw?: VyosRawRouteEntry[]): RouteEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((entry, idx) => {
+    const protocol = entry.protocol || 'unknown';
+    const palette = getRoutePalette(protocol);
+    const nexthops: RouteNexthop[] = (entry.nexthops ?? []).map((nh) => ({
+      ip: nh.ip,
+      interfaceName: nh.interface_name,
+      active: Boolean(nh.active),
+      fib: Boolean(nh.fib),
+      blackhole: Boolean(nh.blackhole || nh.unreachable),
+      directlyConnected: Boolean(nh.directly_connected),
+    }));
+    const prefix = entry.prefix || '—';
+    const vrf = entry.vrf_name || 'default';
+    return {
+      id: `${vrf}-${protocol}-${prefix}-${idx}`,
+      prefix,
+      protocol,
+      color: palette.color,
+      barBgLight: palette.bgLight,
+      barBgDark: palette.bgDark,
+      vrf,
+      distance: Number(entry.distance ?? 0),
+      metric: Number(entry.metric ?? 0),
+      selected: Boolean(entry.selected ?? entry.dest_selected),
+      installed: Boolean(entry.installed),
+      uptime: entry.uptime || '—',
+      nexthops,
+    };
+  });
+}
+
+export function parseVrfConfig(rawConfig?: string): VrfSummary[] {
+  if (!rawConfig || typeof rawConfig !== 'string') return [];
+  const vrfs: VrfSummary[] = [];
+  const regex = /name\s+([^\s{]+)\s*\{([^}]*)\}/g;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(rawConfig)) !== null) {
+    const name = match[1];
+    const body = match[2];
+    const tableMatch = body.match(/table\s+(\d+)/);
+    vrfs.push({ name, tableId: tableMatch?.[1] });
+  }
+  return vrfs;
 }
 
 export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): DashboardData {
@@ -368,7 +489,11 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
   const storageDetails: InfoDetailItem[] = storageHasData
     ? [
         { label: 'Total Size', labelKey: 'details.storage.totalSize', value: formatBytes(storageTotal).text },
-        { label: 'Used Space', labelKey: 'details.storage.usedSpace', value: `${formatBytes(storageUsed).text} (${storageUsedPct}%)` },
+        {
+          label: 'Used Space',
+          labelKey: 'details.storage.usedSpace',
+          value: `${formatBytes(storageUsed).text} (${storageUsedPct}%)`,
+        },
         { label: 'Available Space', labelKey: 'details.storage.availableSpace', value: formatBytes(storageFree).text },
       ]
     : [
@@ -394,7 +519,11 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
     ? mapBgpSummary(payload.ShowSummaryBgp.data?.result)
     : { routerId: '', asn: 0, total: 0, segments: [] };
 
-  // IPsec / DHCP / L2TP / OpenVPN (empty states when unconfigured)
+  // DHCP
+  const dhcp = payload.ShowServerPoolStatisticsDhcp?.success
+    ? mapDhcpStats(payload.ShowServerPoolStatisticsDhcp.data?.result)
+    : { serversCount: 0, items: [] };
+
   return {
     router: {
       hostname,
@@ -441,10 +570,7 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
       total: 0,
       segments: [],
     },
-    dhcp: {
-      serversCount: 0,
-      items: [],
-    },
+    dhcp,
     l2tp: {
       serversCount: 0,
       items: [],

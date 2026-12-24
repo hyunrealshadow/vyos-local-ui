@@ -1,10 +1,19 @@
 import { mockDashboardData } from './mockData';
 import {
+  mapRoutesTable,
   mapVyosDashboard,
+  parseVrfConfig,
   type VyosDashboardGraphqlPayload,
   type VyosGraphqlEnvelope,
+  type VyosRawRouteEntry,
 } from './vyosMapper';
-import type { DashboardData, LoginRequest, LoginResponse } from './types';
+import type {
+  DashboardData,
+  LoginRequest,
+  LoginResponse,
+  RouteEntry,
+  VrfSummary,
+} from './types';
 
 export interface VyosApiEnvelope<T = unknown> {
   success: boolean;
@@ -32,7 +41,7 @@ query DashboardOverview {
   r6: ShowSummaryRoute(data: { family: inet6 }) { success errors data { result } }
   ShowSummaryBgp { success errors data { result } }
   ShowConnectionsSummaryIpsec { success errors data { result } }
-  ShowServerPoolStatisticsDhcp { success errors data { result } }
+  ShowServerPoolStatisticsDhcp(data: { family: inet }) { success errors data { result } }
   ShowSessionsAccelppp { success errors data { result } }
 }
 `;
@@ -149,6 +158,57 @@ export class VyosApiClient {
     }
 
     return mapVyosDashboard(payload);
+  }
+
+  async getRoutes(family: 'inet' | 'inet6', vrf?: string): Promise<RouteEntry[]> {
+    const vrfArg = vrf && vrf !== 'default' ? `, vrf: "${vrf}"` : '';
+    const data = await this.graphql<{
+      ShowRoute?: VyosGraphqlEnvelope<VyosRawRouteEntry[]>;
+    }>(
+      `query RoutesList {
+        ShowRoute(data: { family: ${family}${vrfArg} }) {
+          success
+          errors
+          data { result }
+        }
+      }`,
+    );
+
+    const errs = data.ShowRoute?.errors ?? [];
+    if (
+      errs.some(
+        (e) =>
+          e.toLowerCase().includes('not authenticated') ||
+          e.toLowerCase().includes('expired token'),
+      )
+    ) {
+      throw new AuthExpiredError();
+    }
+
+    if (!data.ShowRoute?.success) {
+      throw new Error(errs[0] || 'Failed to load routes');
+    }
+
+    return mapRoutesTable(data.ShowRoute.data?.result);
+  }
+
+  async getVrfs(): Promise<VrfSummary[]> {
+    const data = await this.graphql<{
+      ShowConfig?: VyosGraphqlEnvelope<string>;
+    }>(
+      `query VrfConfig {
+        ShowConfig(data: { path: ["vrf"] }) {
+          success
+          errors
+          data { result }
+        }
+      }`,
+    );
+
+    if (!data.ShowConfig?.success) {
+      return [];
+    }
+    return parseVrfConfig(data.ShowConfig.data?.result);
   }
 }
 
