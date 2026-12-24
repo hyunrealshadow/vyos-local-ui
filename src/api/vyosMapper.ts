@@ -541,7 +541,9 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
   const ver = sys?.version;
   const hostname = cleanHostname(sys?.host_name);
   const versionStr = ver?.version || 'Unknown';
-  const shortVersion = versionStr.split('-').slice(0, 2).join('-');
+  const versionLabel = /^vyos\b/i.test(versionStr)
+    ? versionStr
+    : `VyOS ${versionStr}`;
 
   // Build info drawer — include optional hardware fields when VyOS returns them
   const buildInfo: InfoDetailItem[] = [
@@ -690,7 +692,7 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
   return {
     router: {
       hostname,
-      versionLabel: `VyOS ${shortVersion}`,
+      versionLabel,
       loginSubtitle: versionStr,
       alertsCount: 0,
     },

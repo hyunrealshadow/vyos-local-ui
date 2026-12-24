@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import {
@@ -79,6 +79,51 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+function VersionLabel({
+  text,
+  isCollapsed,
+}: {
+  text: string;
+  isCollapsed: boolean;
+}) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => {
+      setIsOverflowing(el.scrollWidth > el.clientWidth + 1);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [text, isCollapsed]);
+
+  const spanClass =
+    'min-w-0 truncate font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]';
+
+  if (isOverflowing && !isCollapsed) {
+    return (
+      <Tooltip>
+        <TooltipTrigger
+          render={<span ref={ref} className={`${spanClass} cursor-default`} />}
+        >
+          {text}
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{text}</TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return (
+    <span ref={ref} className={spanClass}>
+      {text}
+    </span>
+  );
+}
+
 interface SidebarProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
@@ -140,7 +185,7 @@ export function Sidebar({
     <div className="flex h-full flex-col overflow-x-hidden bg-[#F6F8FA] dark:bg-[#303237]">
       {/* Brand header — fixed left padding so the logo never jumps */}
       <div className="flex items-center justify-between px-6 pt-[33px]">
-        <div className="flex min-w-0 items-center gap-[10px]">
+        <div className="flex min-w-0 flex-1 items-center gap-[10px]">
           <div
             className="flex size-[38px] shrink-0 items-center justify-center rounded-[6px]"
             style={{
@@ -151,15 +196,16 @@ export function Sidebar({
           </div>
           <div
             aria-hidden={isCollapsed}
-            className={`min-w-0 overflow-hidden leading-tight ${labelTransition(isCollapsed)}`}
+            className={`min-w-0 flex-1 overflow-hidden leading-tight ${labelTransition(isCollapsed)}`}
           >
             <div className="truncate font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#3A3E47] dark:text-white">
               {routerData?.router.hostname ?? 'VyOS'}
             </div>
-            <div className="mt-0.5 flex items-center gap-1.5">
-              <span className="truncate font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-                {routerData?.router.versionLabel ?? '—'}
-              </span>
+            <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
+              <VersionLabel
+                text={routerData?.router.versionLabel ?? '—'}
+                isCollapsed={isCollapsed}
+              />
               <button
                 type="button"
                 tabIndex={isCollapsed ? -1 : 0}
