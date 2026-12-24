@@ -8,12 +8,10 @@ import {
   FileText,
   LayoutGrid,
   Menu,
-  Moon,
   Network,
   Route,
   Settings,
   ShieldCheck,
-  Sun,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@unrealshadow/ui-kit/components/button';
@@ -30,8 +28,8 @@ import {
 } from '@unrealshadow/ui-kit/components/tooltip';
 import { useAuth } from '@/context/AuthContext';
 import { useRouterData } from '@/context/RouterDataContext';
-import { useTheme } from '@/context/ThemeContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface TopHeaderProps {
   title: string;
@@ -64,7 +62,6 @@ function getPageIcon(pathname: string) {
 export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps) {
   const { user, logout } = useAuth();
   const { data: routerData } = useRouterData();
-  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -92,8 +89,6 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
     logout();
     void navigate({ to: '/login', replace: true });
   };
-
-  const themeLabel = theme === 'light' ? t('common.switchToDark') : t('common.switchToLight');
 
   const userNameNode = (
     <div className="relative max-w-[140px] overflow-hidden sm:max-w-[190px]">
@@ -217,15 +212,7 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
 
         <LanguageSwitcher />
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={themeLabel}
-          title={themeLabel}
-          className="flex size-8 cursor-pointer items-center justify-center rounded-[4px] text-[#676D7C] transition-colors hover:bg-[#F3F5F8] hover:text-[#202027] dark:text-[#A3AEB3] dark:hover:bg-[#303237] dark:hover:text-white"
-        >
-          {theme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4" />}
-        </button>
+        <ThemeSwitcher />
 
         <div className="h-5 w-px bg-[#D5E0E7] dark:bg-[#454852]" />
 

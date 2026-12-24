@@ -1,10 +1,13 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
+export type ThemeMode = 'system' | 'light' | 'dark';
 export type Theme = 'light' | 'dark';
 
 interface ThemeContextValue {
+  mode: ThemeMode;
   theme: Theme;
-  setTheme: (theme: Theme) => void;
+  setMode: (mode: ThemeMode) => void;
+  setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
 }
 
@@ -12,30 +15,46 @@ const STORAGE_KEY = 'vyos-ui-theme';
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'light';
+function getInitialMode(): ThemeMode {
+  if (typeof window === 'undefined') return 'system';
   const saved = window.localStorage.getItem(STORAGE_KEY);
-  return saved === 'dark' ? 'dark' : 'light';
+  if (saved === 'light' || saved === 'dark' || saved === 'system') {
+    return saved;
+  }
+  return 'system';
+}
+
+function getSystemTheme(): Theme {
+  if (typeof window === 'undefined') return 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
+  const [mode, setModeState] = useState<ThemeMode>(getInitialMode);
+  const [systemTheme, setSystemTheme] = useState<Theme>(getSystemTheme);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemTheme(e.matches ? 'dark' : 'light');
+    setSystemTheme(mq.matches ? 'dark' : 'light');
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const theme: Theme = mode === 'system' ? systemTheme : mode;
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    window.localStorage.setItem(STORAGE_KEY, theme);
-  }, [theme]);
+    root.classList.toggle('dark', theme === 'dark');
+    root.style.colorScheme = theme;
+    window.localStorage.setItem(STORAGE_KEY, mode);
+  }, [mode, theme]);
 
-  const setTheme = (next: Theme) => setThemeState(next);
-  const toggleTheme = () => setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
+  const setMode = (next: ThemeMode) => setModeState(next);
+  const toggleTheme = () => setModeState(theme === 'light' ? 'dark' : 'light');
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ mode, theme, setMode, setTheme: setMode, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

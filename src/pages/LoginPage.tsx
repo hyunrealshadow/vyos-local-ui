@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Eye, EyeOff, Moon, Sun } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@unrealshadow/ui-kit/components/button';
 import { Input } from '@unrealshadow/ui-kit/components/input';
 import { Label } from '@unrealshadow/ui-kit/components/label';
@@ -11,12 +11,11 @@ import loginBgShape from '@/assets/figma/login-bg-shape.svg';
 import vyosLogoLogin from '@/assets/figma/vyos-logo-login.svg';
 import { publicInfoQueryOptions } from '@/api/queries';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/context/ThemeContext';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
+import { ThemeSwitcher } from '@/components/layout/ThemeSwitcher';
 
 export function LoginPage() {
   const { login } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -57,8 +56,6 @@ export function LoginPage() {
       : errorCode
     : null;
 
-  const themeLabel = theme === 'light' ? t('common.switchToDark') : t('common.switchToLight');
-
   return (
     <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#F6F8FA] transition-colors dark:bg-[#303237]">
       {/* Decorative Figma vector lines */}
@@ -72,15 +69,7 @@ export function LoginPage() {
       {/* Language & Theme toggles */}
       <div className="fixed top-5 right-5 z-20 flex items-center gap-2">
         <LanguageSwitcher variant="floating" />
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={themeLabel}
-          title={themeLabel}
-          className="flex size-9 cursor-pointer items-center justify-center rounded-[4px] border border-[#D5E0E7] bg-white/80 text-[#676D7C] backdrop-blur-sm transition-colors hover:bg-white hover:text-[#202027] dark:border-[#676D7C]/40 dark:bg-[#202027]/80 dark:text-[#A3AEB3] dark:hover:bg-[#202027] dark:hover:text-white"
-        >
-          {theme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4" />}
-        </button>
+        <ThemeSwitcher variant="floating" />
       </div>
 
       {/* Main layout */}
