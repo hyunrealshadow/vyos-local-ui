@@ -197,6 +197,7 @@ const zhCN = {
     storage: {
       filesystem: '文件系统',
       mountPoint: '挂载点',
+      filesystem: '文件系统',
       totalSize: '总容量',
       usedSpace: '已用空间',
       availableSpace: '可用空间',

@@ -197,6 +197,7 @@ const en = {
     storage: {
       filesystem: 'Filesystem',
       mountPoint: 'Mount Point',
+      filesystem: 'Filesystem',
       totalSize: 'Total Size',
       usedSpace: 'Used Space',
       availableSpace: 'Available Space',

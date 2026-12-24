@@ -109,19 +109,63 @@ export interface VyosGraphqlEnvelope<T = unknown> {
   } | null;
 }
 
+export interface VyosStorageResult {
+  filesystem?: string;
+  size?: number | string;
+  used?: number | string;
+  avail?: number | string;
+  available?: number | string;
+  free?: number | string;
+  total?: number | string;
+  use_percentage?: number | string;
+}
+
+export interface VyosIpsecConnectionsSummary {
+  total?: number;
+  up?: number;
+  down?: number;
+  tunnels?: unknown[];
+}
+
+export interface VyosAccelpppStats {
+  cpu_load_percentage?: number;
+  sessions?: {
+    starting?: string | number;
+    active?: string | number;
+    finishing?: string | number;
+  };
+  config_option?: Record<string, unknown>;
+}
+
+export interface VyosOpenvpnEntry {
+  mode?: string;
+  intf?: string;
+  state?: string;
+  description?: string;
+  local_host?: string;
+  local_port?: string;
+  clients?: Array<Record<string, unknown>>;
+  configured_clients?: string[];
+}
+
 export interface VyosDashboardGraphqlPayload {
   SystemStatus?: VyosGraphqlEnvelope<VyosSystemStatusResult>;
   ShowSummaryCpu?: VyosGraphqlEnvelope<VyosCpuSummary>;
   ShowCpu?: VyosGraphqlEnvelope<VyosCpuEntry[]>;
   cpuDetail?: VyosGraphqlEnvelope<string>;
-  ShowStorage?: VyosGraphqlEnvelope<Record<string, unknown>>;
+  ShowStorage?: VyosGraphqlEnvelope<VyosStorageResult>;
   r4?: VyosGraphqlEnvelope<VyosRouteSummaryResult>;
   r6?: VyosGraphqlEnvelope<VyosRouteSummaryResult>;
   ShowSummaryBgp?: VyosGraphqlEnvelope<Record<string, unknown>>;
-  ShowConnectionsSummaryIpsec?: VyosGraphqlEnvelope<Record<string, unknown>>;
+  ShowConnectionsSummaryIpsec?: VyosGraphqlEnvelope<VyosIpsecConnectionsSummary>;
   ShowServerPoolStatisticsDhcp?: VyosGraphqlEnvelope<VyosDhcpPoolStat[]>;
   dhcpCfg?: VyosGraphqlEnvelope<string>;
-  ShowSessionsAccelppp?: VyosGraphqlEnvelope<Record<string, unknown>>;
+  l2tpStats?: VyosGraphqlEnvelope<VyosAccelpppStats>;
+  pptpStats?: VyosGraphqlEnvelope<VyosAccelpppStats>;
+  ovpnServer?: VyosGraphqlEnvelope<VyosOpenvpnEntry[]>;
+  ovpnS2s?: VyosGraphqlEnvelope<VyosOpenvpnEntry[]>;
+  ovpnClient?: VyosGraphqlEnvelope<VyosOpenvpnEntry[]>;
+  ovpnCfg?: VyosGraphqlEnvelope<string>;
 }
 
 export const ROUTE_COLORS: Record<string, { color: string; bgLight: string; bgDark: string }> = {
@@ -242,6 +286,249 @@ function formatTotalGbOrMb(bytes: number): string {
   const gib = bytes / 1024 ** 3;
   if (gib >= 1) return `${gib.toFixed(1).replace(/\.0$/, '')} GB`;
   return `${Math.round(bytes / 1024 ** 2)} MB`;
+}
+
+function ipv4ToUint32(ip: string): number | null {
+  const parts = ip.trim().split('.');
+  if (parts.length !== 4) return null;
+  let num = 0;
+  for (const part of parts) {
+    const n = Number(part);
+    if (!Number.isInteger(n) || n < 0 || n > 255) return null;
+    num = ((num << 8) | n) >>> 0;
+  }
+  return num;
+}
+
+function estimateIpv4PoolCapacity(spec: string): number {
+  const trimmed = spec.trim();
+  if (!trimmed) return 0;
+
+  if (trimmed.includes('/')) {
+    const [, prefixStr] = trimmed.split('/');
+    const prefix = Number(prefixStr);
+    if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) return 0;
+    if (prefix >= 31) return 1 << (32 - prefix);
+    return Math.max(1, 2 ** (32 - prefix) - 2);
+  }
+
+  if (trimmed.includes('-')) {
+    const [startRaw, stopRaw] = trimmed.split('-').map((s) => s.trim());
+    const start = ipv4ToUint32(startRaw);
+    if (start === null) return 0;
+    if (/^\d+$/.test(stopRaw)) {
+      const stopOctet = Number(stopRaw);
+      const startLastOctet = start & 0xff;
+      if (stopOctet >= 0 && stopOctet <= 255 && stopOctet >= startLastOctet) {
+        return stopOctet - startLastOctet + 1;
+      }
+      return 0;
+    }
+    const stop = ipv4ToUint32(stopRaw);
+    if (stop === null || stop < start) return 0;
+    return stop - start + 1;
+  }
+
+  return ipv4ToUint32(trimmed) !== null ? 1 : 0;
+}
+
+function formatPoolRangeLabel(spec: string): string {
+  const trimmed = spec.trim();
+  if (!trimmed.includes('-')) return trimmed;
+  const [startRaw, stopRaw] = trimmed.split('-').map((s) => s.trim());
+  if (/^\d+$/.test(stopRaw)) {
+    const parts = startRaw.split('.');
+    if (parts.length === 4) {
+      return `${startRaw} - ${parts[0]}.${parts[1]}.${parts[2]}.${stopRaw}`;
+    }
+  }
+  return `${startRaw} - ${stopRaw}`;
+}
+
+function mapIpsecSummary(raw?: VyosIpsecConnectionsSummary): DashboardData['ipsec'] {
+  const up = Math.max(0, Number(raw?.up ?? 0));
+  const down = Math.max(0, Number(raw?.down ?? 0));
+  const total = Math.max(up + down, Number(raw?.total ?? 0));
+  return {
+    subtitle: 'Site-to-site',
+    total,
+    segments: [
+      { label: 'Up', labelKey: 'dashboard.ipsec.segments.up', count: up, color: '#47D682' },
+      { label: 'Down', labelKey: 'dashboard.ipsec.segments.down', count: down, color: '#D5E0E7' },
+    ].filter((s) => s.count > 0),
+  };
+}
+
+function mapAccelpppStats(
+  l2tp?: VyosGraphqlEnvelope<VyosAccelpppStats>,
+  pptp?: VyosGraphqlEnvelope<VyosAccelpppStats>,
+): DashboardData['l2tp'] {
+  const items: DashboardData['l2tp']['items'] = [];
+  const entries: Array<[string, VyosGraphqlEnvelope<VyosAccelpppStats> | undefined]> = [
+    ['l2tp', l2tp],
+    ['pptp', pptp],
+  ];
+
+  for (const [proto, env] of entries) {
+    if (!env?.success || !env.data?.result) continue;
+    const result = env.data.result;
+    const cfgRoot = result.config_option;
+    const cfg = (cfgRoot?.remote_access as Record<string, unknown> | undefined) ?? cfgRoot;
+    const activeUsers = Math.max(0, Number(result.sessions?.active ?? 0));
+
+    const ranges: string[] = [];
+    let primaryRange: string | undefined;
+    const poolObj = cfg?.client_ip_pool as Record<string, unknown> | undefined;
+    if (poolObj && typeof poolObj === 'object') {
+      if (typeof poolObj.start === 'string' && typeof poolObj.stop === 'string') {
+        const legacy = `${poolObj.start}-${poolObj.stop}`;
+        ranges.push(legacy);
+        primaryRange = legacy;
+      } else {
+        const defaultPool = typeof cfg?.default_pool === 'string' ? cfg.default_pool : undefined;
+        const normalizedDefault = defaultPool?.replace(/-/g, '_');
+        const poolNames = Object.keys(poolObj);
+        const preferred =
+          defaultPool && poolNames.includes(defaultPool)
+            ? defaultPool
+            : normalizedDefault && poolNames.includes(normalizedDefault)
+              ? normalizedDefault
+              : undefined;
+        const orderedNames = preferred
+          ? [preferred, ...poolNames.filter((n) => n !== preferred)]
+          : poolNames;
+
+        for (const name of orderedNames) {
+          const entry = poolObj[name] as Record<string, unknown> | undefined;
+          const rawRange = entry?.range;
+          const poolRanges = Array.isArray(rawRange)
+            ? rawRange.filter((r): r is string => typeof r === 'string')
+            : typeof rawRange === 'string'
+              ? [rawRange]
+              : [];
+          if (!primaryRange && poolRanges.length > 0) {
+            primaryRange = poolRanges[0];
+          }
+          ranges.push(...poolRanges);
+        }
+      }
+    }
+
+    const totalRangeCapacity = ranges.reduce((acc, r) => acc + estimateIpv4PoolCapacity(r), 0);
+    const maxSess = Number(cfg?.max_concurrent_sessions ?? 0);
+    const poolCapacity =
+      Number.isFinite(maxSess) && maxSess > 0
+        ? totalRangeCapacity > 0
+          ? Math.min(totalRangeCapacity, maxSess)
+          : maxSess
+        : totalRangeCapacity;
+
+    const poolRange = primaryRange ? formatPoolRangeLabel(primaryRange) : proto.toUpperCase();
+    const usagePercent =
+      poolCapacity > 0 ? Math.min(100, Math.round((activeUsers / poolCapacity) * 100)) : 0;
+
+    items.push({
+      id: proto,
+      poolRange,
+      activeUsers,
+      usagePercent,
+    });
+  }
+
+  return {
+    serversCount: items.length,
+    items,
+  };
+}
+
+interface ParsedOpenvpnConfig {
+  description?: string;
+  maxConnections?: number;
+  subnet?: string;
+}
+
+function parseOpenvpnConfig(rawConfig?: string): Record<string, ParsedOpenvpnConfig> {
+  const result: Record<string, ParsedOpenvpnConfig> = {};
+  if (!rawConfig || typeof rawConfig !== 'string') return result;
+
+  const headerRe = /openvpn\s+([^\s{]+)\s*\{/g;
+  let match: RegExpExecArray | null;
+  while ((match = headerRe.exec(rawConfig)) !== null) {
+    const intf = match[1];
+    let depth = 1;
+    let i = headerRe.lastIndex;
+    while (i < rawConfig.length && depth > 0) {
+      if (rawConfig[i] === '{') depth++;
+      else if (rawConfig[i] === '}') depth--;
+      i++;
+    }
+    const body = rawConfig.slice(headerRe.lastIndex, i - 1);
+    const descMatch = body.match(/description\s+(?:"([^"]*)"|([^\s]+))/);
+    const maxConnMatch = body.match(/max-connections\s+(\d+)/);
+    const subnetMatch = body.match(/subnet\s+(\d+\.\d+\.\d+\.\d+\/\d+)/);
+    result[intf] = {
+      description: descMatch ? (descMatch[1] ?? descMatch[2]) : undefined,
+      maxConnections: maxConnMatch ? Number(maxConnMatch[1]) : undefined,
+      subnet: subnetMatch ? subnetMatch[1] : undefined,
+    };
+  }
+  return result;
+}
+
+function mapOpenvpnStats(
+  payload: VyosDashboardGraphqlPayload,
+): DashboardData['openvpn'] {
+  const combined: VyosOpenvpnEntry[] = [];
+  for (const env of [payload.ovpnServer, payload.ovpnS2s, payload.ovpnClient]) {
+    if (env?.success && Array.isArray(env.data?.result)) {
+      combined.push(...env.data.result);
+    }
+  }
+  if (combined.length === 0) {
+    return { vpnsCount: 0, items: [] };
+  }
+
+  const parsedCfg = parseOpenvpnConfig(payload.ovpnCfg?.success ? payload.ovpnCfg.data?.result : undefined);
+  const byIntf = new Map<string, VyosOpenvpnEntry>();
+  for (const entry of combined) {
+    const key = entry.intf || '';
+    if (!key || byIntf.has(key)) continue;
+    byIntf.set(key, entry);
+  }
+
+  const sorted = Array.from(byIntf.values()).sort((a, b) =>
+    (a.intf || '').localeCompare(b.intf || '', undefined, { numeric: true }),
+  );
+
+  const items = sorted.map((entry, idx) => {
+    const interfaceName = entry.intf || `vtun${idx}`;
+    const cfg = parsedCfg[interfaceName];
+    const description =
+      entry.description?.trim() ||
+      cfg?.description ||
+      (entry.mode ? entry.mode.replace(/_/g, '-') : '');
+    const activeUsers = Array.isArray(entry.clients) ? entry.clients.length : 0;
+    const capacity =
+      cfg?.maxConnections ||
+      (Array.isArray(entry.configured_clients) ? entry.configured_clients.length : 0) ||
+      (cfg?.subnet ? estimateIpv4PoolCapacity(cfg.subnet) : 0) ||
+      (entry.mode && entry.mode !== 'server' ? 1 : 0);
+    const usagePercent =
+      capacity > 0 ? Math.min(100, Math.round((activeUsers / capacity) * 100)) : 0;
+
+    return {
+      id: interfaceName,
+      interfaceName,
+      description,
+      activeUsers,
+      usagePercent,
+    };
+  });
+
+  return {
+    vpnsCount: items.length,
+    items,
+  };
 }
 
 function mapRoutes(result?: VyosRouteSummaryResult): {
@@ -635,21 +922,27 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
     { label: 'Cached', labelKey: 'details.ram.cached', value: formatBytesPrecise(ramCached) },
   ];
 
-  // Storage (often unavailable inside containers)
+  // Storage (matches vyos-1x disk.py: filesystem, size, used, avail, use_percentage)
   const storageRaw = payload.ShowStorage?.success ? payload.ShowStorage.data?.result : undefined;
-  const storageTotal = Number(storageRaw?.total ?? storageRaw?.size ?? 0);
-  const storageFree = Number(storageRaw?.free ?? storageRaw?.available ?? 0);
-  const storageUsed = Math.max(0, storageTotal - storageFree);
+  const storageTotal = Number(storageRaw?.size ?? storageRaw?.total ?? 0);
+  const storageFree = Number(storageRaw?.avail ?? storageRaw?.available ?? storageRaw?.free ?? 0);
+  const storageUsed = Number(storageRaw?.used ?? Math.max(0, storageTotal - storageFree));
   const storageHasData = storageTotal > 0;
   const storageFreeFmt = storageHasData
     ? formatBytes(storageFree)
     : { value: 'N/A', unit: '', text: 'N/A' };
+  const rawUsePct = storageRaw?.use_percentage != null ? Number(storageRaw.use_percentage) : NaN;
   const storageUsedPct = storageHasData
-    ? Math.min(100, Math.round((storageUsed / storageTotal) * 100))
+    ? Number.isFinite(rawUsePct)
+      ? Math.min(100, Math.max(0, Math.round(rawUsePct)))
+      : Math.min(100, Math.round((storageUsed / storageTotal) * 100))
     : 0;
 
   const storageDetails: InfoDetailItem[] = storageHasData
     ? [
+        ...(storageRaw?.filesystem
+          ? [{ label: 'Filesystem', labelKey: 'details.storage.filesystem', value: storageRaw.filesystem }]
+          : []),
         { label: 'Total Size', labelKey: 'details.storage.totalSize', value: formatBytesPrecise(storageTotal) },
         {
           label: 'Used Space',
@@ -681,6 +974,11 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
     ? mapBgpSummary(payload.ShowSummaryBgp.data?.result)
     : { routerId: '', asn: 0, total: 0, segments: [] };
 
+  // IPsec
+  const ipsec = payload.ShowConnectionsSummaryIpsec?.success
+    ? mapIpsecSummary(payload.ShowConnectionsSummaryIpsec.data?.result)
+    : { subtitle: 'Site-to-site', total: 0, segments: [] };
+
   // DHCP
   const dhcp = payload.ShowServerPoolStatisticsDhcp?.success
     ? mapDhcpStats(
@@ -688,6 +986,12 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
         payload.dhcpCfg?.success ? payload.dhcpCfg.data?.result : undefined,
       )
     : { serversCount: 0, items: [] };
+
+  // L2TP / PPTP (accel-ppp)
+  const l2tp = mapAccelpppStats(payload.l2tpStats, payload.pptpStats);
+
+  // OpenVPN
+  const openvpn = mapOpenvpnStats(payload);
 
   return {
     router: {
@@ -730,19 +1034,9 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
       ipv6: r6.items,
     },
     bgp,
-    ipsec: {
-      subtitle: 'Site-to-site',
-      total: 0,
-      segments: [],
-    },
+    ipsec,
     dhcp,
-    l2tp: {
-      serversCount: 0,
-      items: [],
-    },
-    openvpn: {
-      vpnsCount: 0,
-      items: [],
-    },
+    l2tp,
+    openvpn,
   };
 }
