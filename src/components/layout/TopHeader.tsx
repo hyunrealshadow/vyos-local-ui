@@ -9,10 +9,10 @@ import {
   LayoutGrid,
   Menu,
   Network,
-  Route,
   Settings,
   ShieldCheck,
 } from 'lucide-react';
+import { RouteIcon } from '@/components/common/RouteIcon';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@unrealshadow/ui-kit/components/button';
 import {
@@ -51,7 +51,7 @@ function getPageIcon(pathname: string) {
   if (pathname === '/') return LayoutGrid;
   if (pathname.startsWith('/alerts')) return Bell;
   if (pathname.startsWith('/vpn')) return ShieldCheck;
-  if (pathname.startsWith('/routing')) return Route;
+  if (pathname.startsWith('/routing')) return RouteIcon;
   if (pathname.startsWith('/services')) return Network;
   if (pathname.startsWith('/interfaces')) return Cpu;
   if (pathname.startsWith('/logs')) return FileText;

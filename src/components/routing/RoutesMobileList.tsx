@@ -133,7 +133,7 @@ export function RoutesMobileList({
                     onClick={() => toggleCollapse(route.id)}
                     aria-label={isCollapsed ? 'Expand route' : 'Collapse route'}
                     aria-expanded={!isCollapsed}
-                    className="flex size-5 cursor-pointer items-center justify-center text-[#676D7C] dark:text-[#A3AEB3]"
+                    className="flex size-5 cursor-pointer items-center justify-center text-[#FF9101]"
                   >
                     {isCollapsed ? (
                       <ChevronDown className="size-4" />

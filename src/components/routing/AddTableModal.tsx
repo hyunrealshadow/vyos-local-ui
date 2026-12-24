@@ -58,6 +58,14 @@ export function AddTableModal({
   const nameError =
     touched && !name.trim() ? t('routing.addTableModal.invalidName') : null;
 
+  const isFormReady =
+    Boolean(name.trim()) &&
+    Number.isInteger(parsedNum) &&
+    parsedNum >= 1 &&
+    parsedNum <= 255 &&
+    !RESERVED_TABLE_IDS.has(parsedNum) &&
+    !existingTableIds.includes(parsedNum);
+
   const mutation = useMutation({
     mutationFn: (input: CreateRoutingTableInput) => vyosApi.createRoutingTable(input),
     onSuccess: (_data, input) => {
@@ -203,8 +211,8 @@ export function AddTableModal({
             <div className="flex items-center gap-5">
               <Button
                 type="submit"
-                disabled={mutation.isPending}
-                className="h-10 rounded-[4px] bg-[#FF9101] px-4 font-sans text-[16px] font-semibold tracking-[-0.02em] text-white hover:bg-[#E68200] disabled:opacity-60"
+                disabled={mutation.isPending || !isFormReady}
+                className="h-10 rounded-[4px] bg-[#FF9101] px-4 font-sans text-[16px] font-semibold tracking-[-0.02em] text-white hover:bg-[#E68200] disabled:bg-[#FF9101]/35 disabled:opacity-100"
               >
                 {t('routing.addTableModal.submit')}
               </Button>

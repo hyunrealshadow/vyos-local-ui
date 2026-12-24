@@ -50,7 +50,7 @@ export function RoutesPaginator({
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
             aria-label="Rows per page"
-            className="h-8 w-[72px] cursor-pointer appearance-none rounded-[4px] border border-[#D5E0E7] bg-white pr-7 pl-[19px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] focus:border-[#FF9101] focus:outline-none dark:border-[#676D7C]/50 dark:bg-[#303237] dark:text-[#F3F5F8]"
+            className="h-8 w-[72px] cursor-pointer appearance-none rounded-[4px] border border-[#D5E0E7] bg-white pr-7 pl-[19px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] focus:border-[#FF9101] focus:outline-none dark:border-[#676D7C] dark:bg-[#303237] dark:text-[#F3F5F8]"
           >
             {PAGE_SIZE_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -100,7 +100,8 @@ export function RoutesPaginator({
       </div>
 
       <span className="ml-auto font-heading text-[14px] font-medium tracking-[-0.02em] text-[#676D7C] dark:text-[#A3AEB3]">
-        {t('routing.tableNumber', { number: tableId })}
+        {t('routing.tableNumberLabel')}{' '}
+        <span className="font-semibold text-[#202027] dark:text-white">{tableId}</span>
       </span>
     </div>
   );

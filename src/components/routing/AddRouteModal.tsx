@@ -114,6 +114,47 @@ export function AddRouteModal({
     return null;
   })();
 
+  const isFormReady = (() => {
+    const addrCheck = isValidPrefix(address);
+    if (!addrCheck.valid || !addrCheck.family) return false;
+    if (protocolMismatch) return false;
+    if (!gwTrimmed || (!isBlackhole && !isMatchedInterface && !gwIpCheck.valid)) return false;
+    if (metric.trim()) {
+      const n = Number(metric);
+      if (!Number.isInteger(n) || n < 1 || n > 255) return false;
+    }
+    return true;
+  })();
+
+  const renderHighlightedName = (name: string) => {
+    const q = gwTrimmed.toLowerCase();
+    if (!q) {
+      return (
+        <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#D5E0E7]">
+          {name}
+        </span>
+      );
+    }
+    const idx = name.toLowerCase().indexOf(q);
+    if (idx === -1) {
+      return (
+        <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#D5E0E7]">
+          {name}
+        </span>
+      );
+    }
+    const before = name.slice(0, idx);
+    const match = name.slice(idx, idx + q.length);
+    const after = name.slice(idx + q.length);
+    return (
+      <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#D5E0E7]">
+        {before}
+        <span className="text-[#FF9101]">{match}</span>
+        {after}
+      </span>
+    );
+  };
+
   const mutation = useMutation({
     mutationFn: (input: CreateStaticRouteInput) => vyosApi.createStaticRoute(input),
     onSuccess: (_data, input) => {
@@ -283,9 +324,7 @@ export function AddRouteModal({
                         <span className="flex h-6 shrink-0 items-center rounded-[2px] bg-[#FFF5DB] px-[7px] font-sans text-[12px] font-medium tracking-[-0.04em] text-[#303237] dark:bg-[#FFBF12]/20 dark:text-white">
                           {t('routing.interfaceBadge')}
                         </span>
-                        <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#FF9101]">
-                          {iface}
-                        </span>
+                        {renderHighlightedName(iface)}
                       </button>
                     ))}
                     {interfaceSuggestions.length > 0 && showBlackholeOption && (
@@ -367,8 +406,8 @@ export function AddRouteModal({
             <div className="flex items-center gap-5">
               <Button
                 type="submit"
-                disabled={mutation.isPending}
-                className="h-10 rounded-[4px] bg-[#FF9101] px-4 font-sans text-[16px] font-semibold tracking-[-0.02em] text-white hover:bg-[#E68200] disabled:opacity-60"
+                disabled={mutation.isPending || !isFormReady}
+                className="h-10 rounded-[4px] bg-[#FF9101] px-4 font-sans text-[16px] font-semibold tracking-[-0.02em] text-white hover:bg-[#E68200] disabled:bg-[#FF9101]/35 disabled:opacity-100"
               >
                 {t('routing.addRouteModal.submit')}
               </Button>

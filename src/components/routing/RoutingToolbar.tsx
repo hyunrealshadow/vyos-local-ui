@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FilterX, SlidersHorizontal, X } from 'lucide-react';
+import { Filter, FilterX, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@unrealshadow/ui-kit/components/button';
 import {
@@ -74,7 +74,7 @@ export function RoutingToolbar({
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={t('routing.searchPlaceholder')}
-          className="h-8 w-full rounded-[4px] border border-[#D5E0E7] bg-white px-2.5 pr-7 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:border-2 focus:border-[#FF9101] focus:outline-none focus:ring-[3px] focus:ring-[#FF9101]/20 dark:border-[#676D7C]/50 dark:bg-[#303237] dark:text-[#F3F5F8] dark:placeholder:text-[#A3AEB3]"
+          className="h-8 w-full rounded-[4px] border border-[#D5E0E7] bg-white px-2.5 pr-7 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:border-2 focus:border-[#FF9101] focus:outline-none focus:ring-[3px] focus:ring-[#FF9101]/20 dark:border-[#676D7C] dark:bg-[#303237] dark:text-[#F3F5F8] dark:placeholder:text-[#A3AEB3]"
         />
         {search && (
           <button
@@ -133,7 +133,7 @@ export function RoutingToolbar({
             </>
           ) : (
             <>
-              <SlidersHorizontal className="size-[18px]" />
+              <Filter className="size-[18px]" />
               <span>{t('routing.filters')}</span>
               {selectedProtocols.length > 0 && (
                 <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF9101] px-1 font-heading text-[11px] font-semibold leading-none text-white">
@@ -177,7 +177,7 @@ export function RoutingToolbar({
           aria-label={t('routing.filters')}
           className="relative flex h-8 w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[4px] border-2 border-[#A3AEB3] bg-white text-[#303237] transition-colors hover:bg-[#F6F8FA] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:bg-[#303237]"
         >
-          <SlidersHorizontal className="size-[18px]" />
+          <Filter className="size-[18px]" />
           {selectedProtocols.length > 0 && (
             <span className="absolute -top-1.5 -right-1.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#FF9101] px-1 font-heading text-[10px] font-semibold leading-none text-white">
               {selectedProtocols.length}
@@ -195,7 +195,7 @@ export function RoutingToolbar({
         >
           <SheetHeader className="flex flex-row items-center justify-between border-b border-[#D5E0E7] px-5 py-3 dark:border-[#676D7C]/30">
             <div className="flex items-center gap-2.5">
-              <SlidersHorizontal className="size-5 text-[#A3AEB3]" />
+              <Filter className="size-5 text-[#A3AEB3]" />
               <SheetTitle className="font-sans text-[18px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
                 {t('routing.filters')}
               </SheetTitle>

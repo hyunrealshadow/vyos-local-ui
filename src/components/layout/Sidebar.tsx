@@ -9,13 +9,13 @@ import {
   FileText,
   LayoutGrid,
   Network,
-  Route,
   Settings,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import vyosLogoWhite from '@/assets/figma/vyos-logo-white.svg';
 import { InfoIcon } from '@/components/common/InfoIcon';
+import { RouteIcon } from '@/components/common/RouteIcon';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
 import { useRouterData } from '@/context/RouterDataContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -49,7 +49,7 @@ interface NavChild {
 interface NavGroup {
   key: 'vpn' | 'routing' | 'services';
   labelKey: string;
-  icon: typeof ShieldCheck;
+  icon: typeof ShieldCheck | typeof RouteIcon;
   children: NavChild[];
 }
 
@@ -67,7 +67,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     key: 'routing',
     labelKey: 'nav.routing',
-    icon: Route,
+    icon: RouteIcon,
     children: [
       { labelKey: 'nav.routingIpv4', to: '/routing' },
       { labelKey: 'nav.routingIpv6', to: '/routing/ipv6' },
@@ -326,7 +326,7 @@ export function Sidebar({
                 key={group.key}
                 className={`flex flex-col rounded-[6px] transition-colors ${
                   !isCollapsed && isOpen
-                    ? 'bg-[#202027]/[0.05] pb-2 dark:bg-white/[0.04]'
+                    ? 'bg-[#202027]/[0.05] pb-2 dark:bg-[#202027]/35'
                     : ''
                 }`}
               >

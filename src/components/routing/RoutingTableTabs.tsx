@@ -47,7 +47,7 @@ export function RoutingTableTabs({
       onClick={onOpenAddTable}
       title={t('routing.addNewTable')}
       aria-label={t('routing.addNewTable')}
-      className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] bg-[#FFF5DB] text-[#FF9101] transition-colors hover:bg-[#FFE8B3] dark:bg-[#362B23] dark:hover:bg-[#4D371F]"
+      className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] bg-[#FFF5DB] text-[#A3AEB3] transition-colors hover:bg-[#FFE8B3] hover:text-[#FF9101] dark:bg-[#362B23] dark:hover:bg-[#4D371F] dark:hover:text-[#FF9101]"
     >
       <Plus className="size-3.5" strokeWidth={2.5} />
     </button>

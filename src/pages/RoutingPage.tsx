@@ -142,10 +142,15 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
 
       {isFiltered && !routesQuery.isPending && (
         <p className="-mb-3 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-          {t('routing.resultsCount', {
-            filtered: sortedRoutes.length,
-            total: rawRoutes.length,
-          })}
+          {t('routing.resultsPrefix')}{' '}
+          <span className="font-semibold text-[#202027] dark:text-white">
+            {sortedRoutes.length}
+          </span>{' '}
+          {t('routing.resultsOf')}{' '}
+          <span className="font-semibold text-[#202027] dark:text-white">
+            {rawRoutes.length}
+          </span>{' '}
+          {t('routing.resultsSuffix')}
         </p>
       )}
 
