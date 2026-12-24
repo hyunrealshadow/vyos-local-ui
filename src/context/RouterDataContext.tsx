@@ -58,6 +58,12 @@ export function RouterDataProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void load(false);
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void load(true);
+      }
+    }, 15_000);
+    return () => window.clearInterval(id);
   }, [load]);
 
   const refresh = useCallback(() => load(true), [load]);

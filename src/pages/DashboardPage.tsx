@@ -1,4 +1,4 @@
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@unrealshadow/ui-kit/components/button';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
@@ -9,7 +9,7 @@ import { DonutWidget } from '@/components/dashboard/DonutWidget';
 import { ServiceWidgetsRow } from '@/components/dashboard/ServiceWidgetsRow';
 
 export function DashboardPage() {
-  const { data, loading, refreshing, error, refresh } = useRouterData();
+  const { data, loading, error, refresh } = useRouterData();
   const { t } = useTranslation();
 
   if (loading && !data) {
@@ -67,24 +67,6 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col">
-      {/* Compact live refresh bar */}
-      <div className="mb-4 flex items-center justify-end gap-3">
-        {error && (
-          <span className="font-sans text-[13px] font-medium text-[#EB5757]">
-            {t('dashboard.loadingError')}
-          </span>
-        )}
-        <button
-          type="button"
-          onClick={() => void refresh()}
-          disabled={refreshing}
-          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#D5E0E7] bg-white px-2.5 font-sans text-[12px] font-medium text-[#676D7C] transition-colors hover:border-[#A3AEB3] hover:text-[#202027] disabled:opacity-60 dark:border-[#454852] dark:bg-[#202027] dark:text-[#A3AEB3] dark:hover:text-white"
-        >
-          <RefreshCw className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-          {t('dashboard.refresh')}
-        </button>
-      </div>
-
       {/* Row 1: CPU / RAM / Storage */}
       <SystemStatsRow cpu={data.cpu} ram={data.ram} storage={data.storage} />
 
