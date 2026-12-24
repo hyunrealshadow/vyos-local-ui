@@ -1,5 +1,25 @@
-query RoutesList($family: FamilyRoute!, $vrf: String) {
-  ShowRoute(data: { family: $family, vrf: $vrf }) {
+query RoutesList($family: FamilyRoute!, $table: Int, $vrf: String) {
+  ShowRoute(data: { family: $family, table: $table, vrf: $vrf }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+
+query RoutingTablesConfig {
+  ShowConfig(data: { path: ["protocols", "static"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+
+query InterfacesConfig {
+  ShowConfig(data: { path: ["interfaces"] }) {
     success
     errors
     data {

@@ -23,11 +23,22 @@ export type DashboardOverviewQuery = { SystemStatus: { success: boolean, errors:
 
 export type RoutesListQueryVariables = Exact<{
   family: FamilyRoute;
+  table?: number | null | undefined;
   vrf?: string | null | undefined;
 }>;
 
 
 export type RoutesListQuery = { ShowRoute: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export type RoutingTablesConfigQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RoutingTablesConfigQuery = { ShowConfig: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export type InterfacesConfigQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type InterfacesConfigQuery = { ShowConfig: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
 
 export type VrfConfigQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -188,8 +199,8 @@ export const DashboardOverviewDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<DashboardOverviewQuery, DashboardOverviewQueryVariables>;
 export const RoutesListDocument = new TypedDocumentString(`
-    query RoutesList($family: FamilyRoute!, $vrf: String) {
-  ShowRoute(data: { family: $family, vrf: $vrf }) {
+    query RoutesList($family: FamilyRoute!, $table: Int, $vrf: String) {
+  ShowRoute(data: { family: $family, table: $table, vrf: $vrf }) {
     success
     errors
     data {
@@ -198,6 +209,28 @@ export const RoutesListDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<RoutesListQuery, RoutesListQueryVariables>;
+export const RoutingTablesConfigDocument = new TypedDocumentString(`
+    query RoutingTablesConfig {
+  ShowConfig(data: { path: ["protocols", "static"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RoutingTablesConfigQuery, RoutingTablesConfigQueryVariables>;
+export const InterfacesConfigDocument = new TypedDocumentString(`
+    query InterfacesConfig {
+  ShowConfig(data: { path: ["interfaces"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<InterfacesConfigQuery, InterfacesConfigQueryVariables>;
 export const VrfConfigDocument = new TypedDocumentString(`
     query VrfConfig {
   ShowConfig(data: { path: ["vrf"] }) {

@@ -1,7 +1,9 @@
 import {
   AuthTokenDocument,
   DashboardOverviewDocument,
+  InterfacesConfigDocument,
   RoutesListDocument,
+  RoutingTablesConfigDocument,
   VrfConfigDocument,
   type FamilyRoute,
   type TypedDocumentString,
@@ -10,16 +12,21 @@ import { mockDashboardData } from './mockData';
 import {
   mapRoutesTable,
   mapVyosDashboard,
+  parseInterfaceNamesConfig,
+  parseRoutingTablesConfig,
   parseVrfConfig,
   type VyosDashboardGraphqlPayload,
   type VyosRawRouteEntry,
 } from './vyosMapper';
 import type {
+  CreateRoutingTableInput,
+  CreateStaticRouteInput,
   DashboardData,
   LoginRequest,
   LoginResponse,
   PublicRouterInfo,
   RouteEntry,
+  RoutingTableInfo,
   VrfSummary,
 } from './types';
 
@@ -36,6 +43,13 @@ export class AuthExpiredError extends Error {
   }
 }
 
+export class WriteApiUnavailableError extends Error {
+  constructor(public readonly commands: string[]) {
+    super('VYOS_WRITE_API_UNAVAILABLE');
+    this.name = 'WriteApiUnavailableError';
+  }
+}
+
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 const API_PREFIX = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
 
@@ -45,6 +59,49 @@ function isAuthExpired(errors?: ReadonlyArray<string | null> | null): boolean {
     const msg = e?.toLowerCase() ?? '';
     return msg.includes('not authenticated') || msg.includes('expired token');
   });
+}
+
+export function buildStaticRouteCommands(input: CreateStaticRouteInput): Array<{
+  op: 'set';
+  path: string[];
+}> {
+  const basePath = [
+    'protocols',
+    'static',
+    ...(input.tableId > 0 ? ['table', String(input.tableId)] : []),
+    input.family === 'inet6' ? 'route6' : 'route',
+    input.prefix.trim(),
+  ];
+
+  const dist =
+    input.distance !== undefined && Number.isFinite(input.distance) && input.distance > 0
+      ? String(Math.round(input.distance))
+      : undefined;
+
+  if (input.gatewayType === 'blackhole') {
+    return [
+      {
+        op: 'set',
+        path: dist ? [...basePath, 'blackhole', 'distance', dist] : [...basePath, 'blackhole'],
+      },
+    ];
+  }
+
+  const leaf = input.gatewayType === 'interface' ? 'interface' : 'next-hop';
+  const gwPath = [...basePath, leaf, input.gateway.trim()];
+  return [{ op: 'set', path: dist ? [...gwPath, 'distance', dist] : gwPath }];
+}
+
+export function buildRoutingTableCommands(input: CreateRoutingTableInput): Array<{
+  op: 'set';
+  path: string[];
+}> {
+  return [
+    {
+      op: 'set',
+      path: ['protocols', 'static', 'table', String(input.tableId), 'description', input.name.trim()],
+    },
+  ];
 }
 
 export class VyosApiClient {
@@ -121,6 +178,44 @@ export class VyosApiClient {
     return json.data;
   }
 
+  async configureCommands(commands: Array<{ op: 'set' | 'delete'; path: string[] }>): Promise<void> {
+    const cliLines = commands.map((c) => `${c.op} ${c.path.join(' ')}`);
+
+    if (this.useMock) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return;
+    }
+
+    const res = await fetch(`${this.baseUrl}/configure`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(this.authToken ? { Authorization: `Bearer ${this.authToken}` } : {}),
+      },
+      body: JSON.stringify(commands),
+    });
+
+    if (res.status === 401 || res.status === 403 || res.status === 404 || res.status === 405) {
+      throw new WriteApiUnavailableError(cliLines);
+    }
+    if (!res.ok) {
+      throw new Error(`VyOS /configure failed (${res.status} ${res.statusText})`);
+    }
+
+    const parsed = (await res.json()) as VyosApiEnvelope<unknown>;
+    if (!parsed.success) {
+      throw new Error(parsed.error || 'Failed to apply configuration');
+    }
+  }
+
+  async createStaticRoute(input: CreateStaticRouteInput): Promise<void> {
+    await this.configureCommands(buildStaticRouteCommands(input));
+  }
+
+  async createRoutingTable(input: CreateRoutingTableInput): Promise<void> {
+    await this.configureCommands(buildRoutingTableCommands(input));
+  }
+
   async login(req: LoginRequest): Promise<LoginResponse> {
     const username = req.username.trim();
     const password = req.password;
@@ -187,10 +282,14 @@ export class VyosApiClient {
     return mapVyosDashboard(payload as unknown as VyosDashboardGraphqlPayload);
   }
 
-  async getRoutes(family: FamilyRoute, vrf?: string): Promise<RouteEntry[]> {
+  async getRoutes(
+    family: FamilyRoute,
+    options?: { table?: number; vrf?: string },
+  ): Promise<RouteEntry[]> {
     const data = await this.execute(RoutesListDocument, {
       family,
-      ...(vrf && vrf !== 'default' ? { vrf } : {}),
+      ...(options?.table && options.table > 0 ? { table: options.table } : {}),
+      ...(options?.vrf && options.vrf !== 'default' ? { vrf: options.vrf } : {}),
     });
 
     const errs = data.ShowRoute?.errors;
@@ -203,6 +302,28 @@ export class VyosApiClient {
     }
 
     return mapRoutesTable(data.ShowRoute.data?.result as VyosRawRouteEntry[] | undefined);
+  }
+
+  async getRoutingTables(): Promise<RoutingTableInfo[]> {
+    if (this.useMock) {
+      return [{ id: 0, name: 'Default', isDefault: true }];
+    }
+    const data = await this.execute(RoutingTablesConfigDocument);
+    if (!data.ShowConfig?.success) {
+      return [{ id: 0, name: 'Default', isDefault: true }];
+    }
+    return parseRoutingTablesConfig(data.ShowConfig.data?.result as string | undefined);
+  }
+
+  async getInterfaceNames(): Promise<string[]> {
+    if (this.useMock) {
+      return ['eth0', 'eth1', 'lo'];
+    }
+    const data = await this.execute(InterfacesConfigDocument);
+    if (!data.ShowConfig?.success) {
+      return [];
+    }
+    return parseInterfaceNamesConfig(data.ShowConfig.data?.result as string | undefined);
   }
 
   async getVrfs(): Promise<VrfSummary[]> {

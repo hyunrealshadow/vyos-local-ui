@@ -66,7 +66,13 @@ const alertsRoute = createRoute({
 const routingRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/routing',
-  component: RoutingPage,
+  component: () => <RoutingPage family="inet" />,
+});
+
+const routingIpv6Route = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/routing/ipv6',
+  component: () => <RoutingPage family="inet6" />,
 });
 
 const vrfRoute = createRoute({
@@ -180,6 +186,7 @@ const routeTree = rootRoute.addChildren([
     indexRoute,
     alertsRoute,
     routingRoute,
+    routingIpv6Route,
     vrfRoute,
     bgpRoute,
     ipsecRoute,

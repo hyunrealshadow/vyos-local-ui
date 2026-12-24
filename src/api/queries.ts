@@ -18,10 +18,24 @@ export const dashboardQueryOptions = () =>
     refetchIntervalInBackground: false,
   });
 
-export const routesQueryOptions = (family: FamilyRoute, vrf: string) =>
+export const routesQueryOptions = (family: FamilyRoute, tableId = 0) =>
   queryOptions({
-    queryKey: ['routes', family, vrf] as const,
-    queryFn: () => vyosApi.getRoutes(family, vrf),
+    queryKey: ['routes', family, tableId] as const,
+    queryFn: () => vyosApi.getRoutes(family, tableId > 0 ? { table: tableId } : undefined),
+  });
+
+export const routingTablesQueryOptions = () =>
+  queryOptions({
+    queryKey: ['routingTables'] as const,
+    queryFn: () => vyosApi.getRoutingTables(),
+    staleTime: 15_000,
+  });
+
+export const interfacesListQueryOptions = () =>
+  queryOptions({
+    queryKey: ['interfacesList'] as const,
+    queryFn: () => vyosApi.getInterfaceNames(),
+    staleTime: 30_000,
   });
 
 export const vrfsQueryOptions = () =>

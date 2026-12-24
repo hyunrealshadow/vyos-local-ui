@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { UiLabelsProvider } from '@unrealshadow/ui-kit/lib/labels';
+import { Toaster } from '@unrealshadow/ui-kit/components/sonner';
 import { queryClient } from '@/api/queryClient';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
@@ -28,6 +29,7 @@ export function App() {
         <UiLabelsBridge>
           <AuthProvider>
             <InnerApp />
+            <Toaster position="top-right" />
           </AuthProvider>
         </UiLabelsBridge>
       </ThemeProvider>

@@ -4,6 +4,7 @@ import type {
   RouteEntry,
   RouteNexthop,
   RouteProtocolCount,
+  RoutingTableInfo,
   VrfSummary,
 } from './types';
 
@@ -74,17 +75,30 @@ export interface VyosRouteSummaryResult {
 export interface VyosRawRouteEntry {
   protocol?: string;
   prefix?: string;
+  prefix_len?: number;
   distance?: number;
   metric?: number;
   selected?: boolean;
   dest_selected?: boolean;
   installed?: boolean;
+  tag?: number;
+  vrf_id?: number;
   vrf_name?: string;
   uptime?: string;
   table?: number;
+  internal_status?: number;
+  internal_flags?: number;
+  internal_next_hop_num?: number;
+  internal_next_hop_active_num?: number;
+  nexthop_group_id?: number;
+  installed_nexthop_group_id?: number;
   nexthops?: Array<{
     ip?: string;
+    afi?: string;
+    flags?: number;
+    interface_index?: number;
     interface_name?: string;
+    weight?: number;
     active?: boolean;
     fib?: boolean;
     blackhole?: boolean;
@@ -788,25 +802,82 @@ export function mapRoutesTable(raw?: VyosRawRouteEntry[]): RouteEntry[] {
       fib: Boolean(nh.fib),
       blackhole: Boolean(nh.blackhole || nh.unreachable),
       directlyConnected: Boolean(nh.directly_connected),
+      flags: nh.flags,
+      afi: nh.afi,
+      interfaceIndex: nh.interface_index,
+      weight: nh.weight,
     }));
     const prefix = entry.prefix || '—';
     const vrf = entry.vrf_name || 'default';
     return {
-      id: `${vrf}-${protocol}-${prefix}-${idx}`,
+      id: `${vrf}-${entry.table ?? 0}-${protocol}-${prefix}-${idx}`,
       prefix,
+      prefixLen: entry.prefix_len,
       protocol,
       color: palette.color,
       barBgLight: palette.bgLight,
       barBgDark: palette.bgDark,
+      vrfId: entry.vrf_id,
       vrf,
       distance: Number(entry.distance ?? 0),
       metric: Number(entry.metric ?? 0),
       selected: Boolean(entry.selected ?? entry.dest_selected),
+      destSelected: entry.dest_selected,
       installed: Boolean(entry.installed),
+      tag: entry.tag,
+      table: entry.table,
+      internalStatus: entry.internal_status,
+      internalFlags: entry.internal_flags,
+      internalNextHopNum: entry.internal_next_hop_num,
+      internalNextHopActiveNum: entry.internal_next_hop_active_num,
+      nexthopGroupId: entry.nexthop_group_id,
+      installedNexthopGroupId: entry.installed_nexthop_group_id,
       uptime: entry.uptime || '—',
       nexthops,
     };
   });
+}
+
+export function parseRoutingTablesConfig(rawConfig?: string): RoutingTableInfo[] {
+  const tables: RoutingTableInfo[] = [{ id: 0, name: 'Default', isDefault: true }];
+  if (!rawConfig || typeof rawConfig !== 'string') return tables;
+
+  const headerRe = /\btable\s+(\d+)\s*\{/g;
+  let match: RegExpExecArray | null;
+  const seen = new Set<number>([0]);
+
+  while ((match = headerRe.exec(rawConfig)) !== null) {
+    const id = Number(match[1]);
+    let depth = 1;
+    let i = headerRe.lastIndex;
+    while (i < rawConfig.length && depth > 0) {
+      if (rawConfig[i] === '{') depth++;
+      else if (rawConfig[i] === '}') depth--;
+      i++;
+    }
+    const body = rawConfig.slice(headerRe.lastIndex, i - 1);
+    headerRe.lastIndex = i;
+    if (!Number.isInteger(id) || seen.has(id)) continue;
+    seen.add(id);
+
+    const descMatch = body.match(/description\s+(?:"([^"]*)"|([^\s]+))/);
+    const name = (descMatch ? (descMatch[1] ?? descMatch[2]) : '')?.trim() || `Table ${id}`;
+    tables.push({ id, name });
+  }
+
+  return tables.sort((a, b) => a.id - b.id);
+}
+
+export function parseInterfaceNamesConfig(rawConfig?: string): string[] {
+  if (!rawConfig || typeof rawConfig !== 'string') return [];
+  const names = new Set<string>();
+  const lines = rawConfig.split(/\r?\n/);
+  const topRe = /^\s*(?:ethernet|dummy|loopback|bonding|bridge|openvpn|wireguard|tunnel|vti|vxlan|pppoe|pseudo-ethernet|macsec|geneve|l2tpv3|input|wwan)\s+([^\s{]+)\s*\{/;
+  for (const line of lines) {
+    const m = line.match(topRe);
+    if (m?.[1]) names.add(m[1]);
+  }
+  return Array.from(names).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 
 export function parseVrfConfig(rawConfig?: string): VrfSummary[] {

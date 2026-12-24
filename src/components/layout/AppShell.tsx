@@ -12,6 +12,7 @@ const ROUTE_TITLE_KEYS: Record<string, string> = {
   '/': 'nav.dashboard',
   '/alerts': 'nav.alerts',
   '/routing': 'nav.routing',
+  '/routing/ipv6': 'nav.routing',
   '/routing/vrf': 'nav.vrf',
   '/routing/bgp': 'nav.bgp',
   '/vpn/ipsec': 'nav.ipsec',

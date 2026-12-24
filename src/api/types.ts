@@ -132,22 +132,57 @@ export interface RouteNexthop {
   fib: boolean;
   blackhole: boolean;
   directlyConnected: boolean;
+  flags?: number;
+  afi?: string;
+  interfaceIndex?: number;
+  weight?: number;
 }
 
 export interface RouteEntry {
   id: string;
   prefix: string;
+  prefixLen?: number;
   protocol: string;
   color: string;
   barBgLight: string;
   barBgDark: string;
+  vrfId?: number;
   vrf: string;
   distance: number;
   metric: number;
   selected: boolean;
+  destSelected?: boolean;
   installed: boolean;
+  tag?: number;
+  table?: number;
+  internalStatus?: number;
+  internalFlags?: number;
+  internalNextHopNum?: number;
+  internalNextHopActiveNum?: number;
+  nexthopGroupId?: number;
+  installedNexthopGroupId?: number;
   uptime: string;
   nexthops: RouteNexthop[];
+}
+
+export interface RoutingTableInfo {
+  id: number;
+  name: string;
+  isDefault?: boolean;
+}
+
+export interface CreateStaticRouteInput {
+  tableId: number;
+  prefix: string;
+  family: 'inet' | 'inet6';
+  gatewayType: 'next-hop' | 'interface' | 'blackhole';
+  gateway: string;
+  distance?: number;
+}
+
+export interface CreateRoutingTableInput {
+  tableId: number;
+  name: string;
 }
 
 export interface VrfSummary {

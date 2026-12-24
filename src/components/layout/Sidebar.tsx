@@ -33,6 +33,7 @@ type NavPath =
   | '/vpn/openvpn'
   | '/vpn/l2tp'
   | '/routing'
+  | '/routing/ipv6'
   | '/routing/vrf'
   | '/routing/bgp'
   | '/services/dhcp'
@@ -68,9 +69,10 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: 'nav.routing',
     icon: Route,
     children: [
-      { labelKey: 'nav.routes', to: '/routing' },
-      { labelKey: 'nav.vrf', to: '/routing/vrf' },
+      { labelKey: 'nav.routingIpv4', to: '/routing' },
+      { labelKey: 'nav.routingIpv6', to: '/routing/ipv6' },
       { labelKey: 'nav.bgp', to: '/routing/bgp' },
+      { labelKey: 'nav.vrf', to: '/routing/vrf' },
     ],
   },
   {
