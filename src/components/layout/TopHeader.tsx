@@ -1,7 +1,13 @@
+import { useEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@unrealshadow/ui-kit/components/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@unrealshadow/ui-kit/components/tooltip';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -17,12 +23,45 @@ export function TopHeader({ title, onOpenMobileMenu }: TopHeaderProps) {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
+  const displayName = user?.fullName || user?.username || 'vyos';
+  const nameRef = useRef<HTMLSpanElement | null>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+
+  useEffect(() => {
+    const el = nameRef.current;
+    if (!el) return;
+    const check = () => {
+      setIsOverflowing(el.scrollWidth > el.clientWidth + 1);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [displayName]);
+
   const handleLogout = () => {
     logout();
     void navigate({ to: '/login', replace: true });
   };
 
   const themeLabel = theme === 'light' ? t('common.switchToDark') : t('common.switchToLight');
+
+  const userNameNode = (
+    <div className="relative max-w-[140px] overflow-hidden sm:max-w-[190px]">
+      <span
+        ref={nameRef}
+        className="block overflow-hidden whitespace-nowrap font-sans text-[16px] font-medium tracking-[-0.04em] text-[#3A3E47] dark:text-white"
+      >
+        {displayName}
+      </span>
+      {isOverflowing && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent dark:from-[#202027] dark:to-transparent"
+        />
+      )}
+    </div>
+  );
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 px-5 pt-6 pb-2 sm:px-8 lg:px-10 lg:pt-[34px]">
@@ -42,14 +81,26 @@ export function TopHeader({ title, onOpenMobileMenu }: TopHeaderProps) {
 
       {/* NavigationUser */}
       <div className="flex items-center gap-2.5 sm:gap-3">
-        <div className="flex items-center gap-2">
-          <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2F80ED] font-heading text-[10px] font-semibold text-white">
-            {user?.initial ?? 'B'}
+        {isOverflowing ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={<div className="flex cursor-default items-center gap-2" />}
+            >
+              <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2F80ED] font-heading text-[10px] font-semibold text-white">
+                {user?.initial ?? 'V'}
+              </div>
+              {userNameNode}
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{displayName}</TooltipContent>
+          </Tooltip>
+        ) : (
+          <div className="flex items-center gap-2">
+            <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2F80ED] font-heading text-[10px] font-semibold text-white">
+              {user?.initial ?? 'V'}
+            </div>
+            {userNameNode}
           </div>
-          <span className="max-w-[140px] truncate font-sans text-[16px] font-medium tracking-[-0.04em] text-[#3A3E47] sm:max-w-[200px] dark:text-white">
-            {user?.username ?? 'b.barrows'}
-          </span>
-        </div>
+        )}
 
         <LanguageSwitcher />
 

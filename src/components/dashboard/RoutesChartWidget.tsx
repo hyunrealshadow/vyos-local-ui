@@ -20,8 +20,10 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
     items.length <= 5
       ? { row: 'h-[24px]', bar: 'h-[22px]', list: 'justify-around py-1' }
       : items.length <= 7
-        ? { row: 'h-[20px]', bar: 'h-[18px]', list: 'justify-between py-1' }
-        : { row: 'h-[16px]', bar: 'h-[15px]', list: 'justify-between py-[2px]' };
+        ? { row: 'h-[20px]', bar: 'h-[18px]', list: 'justify-between gap-[2px] py-1' }
+        : { row: 'h-[16px]', bar: 'h-[15px]', list: 'justify-between gap-[2px] py-[2px]' };
+  const scrollWrapClass =
+    items.length > 10 ? 'max-h-[210px] overflow-y-auto pr-1' : 'flex-1';
 
   return (
     <div className="flex h-full min-h-[244px] flex-col">
@@ -61,15 +63,18 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
 
       {/* Chart body — stretches to match sibling donut widgets */}
       <div className="mt-4 flex flex-1 flex-col">
-        <div className="grid min-h-[164px] flex-1 grid-cols-[64px_1fr] items-stretch">
+        <div
+          className={`grid min-h-[164px] grid-cols-[64px_1fr] items-stretch ${scrollWrapClass}`}
+        >
           {/* Legend column */}
           <div className={`flex h-full flex-col pr-2 ${density.list}`}>
             {items.map((row) => (
               <span
                 key={row.protocol}
-                className={`flex ${density.row} items-center font-sans text-[12px] leading-[14px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]`}
+                title={row.protocol}
+                className={`flex ${density.row} items-center overflow-hidden font-sans text-[12px] leading-[14px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]`}
               >
-                {row.protocol}
+                <span className="truncate">{row.protocol}</span>
               </span>
             ))}
           </div>

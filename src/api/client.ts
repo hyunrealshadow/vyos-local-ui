@@ -158,12 +158,20 @@ export class VyosApiClient {
     }
 
     const resolvedUser = authResult.data?.result?.user || username;
+    const fullName = authResult.data?.result?.full_name?.trim() || undefined;
+    const initialSource = fullName || resolvedUser;
+    const parts = initialSource.trim().split(/\s+/).filter(Boolean);
+    const initial =
+      parts.length >= 2
+        ? `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase()
+        : initialSource.charAt(0).toUpperCase();
     this.setToken(token);
     return {
       token,
       user: {
         username: resolvedUser,
-        initial: resolvedUser.charAt(0).toUpperCase(),
+        fullName,
+        initial,
       },
     };
   }

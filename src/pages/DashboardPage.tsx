@@ -75,9 +75,11 @@ export function DashboardPage() {
       {/* Row 2: Routes bar chart / BGP donut / IPsec donut */}
       <section
         aria-label={t('dashboard.routingAndVpn')}
-        className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] xl:gap-x-7"
+        className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] xl:gap-x-7"
       >
-        <RoutesChartWidget data={data.routes} />
+        <div className="md:col-span-2 xl:col-span-1">
+          <RoutesChartWidget data={data.routes} />
+        </div>
 
         <div className="hidden h-full w-px bg-[#D5E0E7] xl:block dark:bg-[#303237]" />
 
