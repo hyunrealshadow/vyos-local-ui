@@ -17,6 +17,16 @@ interface TopHeaderProps {
   onOpenMobileMenu: () => void;
 }
 
+const AVATAR_COLORS = ['#2F80ED', '#9B51E0', '#27AE60', '#F2994A'] as const;
+
+function getAvatarColor(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
 export function TopHeader({ title, onOpenMobileMenu }: TopHeaderProps) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -24,6 +34,7 @@ export function TopHeader({ title, onOpenMobileMenu }: TopHeaderProps) {
   const { t } = useTranslation();
 
   const displayName = user?.fullName || user?.username || 'vyos';
+  const avatarColor = getAvatarColor(user?.username || displayName);
   const nameRef = useRef<HTMLSpanElement | null>(null);
   const [isOverflowing, setIsOverflowing] = useState(false);
 
@@ -86,7 +97,10 @@ export function TopHeader({ title, onOpenMobileMenu }: TopHeaderProps) {
             <TooltipTrigger
               render={<div className="flex cursor-default items-center gap-2" />}
             >
-              <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2F80ED] font-heading text-[10px] font-semibold text-white">
+              <div
+                className="flex size-6 shrink-0 items-center justify-center rounded-full font-heading text-[10px] font-semibold text-white"
+                style={{ backgroundColor: avatarColor }}
+              >
                 {user?.initial ?? 'V'}
               </div>
               {userNameNode}
@@ -95,7 +109,10 @@ export function TopHeader({ title, onOpenMobileMenu }: TopHeaderProps) {
           </Tooltip>
         ) : (
           <div className="flex items-center gap-2">
-            <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2F80ED] font-heading text-[10px] font-semibold text-white">
+            <div
+              className="flex size-6 shrink-0 items-center justify-center rounded-full font-heading text-[10px] font-semibold text-white"
+              style={{ backgroundColor: avatarColor }}
+            >
               {user?.initial ?? 'V'}
             </div>
             {userNameNode}

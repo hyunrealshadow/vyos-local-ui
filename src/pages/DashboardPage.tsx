@@ -60,10 +60,24 @@ export function DashboardPage() {
 
   if (!data) return null;
 
+  const hasBgp = data.bgp.asn > 0 || data.bgp.total > 0;
+  const hasIpsec = data.ipsec.total > 0;
+  const hasAnyService =
+    data.dhcp.items.length > 0 ||
+    data.l2tp.items.length > 0 ||
+    data.openvpn.items.length > 0;
+
   const bgpSubtitle =
     data.bgp.asn > 0
       ? `${data.bgp.routerId ? `${data.bgp.routerId}, ` : ''}AS ${data.bgp.asn}`
       : '';
+
+  const row2GridClass =
+    hasBgp && hasIpsec
+      ? 'grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] xl:gap-x-7'
+      : hasBgp || hasIpsec
+        ? 'grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_1px_minmax(0,1fr)] lg:gap-x-7'
+        : 'grid grid-cols-1';
 
   return (
     <div className="flex flex-col">
@@ -72,43 +86,57 @@ export function DashboardPage() {
 
       <div className="my-7 h-px w-full bg-[#D5E0E7] dark:bg-[#303237]" />
 
-      {/* Row 2: Routes bar chart / BGP donut / IPsec donut */}
-      <section
-        aria-label={t('dashboard.routingAndVpn')}
-        className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] xl:gap-x-7"
-      >
-        <div className="md:col-span-2 xl:col-span-1">
+      {/* Row 2: Routes bar chart / optional BGP donut / optional IPsec donut */}
+      <section aria-label={t('dashboard.routingAndVpn')} className={row2GridClass}>
+        <div className={hasBgp && hasIpsec ? 'md:col-span-2 xl:col-span-1' : ''}>
           <RoutesChartWidget data={data.routes} />
         </div>
 
-        <div className="hidden h-full w-px bg-[#D5E0E7] xl:block dark:bg-[#303237]" />
+        {hasBgp && (
+          <>
+            <div
+              className={`hidden h-full w-px bg-[#D5E0E7] dark:bg-[#303237] ${
+                hasIpsec ? 'xl:block' : 'lg:block'
+              }`}
+            />
+            <DonutWidget
+              title={t('dashboard.bgp.title')}
+              subtitle={bgpSubtitle}
+              total={data.bgp.total}
+              segments={data.bgp.segments}
+              actions={[
+                { label: t('dashboard.bgp.neighbors'), to: '/routing/bgp' },
+                { label: t('dashboard.bgp.routes'), to: '/routing' },
+              ]}
+            />
+          </>
+        )}
 
-        <DonutWidget
-          title={t('dashboard.bgp.title')}
-          subtitle={bgpSubtitle}
-          total={data.bgp.total}
-          segments={data.bgp.segments}
-          actions={[
-            { label: t('dashboard.bgp.neighbors'), to: '/routing/bgp' },
-            { label: t('dashboard.bgp.routes'), to: '/routing' },
-          ]}
-        />
-
-        <div className="hidden h-full w-px bg-[#D5E0E7] xl:block dark:bg-[#303237]" />
-
-        <DonutWidget
-          title={t('dashboard.ipsec.title')}
-          subtitle={data.ipsec.total > 0 ? t('dashboard.ipsec.subtitle') : ''}
-          total={data.ipsec.total}
-          segments={data.ipsec.segments}
-          actions={[{ label: t('dashboard.ipsec.listAction'), to: '/vpn/ipsec' }]}
-        />
+        {hasIpsec && (
+          <>
+            <div
+              className={`hidden h-full w-px bg-[#D5E0E7] dark:bg-[#303237] ${
+                hasBgp ? 'xl:block' : 'lg:block'
+              }`}
+            />
+            <DonutWidget
+              title={t('dashboard.ipsec.title')}
+              subtitle={t('dashboard.ipsec.subtitle')}
+              total={data.ipsec.total}
+              segments={data.ipsec.segments}
+              actions={[{ label: t('dashboard.ipsec.listAction'), to: '/vpn/ipsec' }]}
+            />
+          </>
+        )}
       </section>
 
-      <div className="my-7 h-px w-full bg-[#D5E0E7] dark:bg-[#303237]" />
-
-      {/* Row 3: DHCP / L2TP/PPTP / OpenVPN */}
-      <ServiceWidgetsRow dhcp={data.dhcp} l2tp={data.l2tp} openvpn={data.openvpn} />
+      {hasAnyService && (
+        <>
+          <div className="my-7 h-px w-full bg-[#D5E0E7] dark:bg-[#303237]" />
+          {/* Row 3: Configured network service widgets only */}
+          <ServiceWidgetsRow dhcp={data.dhcp} l2tp={data.l2tp} openvpn={data.openvpn} />
+        </>
+      )}
     </div>
   );
 }

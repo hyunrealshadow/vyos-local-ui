@@ -25,6 +25,7 @@ export interface InfoDetailItem {
   label: string;
   labelKey?: string;
   value: string;
+  collapsible?: boolean;
 }
 
 export interface RouterMeta {
@@ -101,6 +102,7 @@ export interface DhcpServerItem {
   id: string;
   name: string;
   subnet: string;
+  poolCount?: number;
   extraPoolsCount?: number;
   poolLabel?: string;
   poolHintType?: 'additional' | 'range';

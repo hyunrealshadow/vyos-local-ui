@@ -103,7 +103,7 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
               onClick={() =>
                 openDrawer({
                   title: t('dashboard.ramInfoTitle'),
-                  subtitle: t('dashboard.ramInfoSubtitle', { total: ram.totalLabel }),
+                  subtitle: ram.totalLabel,
                   items: ram.details,
                 })
               }

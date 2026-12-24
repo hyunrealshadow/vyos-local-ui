@@ -25,6 +25,11 @@ export interface VyosSystemStatusResult {
     system_type?: string;
     boot_via?: string;
     secure_boot?: string;
+    hardware_vendor?: string;
+    hardware_model?: string;
+    hardware_serial?: string;
+    hardware_uuid?: string;
+    lts_build?: string;
   };
   uptime?: {
     uptime?: string;
@@ -108,12 +113,14 @@ export interface VyosDashboardGraphqlPayload {
   SystemStatus?: VyosGraphqlEnvelope<VyosSystemStatusResult>;
   ShowSummaryCpu?: VyosGraphqlEnvelope<VyosCpuSummary>;
   ShowCpu?: VyosGraphqlEnvelope<VyosCpuEntry[]>;
+  cpuDetail?: VyosGraphqlEnvelope<string>;
   ShowStorage?: VyosGraphqlEnvelope<Record<string, unknown>>;
   r4?: VyosGraphqlEnvelope<VyosRouteSummaryResult>;
   r6?: VyosGraphqlEnvelope<VyosRouteSummaryResult>;
   ShowSummaryBgp?: VyosGraphqlEnvelope<Record<string, unknown>>;
   ShowConnectionsSummaryIpsec?: VyosGraphqlEnvelope<Record<string, unknown>>;
   ShowServerPoolStatisticsDhcp?: VyosGraphqlEnvelope<VyosDhcpPoolStat[]>;
+  dhcpCfg?: VyosGraphqlEnvelope<string>;
   ShowSessionsAccelppp?: VyosGraphqlEnvelope<Record<string, unknown>>;
 }
 
@@ -222,6 +229,14 @@ function formatBytes(bytes: number): { value: string; unit: string; text: string
   return { value: String(kib), unit: 'KB', text: `${kib} KB` };
 }
 
+function formatBytesPrecise(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0.00 MB';
+  const gib = bytes / 1024 ** 3;
+  if (gib >= 1) return `${gib.toFixed(2)} GB`;
+  const mib = bytes / 1024 ** 2;
+  return `${mib.toFixed(2)} MB`;
+}
+
 function formatTotalGbOrMb(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '—';
   const gib = bytes / 1024 ** 3;
@@ -317,14 +332,57 @@ function mapBgpSummary(raw?: Record<string, unknown>): DashboardData['bgp'] {
   };
 }
 
-function mapDhcpStats(stats?: VyosDhcpPoolStat[]): DashboardData['dhcp'] {
+interface ParsedDhcpNetwork {
+  subnets: string[];
+  ranges: string[];
+}
+
+function parseDhcpConfig(rawConfig?: string): Record<string, ParsedDhcpNetwork> {
+  const result: Record<string, ParsedDhcpNetwork> = {};
+  if (!rawConfig || typeof rawConfig !== 'string') return result;
+
+  // Match each `shared-network-name <name> { ... }` block with brace depth tracking
+  const headerRe = /shared-network-name\s+([^\s{]+)\s*\{/g;
+  let match: RegExpExecArray | null;
+  while ((match = headerRe.exec(rawConfig)) !== null) {
+    const name = match[1];
+    let depth = 1;
+    let i = headerRe.lastIndex;
+    while (i < rawConfig.length && depth > 0) {
+      if (rawConfig[i] === '{') depth++;
+      else if (rawConfig[i] === '}') depth--;
+      i++;
+    }
+    const body = rawConfig.slice(headerRe.lastIndex, i - 1);
+    const subnets = Array.from(body.matchAll(/subnet\s+([^\s{]+)/g)).map((m) => m[1]);
+    const ranges: string[] = [];
+    const rangeRe = /range\s+[^\s{]+\s*\{([^}]*)\}/g;
+    let rMatch: RegExpExecArray | null;
+    while ((rMatch = rangeRe.exec(body)) !== null) {
+      const start = rMatch[1].match(/start\s+(\S+)/)?.[1];
+      const stop = rMatch[1].match(/stop\s+(\S+)/)?.[1];
+      if (start && stop) ranges.push(`${start} - ${stop}`);
+    }
+    result[name] = { subnets, ranges };
+  }
+  return result;
+}
+
+function mapDhcpStats(
+  stats?: VyosDhcpPoolStat[],
+  rawConfig?: string,
+): DashboardData['dhcp'] {
   if (!Array.isArray(stats) || stats.length === 0) {
     return { serversCount: 0, items: [] };
   }
+  const parsed = parseDhcpConfig(rawConfig);
   return {
     serversCount: stats.length,
     items: stats.map((s, idx) => {
-      const name = s.pool || `pool-${idx}`;
+      const poolKey = s.pool || `pool-${idx}`;
+      const net = parsed[poolKey];
+      const subnets = net?.subnets ?? [];
+      const ranges = net?.ranges ?? [];
       const size = Number(s.size ?? 0);
       const leases = Number(s.leases ?? 0);
       const usagePercent =
@@ -333,17 +391,102 @@ function mapDhcpStats(stats?: VyosDhcpPoolStat[]): DashboardData['dhcp'] {
           : size > 0
             ? Math.round((leases / size) * 100)
             : 0;
+      const primarySubnet = subnets[0] || `${leases} / ${size}`;
+      const extraPoolsCount = subnets.length > 1 ? subnets.length - 1 : undefined;
+      const poolCount = ranges.length || subnets.length || 1;
+      const hintValue =
+        extraPoolsCount && subnets.length > 1
+          ? subnets.slice(1).join(', ')
+          : ranges.length > 0
+            ? ranges.join(', ')
+            : `${s.available ?? Math.max(0, size - leases)} available`;
+
       return {
-        id: name,
-        name: name.replace(/-/g, ' '),
-        subnet: `${leases} / ${size}`,
-        poolLabel: '1 pool',
-        poolHintType: 'range',
-        poolHintValue: `${s.available ?? Math.max(0, size - leases)} available`,
+        id: poolKey,
+        name: poolKey.replace(/-/g, ' '),
+        subnet: primarySubnet,
+        poolCount,
+        extraPoolsCount,
+        poolHintType: extraPoolsCount ? 'additional' : 'range',
+        poolHintValue: hintValue,
         usagePercent: Math.max(0, Math.min(100, usagePercent)),
       };
     }),
   };
+}
+
+const CPU_INFO_FIELD_MAP: Array<{ key: string; label: string; labelKey: string; list?: boolean; collapsible?: boolean }> = [
+  { key: 'vendor_id', label: 'Vendor ID', labelKey: 'details.cpu.vendorId' },
+  { key: 'cpu family', label: 'CPU Family', labelKey: 'details.cpu.cpuFamily' },
+  { key: 'model', label: 'Model', labelKey: 'details.cpu.model' },
+  { key: 'model name', label: 'Model Name', labelKey: 'details.cpu.modelName' },
+  { key: 'stepping', label: 'Stepping', labelKey: 'details.cpu.stepping' },
+  { key: 'microcode', label: 'Microcode', labelKey: 'details.cpu.microcode' },
+  { key: 'cpu MHz', label: 'CPU MHz', labelKey: 'details.cpu.cpuMhz' },
+  { key: 'cache size', label: 'Cache Size', labelKey: 'details.cpu.cacheSize' },
+  { key: 'physical id', label: 'Physical ID', labelKey: 'details.cpu.physicalId' },
+  { key: 'siblings', label: 'Siblings', labelKey: 'details.cpu.siblings' },
+  { key: 'core id', label: 'Core ID', labelKey: 'details.cpu.coreId' },
+  { key: 'cpu cores', label: 'CPU Cores', labelKey: 'details.cpu.cpuCores' },
+  { key: 'apicid', label: 'APIC ID', labelKey: 'details.cpu.apicId' },
+  { key: 'initial apicid', label: 'Initial APIC ID', labelKey: 'details.cpu.initialApicId' },
+  { key: 'fpu', label: 'FPU', labelKey: 'details.cpu.fpu' },
+  { key: 'fpu_exception', label: 'FPU Exception', labelKey: 'details.cpu.fpuException' },
+  { key: 'cpuid level', label: 'CPU ID Level', labelKey: 'details.cpu.cpuIdLevel' },
+  { key: 'wp', label: 'WP', labelKey: 'details.cpu.wp' },
+  { key: 'flags', label: 'Flags', labelKey: 'details.cpu.flags', list: true, collapsible: true },
+  { key: 'vmx flags', label: 'VMX Flags', labelKey: 'details.cpu.vmxFlags', list: true, collapsible: true },
+  { key: 'bugs', label: 'Bugs', labelKey: 'details.cpu.bugs', list: true },
+  { key: 'bogomips', label: 'BogoMIPS', labelKey: 'details.cpu.bogomips' },
+  { key: 'clflush size', label: 'CLFLUSH Size', labelKey: 'details.cpu.clflushSize' },
+  { key: 'cache_alignment', label: 'Cache Alignment', labelKey: 'details.cpu.cacheAlignment' },
+  { key: 'address sizes', label: 'Address Size', labelKey: 'details.cpu.addressSize' },
+  { key: 'power management', label: 'Power Management', labelKey: 'details.cpu.powerManagement' },
+];
+
+function parseCpuInfoDetail(rawText?: string): InfoDetailItem[] {
+  if (!rawText || typeof rawText !== 'string') return [];
+  const kv: Record<string, string> = {};
+  const lines = rawText.split(/\r?\n/);
+  let inFirstBlock = false;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('sudo:')) continue;
+    const colonIdx = trimmed.indexOf(':');
+    if (colonIdx === -1) continue;
+    const k = trimmed.slice(0, colonIdx).trim();
+    const v = trimmed.slice(colonIdx + 1).trim();
+    if (k === 'processor') {
+      if (inFirstBlock) break;
+      inFirstBlock = true;
+      continue;
+    }
+    if (inFirstBlock || Object.keys(kv).length > 0) {
+      kv[k] = v;
+    }
+  }
+
+  if (Object.keys(kv).length === 0) return [];
+
+  const items: InfoDetailItem[] = [];
+  for (const field of CPU_INFO_FIELD_MAP) {
+    if (!(field.key in kv)) continue;
+    let val = kv[field.key];
+    if (!val) {
+      if (field.key === 'power management') val = '—';
+      else continue;
+    } else if (field.list) {
+      val = val.split(/\s+/).filter(Boolean).join(', ');
+    }
+    items.push({
+      label: field.label,
+      labelKey: field.labelKey,
+      value: val,
+      collapsible: field.collapsible,
+    });
+  }
+  return items;
 }
 
 export function mapRoutesTable(raw?: VyosRawRouteEntry[]): RouteEntry[] {
@@ -400,7 +543,7 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
   const versionStr = ver?.version || 'Unknown';
   const shortVersion = versionStr.split('-').slice(0, 2).join('-');
 
-  // Build info drawer
+  // Build info drawer — include optional hardware fields when VyOS returns them
   const buildInfo: InfoDetailItem[] = [
     { label: 'Version', labelKey: 'details.build.version', value: ver?.version || '—' },
     { label: 'Built by', labelKey: 'details.build.builtBy', value: ver?.built_by || '—' },
@@ -409,10 +552,28 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
     { label: 'Build Git', labelKey: 'details.build.buildGit', value: ver?.build_git || '—' },
     { label: 'Build Branch', labelKey: 'details.build.buildBranch', value: ver?.build_branch || '—' },
     { label: 'Release Train', labelKey: 'details.build.releaseTrain', value: ver?.release_train || '—' },
+    ...(ver?.lts_build
+      ? [{ label: 'LTS Build', labelKey: 'details.build.ltsBuild', value: ver.lts_build }]
+      : []),
     { label: 'Build Comment', labelKey: 'details.build.buildComment', value: ver?.build_comment || 'None' },
     { label: 'System Arch', labelKey: 'details.build.systemArch', value: ver?.system_arch || '—' },
     { label: 'System Type', labelKey: 'details.build.systemType', value: ver?.system_type || '—' },
     { label: 'Boot Via', labelKey: 'details.build.bootVia', value: ver?.boot_via || '—' },
+    ...(ver?.secure_boot
+      ? [{ label: 'Secure Boot', labelKey: 'details.build.secureBoot', value: ver.secure_boot }]
+      : []),
+    ...(ver?.hardware_vendor
+      ? [{ label: 'Hardware Vendor', labelKey: 'details.build.hardwareVendor', value: ver.hardware_vendor }]
+      : []),
+    ...(ver?.hardware_model
+      ? [{ label: 'Hardware Model', labelKey: 'details.build.hardwareModel', value: ver.hardware_model }]
+      : []),
+    ...(ver?.hardware_serial
+      ? [{ label: 'Hardware Serial', labelKey: 'details.build.hardwareSerial', value: ver.hardware_serial }]
+      : []),
+    ...(ver?.hardware_uuid
+      ? [{ label: 'Hardware UUID', labelKey: 'details.build.hardwareUuid', value: ver.hardware_uuid }]
+      : []),
   ];
 
   // CPU
@@ -426,28 +587,35 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
   const toPct = (v: number) => Math.min(100, Math.round((v / Math.max(1, cpuCount)) * 100));
   const cpuModel = cpuEntry?.model || cpuSummary?.models?.[0] || 'CPU';
 
-  const cpuDetails: InfoDetailItem[] = [
-    { label: 'Model', labelKey: 'details.cpu.model', value: cpuModel },
-    { label: 'Architecture', labelKey: 'details.cpu.architecture', value: ver?.system_arch || '—' },
-    { label: 'CPU(s)', labelKey: 'details.cpu.cpus', value: String(cpuCount) },
-    {
-      label: 'Thread(s) per core',
-      labelKey: 'details.cpu.threadsPerCore',
-      value: cpuEntry?.threads_per_core != null ? String(cpuEntry.threads_per_core) : '—',
-    },
-    {
-      label: 'Core(s) per socket',
-      labelKey: 'details.cpu.coresPerSocket',
-      value: cpuEntry?.cores_per_socket != null ? String(cpuEntry.cores_per_socket) : '—',
-    },
-    {
-      label: 'Load Average (1m / 5m / 15m)',
-      labelKey: 'details.cpu.loadAverage',
-      value: `${l1.toFixed(2)} / ${l5.toFixed(2)} / ${l15.toFixed(2)}`,
-    },
-  ];
+  const parsedCpuDetails = payload.cpuDetail?.success
+    ? parseCpuInfoDetail(payload.cpuDetail.data?.result)
+    : [];
 
-  // RAM
+  const cpuDetails: InfoDetailItem[] =
+    parsedCpuDetails.length > 0
+      ? parsedCpuDetails
+      : [
+          { label: 'Model', labelKey: 'details.cpu.model', value: cpuModel },
+          { label: 'Architecture', labelKey: 'details.cpu.architecture', value: ver?.system_arch || '—' },
+          { label: 'CPU(s)', labelKey: 'details.cpu.cpus', value: String(cpuCount) },
+          {
+            label: 'Thread(s) per core',
+            labelKey: 'details.cpu.threadsPerCore',
+            value: cpuEntry?.threads_per_core != null ? String(cpuEntry.threads_per_core) : '—',
+          },
+          {
+            label: 'Core(s) per socket',
+            labelKey: 'details.cpu.coresPerSocket',
+            value: cpuEntry?.cores_per_socket != null ? String(cpuEntry.cores_per_socket) : '—',
+          },
+          {
+            label: 'Load Average (1m / 5m / 15m)',
+            labelKey: 'details.cpu.loadAverage',
+            value: `${l1.toFixed(2)} / ${l5.toFixed(2)} / ${l15.toFixed(2)}`,
+          },
+        ];
+
+  // RAM — exact 5 Figma rows formatted to 2 decimal places
   const ram = sys?.ram;
   const ramTotal = Number(ram?.total ?? 0);
   const ramFree = Number(ram?.free ?? 0);
@@ -458,19 +626,11 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
   const ramUsedPct = ramTotal > 0 ? Math.min(100, Math.round((ramUsed / ramTotal) * 100)) : 0;
 
   const ramDetails: InfoDetailItem[] = [
-    { label: 'Total Memory', labelKey: 'details.ram.totalMemory', value: formatBytes(ramTotal).text },
-    {
-      label: 'Used Memory',
-      labelKey: 'details.ram.usedMemory',
-      value: `${formatBytes(ramUsed).text} (${ramUsedPct}%)`,
-    },
-    {
-      label: 'Free Memory',
-      labelKey: 'details.ram.freeMemory',
-      value: `${ramFreeFmt.text} (${Math.max(0, 100 - ramUsedPct)}%)`,
-    },
-    { label: 'Buffers', labelKey: 'details.ram.buffers', value: formatBytes(ramBuffers).text },
-    { label: 'Cached', labelKey: 'details.ram.cached', value: formatBytes(ramCached).text },
+    { label: 'Total', labelKey: 'details.ram.totalMemory', value: formatBytesPrecise(ramTotal) },
+    { label: 'Free', labelKey: 'details.ram.freeMemory', value: formatBytesPrecise(ramFree) },
+    { label: 'Used', labelKey: 'details.ram.usedMemory', value: formatBytesPrecise(ramUsed) },
+    { label: 'Buffers', labelKey: 'details.ram.buffers', value: formatBytesPrecise(ramBuffers) },
+    { label: 'Cached', labelKey: 'details.ram.cached', value: formatBytesPrecise(ramCached) },
   ];
 
   // Storage (often unavailable inside containers)
@@ -488,13 +648,13 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
 
   const storageDetails: InfoDetailItem[] = storageHasData
     ? [
-        { label: 'Total Size', labelKey: 'details.storage.totalSize', value: formatBytes(storageTotal).text },
+        { label: 'Total Size', labelKey: 'details.storage.totalSize', value: formatBytesPrecise(storageTotal) },
         {
           label: 'Used Space',
           labelKey: 'details.storage.usedSpace',
-          value: `${formatBytes(storageUsed).text} (${storageUsedPct}%)`,
+          value: `${formatBytesPrecise(storageUsed)} (${storageUsedPct}%)`,
         },
-        { label: 'Available Space', labelKey: 'details.storage.availableSpace', value: formatBytes(storageFree).text },
+        { label: 'Available Space', labelKey: 'details.storage.availableSpace', value: formatBytesPrecise(storageFree) },
       ]
     : [
         {
@@ -521,7 +681,10 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
 
   // DHCP
   const dhcp = payload.ShowServerPoolStatisticsDhcp?.success
-    ? mapDhcpStats(payload.ShowServerPoolStatisticsDhcp.data?.result)
+    ? mapDhcpStats(
+        payload.ShowServerPoolStatisticsDhcp.data?.result,
+        payload.dhcpCfg?.success ? payload.dhcpCfg.data?.result : undefined,
+      )
     : { serversCount: 0, items: [] };
 
   return {

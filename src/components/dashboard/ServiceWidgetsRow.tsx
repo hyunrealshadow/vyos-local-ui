@@ -31,6 +31,14 @@ const cardClassName =
 export function ServiceWidgetsRow({ dhcp, l2tp, openvpn }: ServiceWidgetsRowProps) {
   const { t } = useTranslation();
 
+  const hasDhcp = dhcp.items.length > 0;
+  const hasL2tp = l2tp.items.length > 0;
+  const hasOpenvpn = openvpn.items.length > 0;
+
+  if (!hasDhcp && !hasL2tp && !hasOpenvpn) {
+    return null;
+  }
+
   const formatPoolHint = (item: DhcpServerItem) => {
     if (!item.poolHintType || !item.poolHintValue) return '';
     return item.poolHintType === 'additional'
@@ -44,184 +52,175 @@ export function ServiceWidgetsRow({ dhcp, l2tp, openvpn }: ServiceWidgetsRowProp
       className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
     >
       {/* DHCP */}
-      <div className="flex flex-col">
-        <h3 className="font-sans text-[16px] font-semibold leading-normal tracking-[-0.04em] text-[#202027] dark:text-white">
-          {t('dashboard.dhcp.title')}
-        </h3>
-        <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-          {t('dashboard.dhcp.servers', { count: dhcp.serversCount })}
-        </p>
+      {hasDhcp && (
+        <div className="flex flex-col">
+          <h3 className="font-sans text-[16px] font-semibold leading-normal tracking-[-0.04em] text-[#202027] dark:text-white">
+            {t('dashboard.dhcp.title')}
+          </h3>
+          <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+            {t('dashboard.dhcp.servers', { count: dhcp.serversCount })}
+          </p>
 
-        <div className="mt-4 flex flex-col gap-2.5">
-          {dhcp.items.length === 0 ? (
-            <div className="rounded-[6px] border border-dashed border-[#D5E0E7] p-5 text-center font-sans text-[14px] font-medium text-[#A3AEB3] dark:border-[#303237] dark:text-[#676D7C]">
-              {t('dashboard.emptyDhcp')}
-            </div>
-          ) : (
-            dhcp.items.map((item) => {
-            const hint = formatPoolHint(item);
-            return (
-              <div key={item.id} className={cardClassName}>
-                {item.extraPoolsCount ? (
-                  <>
-                    <div className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] dark:text-white">
-                      {item.name}
-                    </div>
-                    <div className="mt-1 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
-                          {item.subnet}
-                        </span>
-                        <Tooltip>
-                          <TooltipTrigger
-                            render={
-                              <span className="inline-flex cursor-help items-center rounded-full bg-[#A3AEB3] px-1.5 py-0.5 font-heading text-[11px] font-semibold leading-none text-white dark:bg-[#454852]" />
-                            }
-                          >
-                            +{item.extraPoolsCount}
-                          </TooltipTrigger>
-                          <TooltipContent>{hint}</TooltipContent>
-                        </Tooltip>
-                      </div>
-                      <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
-                        {item.usagePercent}%
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] dark:text-white">
+          <div className="mt-4 flex flex-col gap-2.5">
+            {dhcp.items.map((item) => {
+              const hint = formatPoolHint(item);
+              const poolCount = item.poolCount ?? 1;
+              return (
+                <div key={item.id} className={cardClassName}>
+                  {item.extraPoolsCount ? (
+                    <>
+                      <div className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] dark:text-white">
                         {item.name}
-                      </span>
-                      <span className="font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
-                        {item.subnet}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1">
-                        <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
-                          1
-                        </span>
-                        <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-                          {t('dashboard.dhcp.pool')}
-                        </span>
-                        {hint && (
+                      </div>
+                      <div className="mt-1 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
+                            {item.subnet}
+                          </span>
                           <Tooltip>
                             <TooltipTrigger
                               render={
-                                <span className="ml-0.5 inline-flex size-4 cursor-help items-center justify-center text-[#A3AEB3]" />
+                                <span className="inline-flex cursor-help items-center rounded-full bg-[#A3AEB3] px-1.5 py-0.5 font-heading text-[11px] font-semibold leading-none text-white dark:bg-[#454852]" />
                               }
                             >
-                              <Info className="size-3.5" />
+                              +{item.extraPoolsCount}
                             </TooltipTrigger>
                             <TooltipContent>{hint}</TooltipContent>
                           </Tooltip>
-                        )}
+                        </div>
+                        <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
+                          {item.usagePercent}%
+                        </span>
                       </div>
-                      <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
-                        {item.usagePercent}%
-                      </span>
-                    </div>
-                  </>
-                )}
-                <CardProgressBar percent={item.usagePercent} />
-              </div>
-            );
-          })
-          )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] dark:text-white">
+                          {item.name}
+                        </span>
+                        <span className="font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
+                          {item.subnet}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1">
+                          <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
+                            {poolCount}
+                          </span>
+                          <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+                            {poolCount === 1
+                              ? t('dashboard.dhcp.pool')
+                              : t('dashboard.dhcp.pools')}
+                          </span>
+                          {hint && (
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={
+                                  <span className="ml-0.5 inline-flex size-4 cursor-help items-center justify-center text-[#A3AEB3]" />
+                                }
+                              >
+                                <Info className="size-3.5" />
+                              </TooltipTrigger>
+                              <TooltipContent>{hint}</TooltipContent>
+                            </Tooltip>
+                          )}
+                        </div>
+                        <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
+                          {item.usagePercent}%
+                        </span>
+                      </div>
+                    </>
+                  )}
+                  <CardProgressBar percent={item.usagePercent} />
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* L2TP/PPTP */}
-      <div className="flex flex-col">
-        <h3 className="font-sans text-[16px] font-semibold leading-normal tracking-[-0.04em] text-[#202027] dark:text-white">
-          {t('dashboard.l2tp.title')}
-        </h3>
-        <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-          {t('dashboard.l2tp.servers', { count: l2tp.serversCount })}
-        </p>
+      {hasL2tp && (
+        <div className="flex flex-col">
+          <h3 className="font-sans text-[16px] font-semibold leading-normal tracking-[-0.04em] text-[#202027] dark:text-white">
+            {t('dashboard.l2tp.title')}
+          </h3>
+          <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+            {t('dashboard.l2tp.servers', { count: l2tp.serversCount })}
+          </p>
 
-        <div className="mt-4 flex flex-col gap-2.5">
-          {l2tp.items.length === 0 ? (
-            <div className="rounded-[6px] border border-dashed border-[#D5E0E7] p-5 text-center font-sans text-[14px] font-medium text-[#A3AEB3] dark:border-[#303237] dark:text-[#676D7C]">
-              {t('dashboard.emptyL2tp')}
-            </div>
-          ) : (
-            l2tp.items.map((item) => (
-            <div key={item.id} className={cardClassName}>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
-                  {item.poolRange}
-                </span>
-                <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-                  {t('dashboard.l2tp.pool')}
-                </span>
-              </div>
-              <div className="mt-1 flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-1 tracking-[-0.04em]">
-                  <span className="font-sans text-[16px] font-semibold text-[#202027] dark:text-white">
-                    {item.activeUsers}
+          <div className="mt-4 flex flex-col gap-2.5">
+            {l2tp.items.map((item) => (
+              <div key={item.id} className={cardClassName}>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
+                    {item.poolRange}
                   </span>
-                  <span className="font-sans text-[14px] font-medium text-[#676D7C] dark:text-[#A3AEB3]">
-                    {t('dashboard.l2tp.activeUsers')}
+                  <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+                    {t('dashboard.l2tp.pool')}
                   </span>
                 </div>
-                <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
-                  {item.usagePercent}%
-                </span>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <div className="flex items-baseline gap-1 tracking-[-0.04em]">
+                    <span className="font-sans text-[16px] font-semibold text-[#202027] dark:text-white">
+                      {item.activeUsers}
+                    </span>
+                    <span className="font-sans text-[14px] font-medium text-[#676D7C] dark:text-[#A3AEB3]">
+                      {t('dashboard.l2tp.activeUsers')}
+                    </span>
+                  </div>
+                  <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
+                    {item.usagePercent}%
+                  </span>
+                </div>
+                <CardProgressBar percent={item.usagePercent} />
               </div>
-              <CardProgressBar percent={item.usagePercent} />
-            </div>
-          ))
-          )}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* OpenVPN */}
-      <div className="flex flex-col">
-        <h3 className="font-sans text-[16px] font-semibold leading-normal tracking-[-0.04em] text-[#202027] dark:text-white">
-          {t('dashboard.openvpn.title')}
-        </h3>
-        <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-          {t('dashboard.openvpn.vpns', { count: openvpn.vpnsCount })}
-        </p>
+      {hasOpenvpn && (
+        <div className="flex flex-col">
+          <h3 className="font-sans text-[16px] font-semibold leading-normal tracking-[-0.04em] text-[#202027] dark:text-white">
+            {t('dashboard.openvpn.title')}
+          </h3>
+          <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+            {t('dashboard.openvpn.vpns', { count: openvpn.vpnsCount })}
+          </p>
 
-        <div className="mt-4 flex flex-col gap-2.5">
-          {openvpn.items.length === 0 ? (
-            <div className="rounded-[6px] border border-dashed border-[#D5E0E7] p-5 text-center font-sans text-[14px] font-medium text-[#A3AEB3] dark:border-[#303237] dark:text-[#676D7C]">
-              {t('dashboard.emptyOpenVpn')}
-            </div>
-          ) : (
-            openvpn.items.map((item) => (
-            <div key={item.id} className={cardClassName}>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] dark:text-[#F3F5F8]">
-                  {item.interfaceName}
-                </span>
-                <span className="font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
-                  {item.description}
-                </span>
-              </div>
-              <div className="mt-1 flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-1 tracking-[-0.04em]">
-                  <span className="font-sans text-[16px] font-semibold text-[#202027] dark:text-white">
-                    {item.activeUsers}
+          <div className="mt-4 flex flex-col gap-2.5">
+            {openvpn.items.map((item) => (
+              <div key={item.id} className={cardClassName}>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] dark:text-[#F3F5F8]">
+                    {item.interfaceName}
                   </span>
-                  <span className="font-sans text-[14px] font-medium text-[#676D7C] dark:text-[#A3AEB3]">
-                    {t('dashboard.openvpn.activeUsers')}
+                  <span className="font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
+                    {item.description}
                   </span>
                 </div>
-                <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
-                  {item.usagePercent}%
-                </span>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <div className="flex items-baseline gap-1 tracking-[-0.04em]">
+                    <span className="font-sans text-[16px] font-semibold text-[#202027] dark:text-white">
+                      {item.activeUsers}
+                    </span>
+                    <span className="font-sans text-[14px] font-medium text-[#676D7C] dark:text-[#A3AEB3]">
+                      {t('dashboard.openvpn.activeUsers')}
+                    </span>
+                  </div>
+                  <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
+                    {item.usagePercent}%
+                  </span>
+                </div>
+                <CardProgressBar percent={item.usagePercent} />
               </div>
-              <CardProgressBar percent={item.usagePercent} />
-            </div>
-          ))
-          )}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

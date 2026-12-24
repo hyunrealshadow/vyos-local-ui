@@ -1,4 +1,5 @@
-import { X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   Sheet,
@@ -9,6 +10,41 @@ import {
 } from '@unrealshadow/ui-kit/components/sheet';
 import { ScrollArea } from '@unrealshadow/ui-kit/components/scroll-area';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
+
+function CollapsibleDetailValue({ value, resetKey }: { value: string; resetKey: string }) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    setExpanded(false);
+  }, [resetKey]);
+
+  const isLong = value.length > 100;
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span
+        className={`break-words font-sans font-medium tracking-[-0.04em] text-[#202027] dark:text-white ${
+          isLong && !expanded ? 'line-clamp-3' : ''
+        }`}
+      >
+        {value}
+      </span>
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="inline-flex cursor-pointer items-center gap-1 font-sans text-[12px] font-semibold tracking-[-0.02em] text-[#FF9101] transition-opacity hover:opacity-80"
+        >
+          <span>{expanded ? t('common.showLess') : t('common.showAll')}</span>
+          <ChevronDown
+            className={`size-3.5 transition-transform duration-150 ${expanded ? 'rotate-180' : ''}`}
+          />
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function InfoDrawer() {
   const { open, payload, closeDrawer } = useInfoDrawer();
@@ -49,9 +85,16 @@ export function InfoDrawer() {
                 <span className="font-heading font-normal tracking-[-0.02em] text-[#676D7C] dark:text-[#A3AEB3]">
                   {item.labelKey ? t(item.labelKey) : item.label}
                 </span>
-                <span className="break-all font-sans font-medium tracking-[-0.04em] text-[#202027] dark:text-white">
-                  {item.value}
-                </span>
+                {item.collapsible ? (
+                  <CollapsibleDetailValue
+                    value={item.value}
+                    resetKey={`${payload.title}:${item.label}`}
+                  />
+                ) : (
+                  <span className="break-all font-sans font-medium tracking-[-0.04em] text-[#202027] dark:text-white">
+                    {item.value}
+                  </span>
+                )}
               </div>
             ))}
           </div>

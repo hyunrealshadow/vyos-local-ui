@@ -37,12 +37,14 @@ query DashboardOverview {
   SystemStatus { success errors data { result } }
   ShowSummaryCpu { success errors data { result } }
   ShowCpu { success errors data { result } }
+  cpuDetail: Show(data: { path: ["hardware", "cpu", "detail"] }) { success errors data { result } }
   ShowStorage { success errors data { result } }
   r4: ShowSummaryRoute(data: { family: inet }) { success errors data { result } }
   r6: ShowSummaryRoute(data: { family: inet6 }) { success errors data { result } }
   ShowSummaryBgp { success errors data { result } }
   ShowConnectionsSummaryIpsec { success errors data { result } }
   ShowServerPoolStatisticsDhcp(data: { family: inet }) { success errors data { result } }
+  dhcpCfg: ShowConfig(data: { path: ["service", "dhcp-server"] }) { success errors data { result } }
   ShowSessionsAccelppp { success errors data { result } }
 }
 `;
