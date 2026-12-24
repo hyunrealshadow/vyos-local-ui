@@ -14,6 +14,12 @@ export interface LoginResponse {
   user: AuthUser;
 }
 
+export interface PublicRouterInfo {
+  banner: string;
+  hostname: string;
+  version: string;
+}
+
 export interface InfoDetailItem {
   label: string;
   labelKey?: string;

@@ -16,6 +16,11 @@ export default defineConfig(({ mode }) => {
       changeOrigin: true,
       secure: false,
     },
+    '/info': {
+      target: apiTarget,
+      changeOrigin: true,
+      secure: false,
+    },
   };
 
   return {

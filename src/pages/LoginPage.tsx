@@ -1,12 +1,15 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Eye, EyeOff, Moon, Sun } from 'lucide-react';
 import { Button } from '@unrealshadow/ui-kit/components/button';
 import { Input } from '@unrealshadow/ui-kit/components/input';
 import { Label } from '@unrealshadow/ui-kit/components/label';
+import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import loginBgShape from '@/assets/figma/login-bg-shape.svg';
 import vyosLogoLogin from '@/assets/figma/vyos-logo-login.svg';
+import { vyosApi } from '@/api/client';
+import type { PublicRouterInfo } from '@/api/types';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
@@ -22,6 +25,35 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [routerInfo, setRouterInfo] = useState<PublicRouterInfo | null>(null);
+  const [infoLoaded, setInfoLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    vyosApi
+      .getPublicInfo()
+      .then((info) => {
+        if (active) setRouterInfo(info);
+      })
+      .catch(() => {
+        // Fallback to window hostname handled below
+      })
+      .finally(() => {
+        if (active) setInfoLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const subtitle = (() => {
+    const version = routerInfo?.version?.trim() || '';
+    const hostname = routerInfo?.hostname?.trim() || '';
+    if (version && hostname) return `${version} (${hostname})`;
+    if (version) return version;
+    if (hostname) return hostname;
+    return typeof window !== 'undefined' ? window.location.hostname : '';
+  })();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -83,9 +115,13 @@ export function LoginPage() {
               <span className="text-[28px] lg:text-[32px]">VyOS </span>
               <span className="text-[22px] lg:text-[24px]">Local UI</span>
             </div>
-            <p className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C]">
-              {t('login.apiConnected')}
-            </p>
+            {!infoLoaded ? (
+              <Skeleton className="mt-1 h-4 w-44 rounded-[3px]" />
+            ) : (
+              <p className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C]">
+                {subtitle}
+              </p>
+            )}
           </div>
         </div>
 

@@ -11,6 +11,7 @@ import type {
   DashboardData,
   LoginRequest,
   LoginResponse,
+  PublicRouterInfo,
   RouteEntry,
   VrfSummary,
 } from './types';
@@ -62,6 +63,33 @@ export class VyosApiClient {
 
   setToken(token: string | null) {
     this.authToken = token;
+  }
+
+  async getPublicInfo(): Promise<PublicRouterInfo> {
+    if (this.useMock) {
+      return {
+        banner: 'Welcome to VyOS',
+        hostname: 'router.example.com',
+        version: '1.4.0',
+      };
+    }
+
+    const res = await fetch(`${this.baseUrl}/info`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+
+    if (!res.ok) {
+      throw new Error(`VyOS /info request failed (${res.status})`);
+    }
+
+    // VyOS /info may return Content-Type: text/html; parse raw text as JSON safely
+    const raw = await res.text();
+    const parsed = JSON.parse(raw) as VyosApiEnvelope<PublicRouterInfo>;
+    if (!parsed.success || !parsed.data) {
+      throw new Error(parsed.error || 'Failed to read router info');
+    }
+    return parsed.data;
   }
 
   async graphql<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
