@@ -24,6 +24,7 @@ esac
 
 mkdir -p "${OUT_DIR}"
 STAGE=$(mktemp -d)
+chmod 755 "${STAGE}"
 trap 'rm -rf "${STAGE}"' EXIT INT TERM
 
 mkdir -p "${STAGE}/DEBIAN" "${STAGE}/usr/share/vyos/localui"
