@@ -127,7 +127,7 @@ export function LoginPage() {
                 placeholder={t('login.usernamePlaceholder')}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="h-[40px] rounded-[4px] border-[#D5E0E7] bg-white px-4 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus-visible:border-[#FF9101] focus-visible:ring-[#FF9101]/25 dark:border-[#676D7C]/50 dark:bg-[#303237] dark:text-white dark:placeholder:text-[#676D7C]"
+                className="h-[40px] rounded-[4px] border-[#D5E0E7] bg-white px-4 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] dark:border-[#676D7C]/50 focus-visible:border-[#FF9101] dark:focus-visible:border-[#FF9101] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF9101] dark:bg-[#303237] dark:text-white dark:placeholder:text-[#676D7C]"
               />
             </div>
 
@@ -146,7 +146,7 @@ export function LoginPage() {
                   placeholder={t('login.passwordPlaceholder')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-[40px] rounded-[4px] border-[#D5E0E7] bg-white pr-11 pl-4 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus-visible:border-[#FF9101] focus-visible:ring-[#FF9101]/25 dark:border-[#676D7C]/50 dark:bg-[#303237] dark:text-white dark:placeholder:text-[#676D7C]"
+                  className="h-[40px] rounded-[4px] border-[#D5E0E7] bg-white pr-11 pl-4 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] dark:border-[#676D7C]/50 focus-visible:border-[#FF9101] dark:focus-visible:border-[#FF9101] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF9101] dark:bg-[#303237] dark:text-white dark:placeholder:text-[#676D7C]"
                 />
                 <button
                   type="button"

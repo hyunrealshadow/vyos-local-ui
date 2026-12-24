@@ -263,7 +263,7 @@ export function AddRouteModal({
                   className={`flex h-10 items-center rounded-[4px] border transition-colors ${
                     addressValidationError
                       ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-                      : 'border-[#D5E0E7] bg-white focus-within:border-2 focus-within:border-[#FF9101] focus-within:ring-[3px] focus-within:ring-[#FF9101]/20 dark:border-[#676D7C]/50 dark:bg-[#303237]'
+                      : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus-within:border-[#FF9101] dark:focus-within:border-[#FF9101] focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#FF9101] dark:bg-[#303237]'
                   }`}
                 >
                   <span className={badgeClass(Boolean(addressValidationError), isAddrPlaceholder)}>
@@ -297,7 +297,7 @@ export function AddRouteModal({
                   className={`flex h-10 items-center rounded-[4px] border transition-colors ${
                     gatewayValidationError
                       ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-                      : 'border-[#D5E0E7] bg-white focus-within:border-2 focus-within:border-[#FF9101] focus-within:ring-[3px] focus-within:ring-[#FF9101]/20 dark:border-[#676D7C]/50 dark:bg-[#303237]'
+                      : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus-within:border-[#FF9101] dark:focus-within:border-[#FF9101] focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#FF9101] dark:bg-[#303237]'
                   }`}
                 >
                   <span className={badgeClass(Boolean(gatewayValidationError), isGwPlaceholder)}>
@@ -382,7 +382,7 @@ export function AddRouteModal({
                   className={`h-10 w-[99px] rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
                     metricValidationError
                       ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-                      : 'border-[#D5E0E7] bg-white focus:border-2 focus:border-[#FF9101] focus:ring-[3px] focus:ring-[#FF9101]/20 dark:border-[#676D7C]/50 dark:bg-[#303237]'
+                      : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus:border-[#FF9101] dark:focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:bg-[#303237]'
                   }`}
                 />
                 {metricValidationError && (

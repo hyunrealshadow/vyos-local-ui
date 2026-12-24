@@ -60,7 +60,7 @@ export function RoutesPaginator({
           <SelectTrigger
             size="sm"
             aria-label="Rows per page"
-            className="h-8 w-[72px] cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white pr-2 pl-3.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none hover:bg-[#F6F8FA] focus-visible:border-[#FF9101] focus-visible:ring-[#FF9101]/20 dark:border-[#676D7C] dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:bg-[#3C3F47] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]"
+            className="h-8 w-[72px] cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white pr-2 pl-3.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none hover:bg-[#F6F8FA] dark:border-[#676D7C] focus-visible:border-[#FF9101] dark:focus-visible:border-[#FF9101] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF9101] dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:bg-[#3C3F47] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]"
           >
             <SelectValue />
           </SelectTrigger>

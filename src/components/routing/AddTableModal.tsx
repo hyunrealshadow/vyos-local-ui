@@ -159,7 +159,7 @@ export function AddTableModal({
                   className={`h-10 w-full rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
                     nameError
                       ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-                      : 'border-[#D5E0E7] bg-white focus:border-2 focus:border-[#FF9101] focus:ring-[3px] focus:ring-[#FF9101]/20 dark:border-[#676D7C]/50 dark:bg-[#303237]'
+                      : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus:border-[#FF9101] dark:focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:bg-[#303237]'
                   }`}
                 />
                 {nameError && (
@@ -188,7 +188,7 @@ export function AddTableModal({
                   className={`h-10 w-full rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
                     numberError
                       ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-                      : 'border-[#D5E0E7] bg-white focus:border-2 focus:border-[#FF9101] focus:ring-[3px] focus:ring-[#FF9101]/20 dark:border-[#676D7C]/50 dark:bg-[#303237]'
+                      : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus:border-[#FF9101] dark:focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:bg-[#303237]'
                   }`}
                 />
                 {numberError && (

@@ -74,7 +74,7 @@ export function RoutingToolbar({
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={t('routing.searchPlaceholder')}
-          className="h-8 w-full rounded-[4px] border border-[#D5E0E7] bg-white px-2.5 pr-7 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:border-2 focus:border-[#FF9101] focus:outline-none focus:ring-[3px] focus:ring-[#FF9101]/20 dark:border-[#676D7C] dark:bg-[#303237] dark:text-[#F3F5F8] dark:placeholder:text-[#A3AEB3]"
+          className="h-8 w-full rounded-[4px] border border-[#D5E0E7] bg-white px-2.5 pr-7 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] dark:border-[#676D7C] focus:border-[#FF9101] dark:focus:border-[#FF9101] focus:outline-none focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:bg-[#303237] dark:text-[#F3F5F8] dark:placeholder:text-[#A3AEB3]"
         />
         {search && (
           <button

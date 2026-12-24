@@ -53,6 +53,7 @@
   --link: #2f80ed;
   --border: #d5e0e7;
   --input: #d5e0e7;
+  --ring: #ff9101;
   --radius: 0.25rem;
   --sidebar: #f6f8fa;
   --sidebar-foreground: #676d7c;
@@ -96,6 +97,7 @@
   --link: #569bf5;
   --border: #303237;
   --input: rgba(103, 109, 124, 0.5);
+  --ring: #ff9101;
   --sidebar: #303237;
   --sidebar-foreground: #a3aeb3;
   --sidebar-border: #454852;
