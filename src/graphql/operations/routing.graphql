@@ -1,0 +1,19 @@
+query RoutesList($family: FamilyRoute!, $vrf: String) {
+  ShowRoute(data: { family: $family, vrf: $vrf }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+
+query VrfConfig {
+  ShowConfig(data: { path: ["vrf"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}

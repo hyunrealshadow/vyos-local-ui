@@ -3,11 +3,12 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useState,
   type ReactNode,
 } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { AuthExpiredError, vyosApi } from '@/api/client';
+import { AuthExpiredError } from '@/api/client';
+import { dashboardQueryOptions } from '@/api/queries';
 import type { DashboardData } from '@/api/types';
 import { useAuth } from './AuthContext';
 
@@ -25,51 +26,36 @@ export function RouterDataProvider({ children }: { children: ReactNode }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
 
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(
-    async (isRefresh = false) => {
-      if (isRefresh) {
-        setRefreshing(true);
-      } else {
-        setLoading(true);
-      }
-      setError(null);
-      try {
-        const res = await vyosApi.getDashboardData();
-        setData(res);
-      } catch (err) {
-        if (err instanceof AuthExpiredError) {
-          logout();
-          void navigate({ to: '/login', replace: true });
-          return;
-        }
-        setError(err instanceof Error ? err.message : 'Unknown error');
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [logout, navigate],
-  );
+  const query = useQuery(dashboardQueryOptions());
 
   useEffect(() => {
-    void load(false);
-    const id = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void load(true);
-      }
-    }, 15_000);
-    return () => window.clearInterval(id);
-  }, [load]);
+    if (query.error instanceof AuthExpiredError) {
+      logout();
+      void navigate({ to: '/login', replace: true });
+    }
+  }, [query.error, logout, navigate]);
 
-  const refresh = useCallback(() => load(true), [load]);
+  const refresh = useCallback(async () => {
+    await query.refetch();
+  }, [query]);
+
+  const errorMessage =
+    query.error && !(query.error instanceof AuthExpiredError)
+      ? query.error instanceof Error
+        ? query.error.message
+        : 'Unknown error'
+      : null;
 
   return (
-    <RouterDataContext.Provider value={{ data, loading, refreshing, error, refresh }}>
+    <RouterDataContext.Provider
+      value={{
+        data: query.data ?? null,
+        loading: query.isPending,
+        refreshing: query.isFetching && !query.isPending,
+        error: errorMessage,
+        refresh,
+      }}
+    >
       {children}
     </RouterDataContext.Provider>
   );

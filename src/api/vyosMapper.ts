@@ -102,10 +102,10 @@ export interface VyosDhcpPoolStat {
 }
 
 export interface VyosGraphqlEnvelope<T = unknown> {
-  success: boolean;
-  errors?: string[] | null;
+  success?: boolean | null;
+  errors?: ReadonlyArray<string | null> | null;
   data?: {
-    result?: T;
+    result?: T | null;
   } | null;
 }
 

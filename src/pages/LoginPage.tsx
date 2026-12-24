@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Eye, EyeOff, Moon, Sun } from 'lucide-react';
@@ -8,8 +9,7 @@ import { Label } from '@unrealshadow/ui-kit/components/label';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import loginBgShape from '@/assets/figma/login-bg-shape.svg';
 import vyosLogoLogin from '@/assets/figma/vyos-logo-login.svg';
-import { vyosApi } from '@/api/client';
-import type { PublicRouterInfo } from '@/api/types';
+import { publicInfoQueryOptions } from '@/api/queries';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
@@ -25,26 +25,8 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [routerInfo, setRouterInfo] = useState<PublicRouterInfo | null>(null);
-  const [infoLoaded, setInfoLoaded] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    vyosApi
-      .getPublicInfo()
-      .then((info) => {
-        if (active) setRouterInfo(info);
-      })
-      .catch(() => {
-        // Fallback to window hostname handled below
-      })
-      .finally(() => {
-        if (active) setInfoLoaded(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { data: routerInfo, isPending } = useQuery(publicInfoQueryOptions());
+  const infoLoaded = !isPending;
 
   const subtitle = (() => {
     const version = routerInfo?.version?.trim() || '';

@@ -1,7 +1,9 @@
 import { type ReactNode } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { UiLabelsProvider } from '@unrealshadow/ui-kit/lib/labels';
+import { queryClient } from '@/api/queryClient';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { normalizeLocale } from '@/i18n';
@@ -21,13 +23,15 @@ function InnerApp() {
 
 export function App() {
   return (
-    <ThemeProvider>
-      <UiLabelsBridge>
-        <AuthProvider>
-          <InnerApp />
-        </AuthProvider>
-      </UiLabelsBridge>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <UiLabelsBridge>
+          <AuthProvider>
+            <InnerApp />
+          </AuthProvider>
+        </UiLabelsBridge>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 

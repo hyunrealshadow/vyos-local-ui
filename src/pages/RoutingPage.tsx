@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, RefreshCw, Search } from 'lucide-react';
@@ -13,8 +14,9 @@ import {
   TableHeader,
   TableRow,
 } from '@unrealshadow/ui-kit/components/table';
-import { AuthExpiredError, vyosApi } from '@/api/client';
-import type { InfoDetailItem, RouteEntry, VrfSummary } from '@/api/types';
+import { AuthExpiredError } from '@/api/client';
+import { routesQueryOptions, vrfsQueryOptions } from '@/api/queries';
+import type { InfoDetailItem, RouteEntry } from '@/api/types';
 import { useAuth } from '@/context/AuthContext';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -28,54 +30,30 @@ export function RoutingPage() {
 
   const [family, setFamily] = useState<'inet' | 'inet6'>('inet');
   const [selectedVrf, setSelectedVrf] = useState<string>('default');
-  const [vrfs, setVrfs] = useState<VrfSummary[]>([]);
-  const [routes, setRoutes] = useState<RouteEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [protocolFilter, setProtocolFilter] = useState<string>('all');
 
-  const loadVrfs = useCallback(async () => {
-    try {
-      const list = await vyosApi.getVrfs();
-      setVrfs(list);
-    } catch {
-      // VRF list is optional; default table always available
+  const vrfsQuery = useQuery(vrfsQueryOptions());
+  const routesQuery = useQuery(routesQueryOptions(family, selectedVrf));
+
+  useEffect(() => {
+    if (routesQuery.error instanceof AuthExpiredError) {
+      logout();
+      void navigate({ to: '/login', replace: true });
     }
-  }, []);
+  }, [routesQuery.error, logout, navigate]);
 
-  const loadRoutes = useCallback(
-    async (isRefresh = false) => {
-      if (isRefresh) setRefreshing(true);
-      else setLoading(true);
-      setError(null);
-      try {
-        const list = await vyosApi.getRoutes(family, selectedVrf);
-        setRoutes(list);
-      } catch (err) {
-        if (err instanceof AuthExpiredError) {
-          logout();
-          void navigate({ to: '/login', replace: true });
-          return;
-        }
-        setError(err instanceof Error ? err.message : 'Unknown error');
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [family, selectedVrf, logout, navigate],
-  );
-
-  useEffect(() => {
-    void loadVrfs();
-  }, [loadVrfs]);
-
-  useEffect(() => {
-    setProtocolFilter('all');
-    void loadRoutes(false);
-  }, [loadRoutes]);
+  const vrfs = vrfsQuery.data ?? [];
+  const routes = routesQuery.data ?? [];
+  const loading = routesQuery.isPending;
+  const refreshing = routesQuery.isFetching && !routesQuery.isPending;
+  const error =
+    routesQuery.error && !(routesQuery.error instanceof AuthExpiredError)
+      ? routesQuery.error instanceof Error
+        ? routesQuery.error.message
+        : 'Unknown error'
+      : null;
+  const loadRoutes = () => routesQuery.refetch();
 
   const protocols = useMemo(() => {
     const map = new Map<string, number>();
@@ -162,7 +140,10 @@ export function RoutingPage() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setFamily(tab.key)}
+                onClick={() => {
+                  setFamily(tab.key);
+                  setProtocolFilter('all');
+                }}
                 className={`-mb-px cursor-pointer border-b-2 py-2.5 font-sans text-[16px] font-medium leading-[20px] tracking-[-0.04em] transition-colors ${
                   active
                     ? 'border-[#FF9101] text-[#202027] dark:text-white'
@@ -185,7 +166,10 @@ export function RoutingPage() {
             <span>{t('routing.vrfLabel')}</span>
             <select
               value={selectedVrf}
-              onChange={(e) => setSelectedVrf(e.target.value)}
+              onChange={(e) => {
+                setSelectedVrf(e.target.value);
+                setProtocolFilter('all');
+              }}
               className="h-8 rounded-[4px] border border-[#D5E0E7] bg-white px-2.5 font-sans text-[13px] font-medium text-[#202027] focus:border-[#FF9101] focus:outline-none dark:border-[#454852] dark:bg-[#303237] dark:text-white"
             >
               <option value="default">{t('routing.defaultVrf')}</option>
@@ -200,7 +184,7 @@ export function RoutingPage() {
 
           <button
             type="button"
-            onClick={() => void loadRoutes(true)}
+            onClick={() => void loadRoutes()}
             disabled={refreshing}
             className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#D5E0E7] bg-white px-2.5 font-sans text-[12px] font-medium text-[#676D7C] transition-colors hover:border-[#A3AEB3] hover:text-[#202027] disabled:opacity-60 dark:border-[#454852] dark:bg-[#202027] dark:text-[#A3AEB3] dark:hover:text-white"
           >
@@ -269,7 +253,7 @@ export function RoutingPage() {
           </div>
           <Button
             type="button"
-            onClick={() => void loadRoutes(true)}
+            onClick={() => void loadRoutes()}
             className="h-8 rounded-[4px] bg-[#FF9101] px-3 text-[13px] text-white hover:bg-[#E68200]"
           >
             {t('dashboard.retry')}

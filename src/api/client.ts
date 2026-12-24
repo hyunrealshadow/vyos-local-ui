@@ -1,10 +1,17 @@
+import {
+  AuthTokenDocument,
+  DashboardOverviewDocument,
+  RoutesListDocument,
+  VrfConfigDocument,
+  type FamilyRoute,
+  type TypedDocumentString,
+} from '@/graphql/generated/graphql';
 import { mockDashboardData } from './mockData';
 import {
   mapRoutesTable,
   mapVyosDashboard,
   parseVrfConfig,
   type VyosDashboardGraphqlPayload,
-  type VyosGraphqlEnvelope,
   type VyosRawRouteEntry,
 } from './vyosMapper';
 import type {
@@ -32,27 +39,13 @@ export class AuthExpiredError extends Error {
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 const API_PREFIX = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
 
-const DASHBOARD_QUERY = `
-query DashboardOverview {
-  SystemStatus { success errors data { result } }
-  ShowSummaryCpu { success errors data { result } }
-  ShowCpu { success errors data { result } }
-  cpuDetail: Show(data: { path: ["hardware", "cpu", "detail"] }) { success errors data { result } }
-  ShowStorage { success errors data { result } }
-  r4: ShowSummaryRoute(data: { family: inet }) { success errors data { result } }
-  r6: ShowSummaryRoute(data: { family: inet6 }) { success errors data { result } }
-  ShowSummaryBgp { success errors data { result } }
-  ShowConnectionsSummaryIpsec { success errors data { result } }
-  ShowServerPoolStatisticsDhcp(data: { family: inet }) { success errors data { result } }
-  dhcpCfg: ShowConfig(data: { path: ["service", "dhcp-server"] }) { success errors data { result } }
-  l2tpStats: ShowStatisticsAccelppp(data: { protocol: "l2tp" }) { success errors data { result } }
-  pptpStats: ShowStatisticsAccelppp(data: { protocol: "pptp" }) { success errors data { result } }
-  ovpnServer: ShowOpenvpn(data: { mode: server }) { success errors data { result } }
-  ovpnS2s: ShowOpenvpn(data: { mode: site_to_site }) { success errors data { result } }
-  ovpnClient: ShowOpenvpn(data: { mode: client }) { success errors data { result } }
-  ovpnCfg: ShowConfig(data: { path: ["interfaces", "openvpn"] }) { success errors data { result } }
+function isAuthExpired(errors?: ReadonlyArray<string | null> | null): boolean {
+  if (!errors?.length) return false;
+  return errors.some((e) => {
+    const msg = e?.toLowerCase() ?? '';
+    return msg.includes('not authenticated') || msg.includes('expired token');
+  });
 }
-`;
 
 export class VyosApiClient {
   private readonly baseUrl: string;
@@ -99,20 +92,26 @@ export class VyosApiClient {
     return parsed.data;
   }
 
-  async graphql<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
+  async execute<TResult, TVariables>(
+    document: TypedDocumentString<TResult, TVariables>,
+    ...[variables]: TVariables extends Record<string, never> ? [] : [TVariables]
+  ): Promise<TResult> {
     const res = await fetch(`${this.baseUrl}/graphql`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         ...(this.authToken ? { Authorization: `Bearer ${this.authToken}` } : {}),
       },
-      body: JSON.stringify({ query, variables }),
+      body: JSON.stringify({
+        query: document.toString(),
+        variables,
+      }),
     });
 
     if (!res.ok) {
       throw new Error(`VyOS API request failed (${res.status} ${res.statusText})`);
     }
-    const json = (await res.json()) as { data?: T; errors?: Array<{ message?: string }> };
+    const json = (await res.json()) as { data?: TResult; errors?: Array<{ message?: string }> };
     if (json.errors?.length) {
       throw new Error(json.errors[0]?.message || 'GraphQL request error');
     }
@@ -145,27 +144,19 @@ export class VyosApiClient {
       };
     }
 
-    const data = await this.graphql<{
-      AuthToken?: VyosGraphqlEnvelope<{ token?: string; user?: string; full_name?: string }>;
-    }>(
-      `mutation AuthToken($username: String!, $password: String!) {
-        AuthToken(data: { username: $username, password: $password }) {
-          success
-          errors
-          data { result }
-        }
-      }`,
-      { username, password },
-    );
-
+    const data = await this.execute(AuthTokenDocument, { username, password });
     const authResult = data.AuthToken;
-    const token = authResult?.data?.result?.token;
+    const result = authResult?.data?.result as
+      | { token?: string; user?: string; full_name?: string }
+      | null
+      | undefined;
+    const token = result?.token;
     if (!authResult?.success || !token) {
       throw new Error('INVALID_CREDENTIALS');
     }
 
-    const resolvedUser = authResult.data?.result?.user || username;
-    const fullName = authResult.data?.result?.full_name?.trim() || undefined;
+    const resolvedUser = result?.user || username;
+    const fullName = result?.full_name?.trim() || undefined;
     const initialSource = fullName || resolvedUser;
     const parts = initialSource.trim().split(/\s+/).filter(Boolean);
     const initial =
@@ -188,70 +179,38 @@ export class VyosApiClient {
       return mockDashboardData;
     }
 
-    const payload = await this.graphql<VyosDashboardGraphqlPayload>(DASHBOARD_QUERY);
-    const sysErrors = payload.SystemStatus?.errors ?? [];
-    if (
-      sysErrors.some(
-        (e) =>
-          e.toLowerCase().includes('not authenticated') ||
-          e.toLowerCase().includes('expired token'),
-      )
-    ) {
+    const payload = await this.execute(DashboardOverviewDocument);
+    if (isAuthExpired(payload.SystemStatus?.errors)) {
       throw new AuthExpiredError();
     }
 
-    return mapVyosDashboard(payload);
+    return mapVyosDashboard(payload as unknown as VyosDashboardGraphqlPayload);
   }
 
-  async getRoutes(family: 'inet' | 'inet6', vrf?: string): Promise<RouteEntry[]> {
-    const vrfArg = vrf && vrf !== 'default' ? `, vrf: "${vrf}"` : '';
-    const data = await this.graphql<{
-      ShowRoute?: VyosGraphqlEnvelope<VyosRawRouteEntry[]>;
-    }>(
-      `query RoutesList {
-        ShowRoute(data: { family: ${family}${vrfArg} }) {
-          success
-          errors
-          data { result }
-        }
-      }`,
-    );
+  async getRoutes(family: FamilyRoute, vrf?: string): Promise<RouteEntry[]> {
+    const data = await this.execute(RoutesListDocument, {
+      family,
+      ...(vrf && vrf !== 'default' ? { vrf } : {}),
+    });
 
-    const errs = data.ShowRoute?.errors ?? [];
-    if (
-      errs.some(
-        (e) =>
-          e.toLowerCase().includes('not authenticated') ||
-          e.toLowerCase().includes('expired token'),
-      )
-    ) {
+    const errs = data.ShowRoute?.errors;
+    if (isAuthExpired(errs)) {
       throw new AuthExpiredError();
     }
 
     if (!data.ShowRoute?.success) {
-      throw new Error(errs[0] || 'Failed to load routes');
+      throw new Error(errs?.find((e): e is string => Boolean(e)) || 'Failed to load routes');
     }
 
-    return mapRoutesTable(data.ShowRoute.data?.result);
+    return mapRoutesTable(data.ShowRoute.data?.result as VyosRawRouteEntry[] | undefined);
   }
 
   async getVrfs(): Promise<VrfSummary[]> {
-    const data = await this.graphql<{
-      ShowConfig?: VyosGraphqlEnvelope<string>;
-    }>(
-      `query VrfConfig {
-        ShowConfig(data: { path: ["vrf"] }) {
-          success
-          errors
-          data { result }
-        }
-      }`,
-    );
-
+    const data = await this.execute(VrfConfigDocument);
     if (!data.ShowConfig?.success) {
       return [];
     }
-    return parseVrfConfig(data.ShowConfig.data?.result);
+    return parseVrfConfig(data.ShowConfig.data?.result as string | undefined);
   }
 }
 

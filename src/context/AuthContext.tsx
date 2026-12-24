@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { vyosApi } from '@/api/client';
+import { queryClient } from '@/api/queryClient';
 import type { AuthUser, LoginRequest } from '@/api/types';
 
 interface AuthContextValue {
@@ -49,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     vyosApi.setToken(null);
+    queryClient.clear();
     window.sessionStorage.removeItem(SESSION_KEY);
     userRef.current = null;
     setUser(null);

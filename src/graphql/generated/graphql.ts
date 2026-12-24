@@ -1,0 +1,211 @@
+/* eslint-disable */
+import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type FamilyRoute =
+  | 'inet'
+  | 'inet6';
+
+export type AuthTokenMutationVariables = Exact<{
+  username: string;
+  password: string;
+}>;
+
+
+export type AuthTokenMutation = { AuthToken: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export type DashboardOverviewQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type DashboardOverviewQuery = { SystemStatus: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowSummaryCpu: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowCpu: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, cpuDetail: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowStorage: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, r4: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, r6: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowSummaryBgp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowConnectionsSummaryIpsec: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowServerPoolStatisticsDhcp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, dhcpCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, l2tpStats: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, pptpStats: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnServer: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnS2s: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnClient: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export type RoutesListQueryVariables = Exact<{
+  family: FamilyRoute;
+  vrf?: string | null | undefined;
+}>;
+
+
+export type RoutesListQuery = { ShowRoute: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export type VrfConfigQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type VrfConfigQuery = { ShowConfig: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export class TypedDocumentString<TResult, TVariables>
+  extends String
+  implements DocumentTypeDecoration<TResult, TVariables>
+{
+  __apiType?: NonNullable<DocumentTypeDecoration<TResult, TVariables>['__apiType']>;
+  private value: string;
+  public __meta__?: Record<string, any> | undefined;
+
+  constructor(value: string, __meta__?: Record<string, any> | undefined) {
+    super(value);
+    this.value = value;
+    this.__meta__ = __meta__;
+  }
+
+  override toString(): string & DocumentTypeDecoration<TResult, TVariables> {
+    return this.value;
+  }
+}
+
+export const AuthTokenDocument = new TypedDocumentString(`
+    mutation AuthToken($username: String!, $password: String!) {
+  AuthToken(data: { username: $username, password: $password }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AuthTokenMutation, AuthTokenMutationVariables>;
+export const DashboardOverviewDocument = new TypedDocumentString(`
+    query DashboardOverview {
+  SystemStatus {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowSummaryCpu {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowCpu {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  cpuDetail: Show(data: { path: ["hardware", "cpu", "detail"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowStorage {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  r4: ShowSummaryRoute(data: { family: inet }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  r6: ShowSummaryRoute(data: { family: inet6 }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowSummaryBgp {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowConnectionsSummaryIpsec {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowServerPoolStatisticsDhcp(data: { family: inet }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  dhcpCfg: ShowConfig(data: { path: ["service", "dhcp-server"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  l2tpStats: ShowStatisticsAccelppp(data: { protocol: "l2tp" }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  pptpStats: ShowStatisticsAccelppp(data: { protocol: "pptp" }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ovpnServer: ShowOpenvpn(data: { mode: server }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ovpnS2s: ShowOpenvpn(data: { mode: site_to_site }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ovpnClient: ShowOpenvpn(data: { mode: client }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ovpnCfg: ShowConfig(data: { path: ["interfaces", "openvpn"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<DashboardOverviewQuery, DashboardOverviewQueryVariables>;
+export const RoutesListDocument = new TypedDocumentString(`
+    query RoutesList($family: FamilyRoute!, $vrf: String) {
+  ShowRoute(data: { family: $family, vrf: $vrf }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RoutesListQuery, RoutesListQueryVariables>;
+export const VrfConfigDocument = new TypedDocumentString(`
+    query VrfConfig {
+  ShowConfig(data: { path: ["vrf"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<VrfConfigQuery, VrfConfigQueryVariables>;
