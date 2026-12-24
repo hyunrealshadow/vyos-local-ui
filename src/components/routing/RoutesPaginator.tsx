@@ -1,5 +1,11 @@
-import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@unrealshadow/ui-kit/components/select';
 
 interface RoutesPaginatorProps {
   tableId: number;
@@ -44,25 +50,36 @@ export function RoutesPaginator({
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 pt-6">
       <div className="flex flex-wrap items-center gap-5">
-        {/* Page size dropdown (72x32) with orange chevron */}
-        <div className="relative inline-flex items-center">
-          <select
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+        {/* Page size select (ui-kit Select, 72x32) */}
+        <Select
+          value={String(pageSize)}
+          onValueChange={(val) => {
+            if (val) onPageSizeChange(Number(val));
+          }}
+        >
+          <SelectTrigger
+            size="sm"
             aria-label="Rows per page"
-            className="h-8 w-[72px] cursor-pointer appearance-none rounded-[4px] border border-[#D5E0E7] bg-white pr-7 pl-[19px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] focus:border-[#FF9101] focus:outline-none dark:border-[#676D7C] dark:bg-[#303237] dark:text-[#F3F5F8]"
+            className="h-8 w-[72px] cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white pr-2 pl-3.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none hover:bg-[#F6F8FA] focus-visible:border-[#FF9101] focus-visible:ring-[#FF9101]/20 dark:border-[#676D7C] dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:bg-[#3C3F47] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent
+            side="bottom"
+            align="start"
+            className="w-(--anchor-width) min-w-[72px] rounded-[4px] border border-[#D5E0E7] bg-white shadow-[0_4px_16px_rgba(0,0,0,0.08)] ring-0 dark:border-[#454852] dark:bg-[#303237]"
           >
             {PAGE_SIZE_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
+              <SelectItem
+                key={opt}
+                value={String(opt)}
+                className="font-sans text-[14px] font-medium text-[#303237] dark:text-[#F3F5F8]"
+              >
                 {opt}
-              </option>
+              </SelectItem>
             ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute right-2.5 size-3.5 text-[#FF9101]"
-            strokeWidth={2.5}
-          />
-        </div>
+          </SelectContent>
+        </Select>
 
         {/* Page buttons (32x32) */}
         {totalPages > 1 && (

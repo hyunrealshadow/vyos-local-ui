@@ -45,6 +45,14 @@ export type VrfConfigQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type VrfConfigQuery = { ShowConfig: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
 
+export type ConfigureCommandsMutationVariables = Exact<{
+  commands: Array<unknown> | unknown;
+  save?: boolean | null | undefined;
+}>;
+
+
+export type ConfigureCommandsMutation = { Configure: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -242,3 +250,14 @@ export const VrfConfigDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<VrfConfigQuery, VrfConfigQueryVariables>;
+export const ConfigureCommandsDocument = new TypedDocumentString(`
+    mutation ConfigureCommands($commands: [Generic]!, $save: Boolean) {
+  Configure(data: { commands: $commands, save: $save }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ConfigureCommandsMutation, ConfigureCommandsMutationVariables>;

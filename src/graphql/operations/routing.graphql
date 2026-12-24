@@ -37,3 +37,13 @@ query VrfConfig {
     }
   }
 }
+
+mutation ConfigureCommands($commands: [Generic]!, $save: Boolean) {
+  Configure(data: { commands: $commands, save: $save }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}

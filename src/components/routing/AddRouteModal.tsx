@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, HelpCircle, X } from 'lucide-react';
 import { Button } from '@unrealshadow/ui-kit/components/button';
@@ -13,7 +14,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@unrealshadow/ui-kit/components/tooltip';
-import { WriteApiUnavailableError, vyosApi } from '@/api/client';
+import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
+import { useAuth } from '@/context/AuthContext';
 import type { CreateStaticRouteInput } from '@/api/types';
 import { showRouteSuccessToast } from './RouteToast';
 import { detectIpFamily, isValidIpAddress, isValidPrefix } from './utils';
@@ -32,6 +34,8 @@ export function AddRouteModal({
   interfaces,
 }: AddRouteModalProps) {
   const { t } = useTranslation();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const [address, setAddress] = useState('');
@@ -167,6 +171,12 @@ export function AddRouteModal({
       onOpenChange(false);
     },
     onError: (err) => {
+      if (err instanceof AuthExpiredError) {
+        onOpenChange(false);
+        logout();
+        void navigate({ to: '/login', replace: true });
+        return;
+      }
       if (err instanceof WriteApiUnavailableError) {
         setSubmitError(t('routing.writeApiUnavailable'));
         setCliFallback(err.commands.join('\n'));

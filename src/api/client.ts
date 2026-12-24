@@ -1,5 +1,6 @@
 import {
   AuthTokenDocument,
+  ConfigureCommandsDocument,
   DashboardOverviewDocument,
   InterfacesConfigDocument,
   RoutesListDocument,
@@ -104,6 +105,11 @@ export function buildRoutingTableCommands(input: CreateRoutingTableInput): Array
   ];
 }
 
+function formatGraphqlError(raw: string): string {
+  const match = raw.match(/^[A-Za-z_]\w*\((['"])([\s\S]*)\1\)$/);
+  return match ? match[2].replace(/\\n/g, '\n') : raw;
+}
+
 export class VyosApiClient {
   private readonly baseUrl: string;
   private readonly useMock: boolean;
@@ -178,7 +184,10 @@ export class VyosApiClient {
     return json.data;
   }
 
-  async configureCommands(commands: Array<{ op: 'set' | 'delete'; path: string[] }>): Promise<void> {
+  async configureCommands(
+    commands: Array<{ op: 'set' | 'delete'; path: string[]; value?: string }>,
+    options?: { save?: boolean },
+  ): Promise<void> {
     const cliLines = commands.map((c) => `${c.op} ${c.path.join(' ')}`);
 
     if (this.useMock) {
@@ -186,25 +195,28 @@ export class VyosApiClient {
       return;
     }
 
-    const res = await fetch(`${this.baseUrl}/configure`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(this.authToken ? { Authorization: `Bearer ${this.authToken}` } : {}),
-      },
-      body: JSON.stringify(commands),
-    });
-
-    if (res.status === 401 || res.status === 403 || res.status === 404 || res.status === 405) {
-      throw new WriteApiUnavailableError(cliLines);
-    }
-    if (!res.ok) {
-      throw new Error(`VyOS /configure failed (${res.status} ${res.statusText})`);
+    let data;
+    try {
+      data = await this.execute(ConfigureCommandsDocument, {
+        commands,
+        save: options?.save ?? true,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.includes('Cannot query field "Configure"')) {
+        throw new WriteApiUnavailableError(cliLines);
+      }
+      throw err;
     }
 
-    const parsed = (await res.json()) as VyosApiEnvelope<unknown>;
-    if (!parsed.success) {
-      throw new Error(parsed.error || 'Failed to apply configuration');
+    const errs = data.Configure?.errors;
+    if (isAuthExpired(errs)) {
+      throw new AuthExpiredError();
+    }
+
+    if (!data.Configure?.success) {
+      const firstErr = errs?.find((e): e is string => Boolean(e));
+      throw new Error(firstErr ? formatGraphqlError(firstErr) : 'Failed to apply configuration');
     }
   }
 
