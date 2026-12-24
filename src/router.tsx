@@ -1,0 +1,212 @@
+import {
+  Outlet,
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  redirect,
+} from '@tanstack/react-router';
+import { AppShell } from '@/components/layout/AppShell';
+import { LoginPage } from '@/pages/LoginPage';
+import { DashboardPage } from '@/pages/DashboardPage';
+import { NotFoundPage } from '@/pages/NotFoundPage';
+import { PlaceholderPage } from '@/pages/PlaceholderPage';
+
+export interface RouterContext {
+  auth: {
+    getIsAuthenticated: () => boolean;
+  };
+}
+
+const rootRoute = createRootRouteWithContext<RouterContext>()({
+  component: () => <Outlet />,
+  notFoundComponent: NotFoundPage,
+});
+
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  beforeLoad: ({ context }) => {
+    if (context.auth.getIsAuthenticated()) {
+      throw redirect({ to: '/' });
+    }
+  },
+  component: LoginPage,
+});
+
+const authenticatedRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: '_authenticated',
+  beforeLoad: ({ context }) => {
+    if (!context.auth.getIsAuthenticated()) {
+      throw redirect({ to: '/login' });
+    }
+  },
+  component: AppShell,
+  notFoundComponent: NotFoundPage,
+});
+
+const indexRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/',
+  component: DashboardPage,
+});
+
+const alertsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/alerts',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.alerts.title"
+      descriptionKey="placeholder.alerts.description"
+    />
+  ),
+});
+
+const routingRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/routing',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.routing.title"
+      descriptionKey="placeholder.routing.description"
+    />
+  ),
+});
+
+const vrfRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/routing/vrf',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.vrf.title"
+      descriptionKey="placeholder.vrf.description"
+    />
+  ),
+});
+
+const bgpRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/routing/bgp',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.bgp.title"
+      descriptionKey="placeholder.bgp.description"
+    />
+  ),
+});
+
+const ipsecRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/vpn/ipsec',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.ipsec.title"
+      descriptionKey="placeholder.ipsec.description"
+    />
+  ),
+});
+
+const openvpnRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/vpn/openvpn',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.openvpn.title"
+      descriptionKey="placeholder.openvpn.description"
+    />
+  ),
+});
+
+const l2tpRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/vpn/l2tp',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.l2tp.title"
+      descriptionKey="placeholder.l2tp.description"
+    />
+  ),
+});
+
+const dhcpRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/services/dhcp',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.dhcp.title"
+      descriptionKey="placeholder.dhcp.description"
+    />
+  ),
+});
+
+const interfacesRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/interfaces',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.interfaces.title"
+      descriptionKey="placeholder.interfaces.description"
+    />
+  ),
+});
+
+const logsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/logs',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.logs.title"
+      descriptionKey="placeholder.logs.description"
+    />
+  ),
+});
+
+const systemRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/system',
+  component: () => (
+    <PlaceholderPage
+      titleKey="placeholder.system.title"
+      descriptionKey="placeholder.system.description"
+    />
+  ),
+});
+
+const notFoundSplatRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '$',
+  component: NotFoundPage,
+});
+
+const routeTree = rootRoute.addChildren([
+  loginRoute,
+  authenticatedRoute.addChildren([
+    indexRoute,
+    alertsRoute,
+    routingRoute,
+    vrfRoute,
+    bgpRoute,
+    ipsecRoute,
+    openvpnRoute,
+    l2tpRoute,
+    dhcpRoute,
+    interfacesRoute,
+    logsRoute,
+    systemRoute,
+    notFoundSplatRoute,
+  ]),
+]);
+
+export const router = createRouter({
+  routeTree,
+  context: {
+    auth: undefined!,
+  },
+  defaultPreload: 'intent',
+});
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router;
+  }
+}

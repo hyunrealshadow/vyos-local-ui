@@ -1,0 +1,34 @@
+import { type ReactNode } from 'react';
+import { RouterProvider } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+import { UiLabelsProvider } from '@unrealshadow/ui-kit/lib/labels';
+import { ThemeProvider } from '@/context/ThemeContext';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { normalizeLocale } from '@/i18n';
+import { UI_KIT_LABELS } from '@/i18n/uiKitLabels';
+import { router } from '@/router';
+
+function UiLabelsBridge({ children }: { children: ReactNode }) {
+  const { i18n } = useTranslation();
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
+  return <UiLabelsProvider labels={UI_KIT_LABELS[locale]}>{children}</UiLabelsProvider>;
+}
+
+function InnerApp() {
+  const auth = useAuth();
+  return <RouterProvider router={router} context={{ auth }} />;
+}
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <UiLabelsBridge>
+        <AuthProvider>
+          <InnerApp />
+        </AuthProvider>
+      </UiLabelsBridge>
+    </ThemeProvider>
+  );
+}
+
+export default App;

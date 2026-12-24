@@ -1,0 +1,141 @@
+export interface AuthUser {
+  username: string;
+  initial: string;
+  role?: string;
+}
+
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export interface InfoDetailItem {
+  label: string;
+  labelKey?: string;
+  value: string;
+}
+
+export interface RouterMeta {
+  hostname: string;
+  versionLabel: string;
+  loginSubtitle: string;
+  alertsCount: number;
+}
+
+export interface CpuStats {
+  model: string;
+  loadPercent: number;
+  load1m: number;
+  load5m: number;
+  load15m: number;
+  progressPercent: number;
+  details: InfoDetailItem[];
+}
+
+export interface RamStats {
+  totalLabel: string;
+  freeValue: string;
+  freeUnit: string;
+  usedPercent: number;
+  details: InfoDetailItem[];
+}
+
+export interface StorageStats {
+  totalLabel: string;
+  freeValue: string;
+  freeUnit: string;
+  usedPercent: number;
+  details: InfoDetailItem[];
+}
+
+export interface RouteProtocolCount {
+  protocol: string;
+  count: number;
+  color: string;
+  barBgLight: string;
+  barBgDark: string;
+}
+
+export interface RoutesWidgetData {
+  ipv4Total: number;
+  ipv6Total: number;
+  xTicks: number[];
+  maxTick: number;
+  ipv4: RouteProtocolCount[];
+  ipv6: RouteProtocolCount[];
+}
+
+export interface DonutSegment {
+  label: string;
+  labelKey?: string;
+  count: number;
+  color: string;
+}
+
+export interface BgpSummary {
+  routerId: string;
+  asn: number;
+  total: number;
+  segments: DonutSegment[];
+}
+
+export interface IpsecSummary {
+  subtitle: string;
+  total: number;
+  segments: DonutSegment[];
+}
+
+export interface DhcpServerItem {
+  id: string;
+  name: string;
+  subnet: string;
+  extraPoolsCount?: number;
+  poolLabel?: string;
+  poolHintType?: 'additional' | 'range';
+  poolHintValue?: string;
+  usagePercent: number;
+}
+
+export interface L2tpServerItem {
+  id: string;
+  poolRange: string;
+  activeUsers: number;
+  usagePercent: number;
+}
+
+export interface OpenVpnItem {
+  id: string;
+  interfaceName: string;
+  description: string;
+  activeUsers: number;
+  usagePercent: number;
+}
+
+export interface DashboardData {
+  router: RouterMeta;
+  buildInfoSubtitle: string;
+  buildInfo: InfoDetailItem[];
+  cpu: CpuStats;
+  ram: RamStats;
+  storage: StorageStats;
+  routes: RoutesWidgetData;
+  bgp: BgpSummary;
+  ipsec: IpsecSummary;
+  dhcp: {
+    serversCount: number;
+    items: DhcpServerItem[];
+  };
+  l2tp: {
+    serversCount: number;
+    items: L2tpServerItem[];
+  };
+  openvpn: {
+    vpnsCount: number;
+    items: OpenVpnItem[];
+  };
+}

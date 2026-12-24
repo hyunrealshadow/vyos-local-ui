@@ -1,0 +1,117 @@
+@import "@unrealshadow/ui-kit/styles.css";
+
+@theme inline {
+  --font-heading: 'Archivo', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Work Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  /* VyOS Local UI Palette */
+  --vyos-orange: #ff9101;
+  --vyos-orange-hover: #e68200;
+  --vyos-orange-active: #cc7400;
+  --vyos-orange-medium: #ffbf12;
+  --vyos-blue: #2f80ed;
+  --vyos-green: #47d682;
+  --vyos-red: #f65555;
+  --vyos-alert-red: #eb5757;
+  --vyos-cyan: #40ebe1;
+
+  --vyos-surface-subtle: #f6f8fa;
+  --vyos-widget-bg: #f3f5f8;
+  --vyos-widget-border: transparent;
+  --vyos-heading: #303237;
+  --vyos-text-secondary: #676d7c;
+  --vyos-text-muted: #a3aeb3;
+  --vyos-divider: #d5e0e7;
+  --vyos-outline-border: #a3aeb3;
+  --vyos-track: #f3f5f8;
+  --vyos-track-nested: #ffffff;
+
+  /* Override @unrealshadow/ui-kit tokens (Light) */
+  --background: #ffffff;
+  --foreground: #202027;
+  --card: #f3f5f8;
+  --card-foreground: #202027;
+  --popover: #ffffff;
+  --popover-foreground: #202027;
+  --primary: #ff9101;
+  --primary-foreground: #ffffff;
+  --primary-hover: #e68200;
+  --primary-active: #cc7400;
+  --primary-edge: transparent;
+  --primary-clip: border-box;
+  --muted: #f3f5f8;
+  --muted-foreground: #676d7c;
+  --destructive: #eb5757;
+  --success: #47d682;
+  --warning: #ffbf12;
+  --link: #2f80ed;
+  --border: #d5e0e7;
+  --input: #d5e0e7;
+  --radius: 0.25rem;
+  --sidebar: #f6f8fa;
+  --sidebar-foreground: #676d7c;
+  --sidebar-border: #d5e0e7;
+}
+
+.dark {
+  --vyos-surface-subtle: #303237;
+  --vyos-widget-bg: rgba(48, 50, 55, 0.3);
+  --vyos-widget-border: #303237;
+  --vyos-heading: #ffffff;
+  --vyos-text-secondary: #a3aeb3;
+  --vyos-text-muted: #676d7c;
+  --vyos-divider: #303237;
+  --vyos-outline-border: #676d7c;
+  --vyos-track: #303237;
+  --vyos-track-nested: #303237;
+
+  /* Override @unrealshadow/ui-kit tokens (Dark) */
+  --background: #202027;
+  --foreground: #ffffff;
+  --card: #24262c;
+  --card-foreground: #ffffff;
+  --popover: #262830;
+  --popover-foreground: #ffffff;
+  --primary: #ff9101;
+  --primary-foreground: #ffffff;
+  --primary-hover: #e68200;
+  --primary-active: #cc7400;
+  --primary-edge: transparent;
+  --primary-clip: border-box;
+  --muted: #303237;
+  --muted-foreground: #a3aeb3;
+  --destructive: #eb5757;
+  --success: #47d682;
+  --warning: #ffbf12;
+  --link: #569bf5;
+  --border: #303237;
+  --input: rgba(103, 109, 124, 0.5);
+  --sidebar: #303237;
+  --sidebar-foreground: #a3aeb3;
+  --sidebar-border: #454852;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-family: var(--font-heading);
+  }
+}
