@@ -11,11 +11,10 @@ export default defineConfig(({ mode }) => {
   const apiTarget = env.VITE_VYOS_API_URL || 'https://127.0.0.1:8443';
 
   const proxy = {
-    '/api': {
+    '/graphql': {
       target: apiTarget,
       changeOrigin: true,
       secure: false,
-      rewrite: (p: string) => p.replace(/^\/api/, ''),
     },
   };
 

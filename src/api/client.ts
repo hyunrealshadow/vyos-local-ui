@@ -29,7 +29,7 @@ export class AuthExpiredError extends Error {
 }
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
-const API_PREFIX = '/api';
+const API_PREFIX = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
 
 const DASHBOARD_QUERY = `
 query DashboardOverview {
