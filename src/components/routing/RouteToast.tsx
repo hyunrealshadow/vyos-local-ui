@@ -5,7 +5,7 @@ export function showRouteSuccessToast(title: string, description: string) {
   toast.custom((id) => (
     <div
       role="status"
-      className="flex min-h-[90px] w-full max-w-[530px] overflow-hidden rounded-[6px] border border-[#47D682] bg-white shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:bg-[#303237]"
+      className="flex min-h-[90px] w-[calc(100vw-24px)] max-w-[530px] overflow-hidden rounded-[6px] border border-[#47D682] bg-white shadow-[0_4px_16px_rgba(0,0,0,0.08)] sm:w-[530px] dark:bg-[#303237]"
     >
       <div className="flex w-[30px] shrink-0">
         <div className="w-[7px] bg-[#47D682]" />

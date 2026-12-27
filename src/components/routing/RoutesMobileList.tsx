@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   DropdownMenu,
@@ -21,6 +21,9 @@ interface RoutesMobileListProps {
   sort: SortState;
   onSortChange: (sort: SortState) => void;
   onSelectRoute: (route: RouteEntry) => void;
+  isFiltered?: boolean;
+  filteredCount?: number;
+  totalCount?: number;
 }
 
 export function RoutesMobileList({
@@ -28,9 +31,25 @@ export function RoutesMobileList({
   sort,
   onSortChange,
   onSelectRoute,
+  isFiltered = false,
+  filteredCount = routes.length,
+  totalCount = routes.length,
 }: RoutesMobileListProps) {
   const { t } = useTranslation();
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
+
+  const allCollapsed =
+    routes.length > 0 && routes.every((r) => Boolean(collapsedIds[r.id]));
+
+  const toggleAllCollapse = () => {
+    if (allCollapsed) {
+      setCollapsedIds({});
+      return;
+    }
+    const next: Record<string, boolean> = {};
+    for (const r of routes) next[r.id] = true;
+    setCollapsedIds(next);
+  };
 
   const sortValue = `${sort.field}:${sort.dir}`;
   const currentSortLabel = t(
@@ -44,9 +63,43 @@ export function RoutesMobileList({
 
   return (
     <div className="flex flex-col md:hidden">
-      {/* Right-aligned Mobile Sorting bar */}
-      <div className="flex items-center justify-end pb-4">
-        <DropdownMenu>
+      {/* Mobile Results + Compact View toggle + Sorting bar */}
+      <div className="flex items-center justify-between gap-2 pb-4">
+        {isFiltered && (
+          <p className="min-w-0 truncate font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+            {t('routing.resultsPrefix')}{' '}
+            <span className="font-semibold text-[#202027] dark:text-white">
+              {filteredCount}
+            </span>{' '}
+            {t('routing.resultsOf')}{' '}
+            <span className="font-semibold text-[#202027] dark:text-white">
+              {totalCount}
+            </span>{' '}
+            {t('routing.resultsSuffix')}
+          </p>
+        )}
+
+        <div className="ml-auto flex shrink-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={toggleAllCollapse}
+            aria-label={t('routing.compactView')}
+            aria-pressed={allCollapsed}
+            title={t('routing.compactView')}
+            className={`flex size-6 cursor-pointer items-center justify-center rounded-[4px] transition-colors ${
+              allCollapsed
+                ? 'bg-[#FFF5DB] text-[#FF9101] dark:bg-[#4D371F]/60 dark:text-[#FF9101]'
+                : 'text-[#676D7C] hover:text-[#FF9101] dark:text-[#A3AEB3] dark:hover:text-[#FF9101]'
+            }`}
+          >
+            {allCollapsed ? (
+              <ChevronsUpDown className="size-4" />
+            ) : (
+              <ChevronsDownUp className="size-4" />
+            )}
+          </button>
+
+          <DropdownMenu>
           <DropdownMenuTrigger className="inline-flex cursor-pointer items-center gap-2 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] outline-none">
             <span className="text-[#A3AEB3] dark:text-[#676D7C]">
               {t('routing.sortingLabel')}
@@ -98,6 +151,7 @@ export function RoutesMobileList({
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
+        </div>
       </div>
 
       {/* Individual rounded collapsible cards */}

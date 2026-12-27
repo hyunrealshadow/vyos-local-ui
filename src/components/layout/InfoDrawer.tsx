@@ -9,23 +9,8 @@ import {
   SheetTitle,
 } from '@unrealshadow/ui-kit/components/sheet';
 import { ScrollArea } from '@unrealshadow/ui-kit/components/scroll-area';
+import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
-
-function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)');
-    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    setIsMobile(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  return isMobile;
-}
 
 function CollapsibleDetailValue({ value, resetKey }: { value: string; resetKey: string }) {
   const { t } = useTranslation();

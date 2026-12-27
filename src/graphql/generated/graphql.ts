@@ -25,6 +25,7 @@ export type RoutesListQueryVariables = Exact<{
   family: FamilyRoute;
   table?: number | null | undefined;
   vrf?: string | null | undefined;
+  net?: string | null | undefined;
 }>;
 
 
@@ -207,8 +208,8 @@ export const DashboardOverviewDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<DashboardOverviewQuery, DashboardOverviewQueryVariables>;
 export const RoutesListDocument = new TypedDocumentString(`
-    query RoutesList($family: FamilyRoute!, $table: Int, $vrf: String) {
-  ShowRoute(data: { family: $family, table: $table, vrf: $vrf }) {
+    query RoutesList($family: FamilyRoute!, $table: Int, $vrf: String, $net: String) {
+  ShowRoute(data: { family: $family, table: $table, vrf: $vrf, net: $net }) {
     success
     errors
     data {

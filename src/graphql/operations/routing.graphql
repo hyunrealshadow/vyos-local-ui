@@ -1,5 +1,5 @@
-query RoutesList($family: FamilyRoute!, $table: Int, $vrf: String) {
-  ShowRoute(data: { family: $family, table: $table, vrf: $vrf }) {
+query RoutesList($family: FamilyRoute!, $table: Int, $vrf: String, $net: String) {
+  ShowRoute(data: { family: $family, table: $table, vrf: $vrf, net: $net }) {
     success
     errors
     data {

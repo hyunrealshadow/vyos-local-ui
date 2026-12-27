@@ -73,14 +73,41 @@ export function filterRoutes(
   search: string,
 ): RouteEntry[] {
   const raw = search.trim().toLowerCase();
-  const q = raw.startsWith('host:') ? raw.slice(5).trim() : raw;
   const protoSet = selectedProtocols.length > 0 ? new Set(selectedProtocols) : null;
+  const byProtocol = protoSet
+    ? routes.filter((r) => protoSet.has(normalizeProtocolKey(r.protocol)))
+    : routes;
 
-  return routes.filter((r) => {
-    if (protoSet && !protoSet.has(normalizeProtocolKey(r.protocol))) {
-      return false;
+  if (!raw) return byProtocol;
+
+  if (raw.startsWith('host:')) {
+    const hostRaw = raw.slice(5).trim();
+    if (!hostRaw) return byProtocol;
+    const ipOnly = hostRaw.split('/')[0];
+    const v4 = ipv4ToBigInt(ipOnly);
+    const v6 = v4 === null ? ipv6ToBigInt(ipOnly) : null;
+    if (v4 !== null || v6 !== null) {
+      const ipFamily: 'inet' | 'inet6' = v4 !== null ? 'inet' : 'inet6';
+      const ipVal = (v4 ?? v6) as bigint;
+      const matches: Array<{ route: RouteEntry; maskBits: number }> = [];
+      for (const r of byProtocol) {
+        const cidr = parseCidr(r.prefix);
+        if (cidr && cidr.family === ipFamily && cidrContainsIp(cidr, ipFamily, ipVal)) {
+          matches.push({ route: r, maskBits: cidr.maskBits });
+        }
+      }
+      if (matches.length === 0) return [];
+      const maxMask = Math.max(...matches.map((m) => m.maskBits));
+      return matches.filter((m) => m.maskBits === maxMask).map((m) => m.route);
     }
-    if (!q) return true;
+    return matchesSubstring(byProtocol, hostRaw);
+  }
+
+  return matchesSubstring(byProtocol, raw);
+}
+
+function matchesSubstring(routes: RouteEntry[], q: string): RouteEntry[] {
+  return routes.filter((r) => {
     const nhText = r.nexthops
       .map(
         (n) =>
@@ -307,14 +334,116 @@ export function buildRouteNexthopCards(
 }
 
 export function isValidIpv4(ip: string): boolean {
-  const parts = ip.split('.');
-  if (parts.length !== 4) return false;
-  return parts.every((p) => /^\d+$/.test(p) && Number(p) >= 0 && Number(p) <= 255);
+  return ipv4ToBigInt(ip) !== null;
+}
+
+export function ipv4ToBigInt(ip: string): bigint | null {
+  const parts = ip.trim().split('.');
+  if (parts.length !== 4) return null;
+  let value = 0n;
+  for (const part of parts) {
+    if (!/^\d+$/.test(part)) return null;
+    const n = Number(part);
+    if (n < 0 || n > 255) return null;
+    value = (value << 8n) | BigInt(n);
+  }
+  return value;
+}
+
+export function ipv6ToBigInt(ip: string): bigint | null {
+  const trimmed = ip.trim();
+  if (!trimmed || !trimmed.includes(':')) return null;
+  const doubleColonParts = trimmed.split('::');
+  if (doubleColonParts.length > 2) return null;
+
+  const parseGroups = (segment: string): number[] | null => {
+    if (!segment) return [];
+    const parts = segment.split(':');
+    const groups: number[] = [];
+    for (const part of parts) {
+      if (!/^[0-9a-fA-F]{1,4}$/.test(part)) return null;
+      groups.push(parseInt(part, 16));
+    }
+    return groups;
+  };
+
+  let fullGroups: number[];
+  if (doubleColonParts.length === 2) {
+    const left = parseGroups(doubleColonParts[0]);
+    const right = parseGroups(doubleColonParts[1]);
+    if (!left || !right) return null;
+    const missing = 8 - left.length - right.length;
+    if (missing < 1) return null;
+    fullGroups = [...left, ...Array<number>(missing).fill(0), ...right];
+  } else {
+    const groups = parseGroups(trimmed);
+    if (!groups || groups.length !== 8) return null;
+    fullGroups = groups;
+  }
+
+  let value = 0n;
+  for (const g of fullGroups) {
+    value = (value << 16n) | BigInt(g);
+  }
+  return value;
 }
 
 export function isValidIpv6(ip: string): boolean {
-  if (!ip.includes(':')) return false;
-  return /^[0-9a-fA-F:]+$/.test(ip);
+  return ipv6ToBigInt(ip) !== null;
+}
+
+export function parseCidr(
+  prefix: string,
+): { family: 'inet' | 'inet6'; network: bigint; maskBits: number } | null {
+  const trimmed = prefix.trim();
+  if (!trimmed) return null;
+  const slashParts = trimmed.split('/');
+  if (slashParts.length > 2) return null;
+  const [addr, maskStr] = slashParts;
+
+  const v4 = ipv4ToBigInt(addr);
+  if (v4 !== null) {
+    const maskBits = maskStr === undefined ? 32 : Number(maskStr);
+    if (
+      maskStr !== undefined &&
+      (!/^\d+$/.test(maskStr) || maskBits < 0 || maskBits > 32)
+    ) {
+      return null;
+    }
+    return { family: 'inet', network: v4, maskBits };
+  }
+
+  const v6 = ipv6ToBigInt(addr);
+  if (v6 !== null) {
+    const maskBits = maskStr === undefined ? 128 : Number(maskStr);
+    if (
+      maskStr !== undefined &&
+      (!/^\d+$/.test(maskStr) || maskBits < 0 || maskBits > 128)
+    ) {
+      return null;
+    }
+    return { family: 'inet6', network: v6, maskBits };
+  }
+
+  return null;
+}
+
+export function cidrContainsIp(
+  cidr: { family: 'inet' | 'inet6'; network: bigint; maskBits: number },
+  ipFamily: 'inet' | 'inet6',
+  ipVal: bigint,
+): boolean {
+  if (cidr.family !== ipFamily) return false;
+  if (cidr.maskBits === 0) return true;
+  const totalBits = ipFamily === 'inet' ? 32n : 128n;
+  const shift = totalBits - BigInt(cidr.maskBits);
+  return (cidr.network >> shift) === (ipVal >> shift);
+}
+
+export function normalizeRoutePrefix(value: string, family: 'inet' | 'inet6'): string {
+  const trimmed = value.trim();
+  if (trimmed.includes('/')) return trimmed;
+  return `${trimmed}${family === 'inet6' ? '/128' : '/32'}`;
 }
 
 export function detectIpFamily(value: string): 'inet' | 'inet6' | null {

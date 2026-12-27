@@ -10,15 +10,26 @@ import {
   DialogTitle,
 } from '@unrealshadow/ui-kit/components/dialog';
 import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+} from '@unrealshadow/ui-kit/components/sheet';
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@unrealshadow/ui-kit/components/tooltip';
 import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
+import { useIsMobile } from '@/hooks/useMediaQuery';
 import type { CreateStaticRouteInput } from '@/api/types';
 import { showRouteSuccessToast } from './RouteToast';
-import { detectIpFamily, isValidIpAddress, isValidPrefix } from './utils';
+import {
+  detectIpFamily,
+  isValidIpAddress,
+  isValidPrefix,
+  normalizeRoutePrefix,
+} from './utils';
 
 interface AddRouteModalProps {
   open: boolean;
@@ -37,6 +48,7 @@ export function AddRouteModal({
   const { logout } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const isMobile = useIsMobile();
 
   const [address, setAddress] = useState('');
   const [gateway, setGateway] = useState('');
@@ -208,7 +220,7 @@ export function AddRouteModal({
 
     mutation.mutate({
       tableId,
-      prefix: address.trim(),
+      prefix: normalizeRoutePrefix(address, addrCheck.family),
       family: addrCheck.family,
       gatewayType: isBlackhole
         ? 'blackhole'
@@ -228,6 +240,217 @@ export function AddRouteModal({
           ? 'bg-[#FFF5DB] text-[#676D7C] dark:bg-[#FFBF12]/20 dark:text-[#A3AEB3]'
           : 'bg-[#FFF5DB] text-[#303237] dark:bg-[#FFBF12]/20 dark:text-white'
     }`;
+
+  const fieldsContent = (
+    <div className={isMobile ? 'flex flex-col gap-4' : 'mt-7 flex flex-col gap-5'}>
+      {/* Address */}
+      <div className="flex flex-col">
+        <label
+          htmlFor="route-address"
+          className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
+        >
+          {t('routing.addRouteModal.addressLabel')}
+        </label>
+        <div
+          className={`flex h-10 items-center rounded-[4px] border transition-colors ${
+            addressValidationError
+              ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
+              : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus-within:border-[#FF9101] dark:focus-within:border-[#FF9101] focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#FF9101] dark:bg-[#303237]'
+          }`}
+        >
+          <span className={badgeClass(Boolean(addressValidationError), isAddrPlaceholder)}>
+            {addressBadge}
+          </span>
+          <input
+            id="route-address"
+            type="text"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder={t('routing.addRouteModal.addressPlaceholder')}
+            className="h-full min-w-0 flex-1 bg-transparent px-[9px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#A3AEB3]"
+          />
+        </div>
+        {addressValidationError && (
+          <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
+            {addressValidationError}
+          </p>
+        )}
+      </div>
+
+      {/* Gateway with autocomplete */}
+      <div className="relative flex flex-col">
+        <label
+          htmlFor="route-gateway"
+          className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
+        >
+          {t('routing.addRouteModal.gatewayLabel')}
+        </label>
+        <div
+          className={`flex h-10 items-center rounded-[4px] border transition-colors ${
+            gatewayValidationError
+              ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
+              : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus-within:border-[#FF9101] dark:focus-within:border-[#FF9101] focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#FF9101] dark:bg-[#303237]'
+          }`}
+        >
+          <span className={badgeClass(Boolean(gatewayValidationError), isGwPlaceholder)}>
+            {gatewayBadge}
+          </span>
+          <input
+            id="route-gateway"
+            type="text"
+            value={gateway}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => window.setTimeout(() => setShowSuggestions(false), 150)}
+            onChange={(e) => {
+              setGateway(e.target.value);
+              setShowSuggestions(true);
+            }}
+            placeholder={t('routing.addRouteModal.gatewayPlaceholder')}
+            className="h-full min-w-0 flex-1 bg-transparent px-[9px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#A3AEB3]"
+          />
+        </div>
+
+        {showSuggestions && (interfaceSuggestions.length > 0 || showBlackholeOption) && (
+          <div className="absolute top-[63px] left-0 z-40 max-h-[208px] w-full overflow-y-auto rounded-[4px] border border-[#D5E0E7] bg-white py-2 shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:border-[#454852] dark:bg-[#303237]">
+            {interfaceSuggestions.map((iface) => (
+              <button
+                key={iface}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setGateway(iface);
+                  setShowSuggestions(false);
+                }}
+                className="flex h-[34px] w-full cursor-pointer items-center gap-2 px-[18px] text-left transition-colors hover:bg-[#F3F5F8] dark:hover:bg-[#202027]/60"
+              >
+                <span className="flex h-6 shrink-0 items-center rounded-[2px] bg-[#FFF5DB] px-[7px] font-sans text-[12px] font-medium tracking-[-0.04em] text-[#303237] dark:bg-[#FFBF12]/20 dark:text-white">
+                  {t('routing.interfaceBadge')}
+                </span>
+                {renderHighlightedName(iface)}
+              </button>
+            ))}
+            {interfaceSuggestions.length > 0 && showBlackholeOption && (
+              <div className="my-2 h-px w-full bg-[#D5E0E7] dark:bg-[#454852]" />
+            )}
+            {showBlackholeOption && (
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setGateway('Blackhole');
+                  setShowSuggestions(false);
+                }}
+                className="flex h-[34px] w-full cursor-pointer items-center px-[18px] text-left font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] transition-colors hover:bg-[#F3F5F8] dark:text-[#D5E0E7] dark:hover:bg-[#202027]/60"
+              >
+                {t('routing.blackhole')}
+              </button>
+            )}
+          </div>
+        )}
+
+        {gatewayValidationError && (
+          <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
+            {gatewayValidationError}
+          </p>
+        )}
+      </div>
+
+      {/* Metric */}
+      <div className="flex flex-col">
+        <label
+          htmlFor="route-metric"
+          className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
+        >
+          {t('routing.addRouteModal.metricLabel')}
+        </label>
+        <input
+          id="route-metric"
+          type="number"
+          min={1}
+          max={255}
+          value={metric}
+          onChange={(e) => setMetric(e.target.value)}
+          placeholder={t('routing.addRouteModal.metricPlaceholder')}
+          className={`h-10 w-[99px] rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
+            metricValidationError
+              ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
+              : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus:border-[#FF9101] dark:focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:bg-[#303237]'
+          }`}
+        />
+        {metricValidationError && (
+          <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
+            {metricValidationError}
+          </p>
+        )}
+      </div>
+
+      {/* Submit error / CLI fallback */}
+      {submitError && (
+        <div
+          role="alert"
+          className="flex flex-col gap-2 rounded-[4px] border border-[#F65555]/30 bg-[#F65555]/10 p-3 text-[13px] text-[#F65555]"
+        >
+          <div className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <span>{submitError}</span>
+          </div>
+          {cliFallback && (
+            <pre className="overflow-x-auto rounded-[4px] bg-[#202027] p-2.5 font-mono text-[12px] text-[#FFBF12]">
+              {cliFallback}
+            </pre>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  if (isMobile) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent
+          side="bottom"
+          showCloseButton={false}
+          className="flex max-h-[90vh] flex-col gap-0 overflow-visible rounded-t-[8px] border-t border-[#D5E0E7] bg-white p-0 dark:border-[#676D7C]/30 dark:bg-[#202027]"
+        >
+          <form onSubmit={handleSubmit} className="flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#D5E0E7] px-5 py-3.5 dark:border-[#676D7C]/30">
+              <SheetTitle className="font-heading text-[18px] font-semibold tracking-[-0.04em] text-[#303237] dark:text-white">
+                {t('routing.addRouteModal.title')}
+              </SheetTitle>
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                aria-label={t('common.close')}
+                className="flex size-6 cursor-pointer items-center justify-center rounded-full bg-[#F3F5F8] text-[#676D7C] dark:bg-[#303237] dark:text-[#A3AEB3]"
+              >
+                <X className="size-3.5" strokeWidth={2.5} />
+              </button>
+            </div>
+
+            <div className="px-5 py-4">{fieldsContent}</div>
+
+            <div className="grid grid-cols-2 gap-2.5 border-t border-[#D5E0E7] px-5 pt-3.5 pb-5 dark:border-[#303237]">
+              <Button
+                type="submit"
+                disabled={mutation.isPending || !isFormReady}
+                className="h-10 rounded-[4px] bg-[#FF9101] font-sans text-[16px] font-semibold tracking-[-0.02em] text-white hover:bg-[#E68200] disabled:bg-[#FF9101]/35 disabled:opacity-100"
+              >
+                {t('routing.addRouteModal.submit')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="h-10 rounded-[4px] border-2 border-[#A3AEB3] bg-white font-sans text-[16px] font-semibold tracking-[-0.02em] text-[#303237] shadow-none hover:bg-[#F6F8FA] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:bg-[#303237]"
+              >
+                {t('routing.addRouteModal.cancel')}
+              </Button>
+            </div>
+          </form>
+        </SheetContent>
+      </Sheet>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -250,166 +473,7 @@ export function AddRouteModal({
               {t('routing.addRouteModal.title')}
             </DialogTitle>
 
-            <div className="mt-7 flex flex-col gap-5">
-              {/* Address */}
-              <div className="flex flex-col">
-                <label
-                  htmlFor="route-address"
-                  className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-                >
-                  {t('routing.addRouteModal.addressLabel')}
-                </label>
-                <div
-                  className={`flex h-10 items-center rounded-[4px] border transition-colors ${
-                    addressValidationError
-                      ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-                      : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus-within:border-[#FF9101] dark:focus-within:border-[#FF9101] focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#FF9101] dark:bg-[#303237]'
-                  }`}
-                >
-                  <span className={badgeClass(Boolean(addressValidationError), isAddrPlaceholder)}>
-                    {addressBadge}
-                  </span>
-                  <input
-                    id="route-address"
-                    type="text"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder={t('routing.addRouteModal.addressPlaceholder')}
-                    className="h-full min-w-0 flex-1 bg-transparent px-[9px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#A3AEB3]"
-                  />
-                </div>
-                {addressValidationError && (
-                  <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
-                    {addressValidationError}
-                  </p>
-                )}
-              </div>
-
-              {/* Gateway with autocomplete */}
-              <div className="relative flex flex-col">
-                <label
-                  htmlFor="route-gateway"
-                  className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-                >
-                  {t('routing.addRouteModal.gatewayLabel')}
-                </label>
-                <div
-                  className={`flex h-10 items-center rounded-[4px] border transition-colors ${
-                    gatewayValidationError
-                      ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-                      : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus-within:border-[#FF9101] dark:focus-within:border-[#FF9101] focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#FF9101] dark:bg-[#303237]'
-                  }`}
-                >
-                  <span className={badgeClass(Boolean(gatewayValidationError), isGwPlaceholder)}>
-                    {gatewayBadge}
-                  </span>
-                  <input
-                    id="route-gateway"
-                    type="text"
-                    value={gateway}
-                    onFocus={() => setShowSuggestions(true)}
-                    onBlur={() => window.setTimeout(() => setShowSuggestions(false), 150)}
-                    onChange={(e) => {
-                      setGateway(e.target.value);
-                      setShowSuggestions(true);
-                    }}
-                    placeholder={t('routing.addRouteModal.gatewayPlaceholder')}
-                    className="h-full min-w-0 flex-1 bg-transparent px-[9px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#A3AEB3]"
-                  />
-                </div>
-
-                {showSuggestions && (interfaceSuggestions.length > 0 || showBlackholeOption) && (
-                  <div className="absolute top-[63px] left-0 z-30 max-h-[208px] w-full overflow-y-auto rounded-[4px] border border-[#D5E0E7] bg-white py-2 shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:border-[#454852] dark:bg-[#303237]">
-                    {interfaceSuggestions.map((iface) => (
-                      <button
-                        key={iface}
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          setGateway(iface);
-                          setShowSuggestions(false);
-                        }}
-                        className="flex h-[34px] w-full cursor-pointer items-center gap-2 px-[18px] text-left transition-colors hover:bg-[#F3F5F8] dark:hover:bg-[#202027]/60"
-                      >
-                        <span className="flex h-6 shrink-0 items-center rounded-[2px] bg-[#FFF5DB] px-[7px] font-sans text-[12px] font-medium tracking-[-0.04em] text-[#303237] dark:bg-[#FFBF12]/20 dark:text-white">
-                          {t('routing.interfaceBadge')}
-                        </span>
-                        {renderHighlightedName(iface)}
-                      </button>
-                    ))}
-                    {interfaceSuggestions.length > 0 && showBlackholeOption && (
-                      <div className="my-2 h-px w-full bg-[#D5E0E7] dark:bg-[#454852]" />
-                    )}
-                    {showBlackholeOption && (
-                      <button
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          setGateway('Blackhole');
-                          setShowSuggestions(false);
-                        }}
-                        className="flex h-[34px] w-full cursor-pointer items-center px-[18px] text-left font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] transition-colors hover:bg-[#F3F5F8] dark:text-[#D5E0E7] dark:hover:bg-[#202027]/60"
-                      >
-                        {t('routing.blackhole')}
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {gatewayValidationError && (
-                  <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
-                    {gatewayValidationError}
-                  </p>
-                )}
-              </div>
-
-              {/* Metric */}
-              <div className="flex flex-col">
-                <label
-                  htmlFor="route-metric"
-                  className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-                >
-                  {t('routing.addRouteModal.metricLabel')}
-                </label>
-                <input
-                  id="route-metric"
-                  type="number"
-                  min={1}
-                  max={255}
-                  value={metric}
-                  onChange={(e) => setMetric(e.target.value)}
-                  placeholder={t('routing.addRouteModal.metricPlaceholder')}
-                  className={`h-10 w-[99px] rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
-                    metricValidationError
-                      ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-                      : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus:border-[#FF9101] dark:focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:bg-[#303237]'
-                  }`}
-                />
-                {metricValidationError && (
-                  <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
-                    {metricValidationError}
-                  </p>
-                )}
-              </div>
-
-              {/* Submit error / CLI fallback */}
-              {submitError && (
-                <div
-                  role="alert"
-                  className="flex flex-col gap-2 rounded-[4px] border border-[#F65555]/30 bg-[#F65555]/10 p-3 text-[13px] text-[#F65555]"
-                >
-                  <div className="flex items-start gap-2">
-                    <AlertCircle className="mt-0.5 size-4 shrink-0" />
-                    <span>{submitError}</span>
-                  </div>
-                  {cliFallback && (
-                    <pre className="overflow-x-auto rounded-[4px] bg-[#202027] p-2.5 font-mono text-[12px] text-[#FFBF12]">
-                      {cliFallback}
-                    </pre>
-                  )}
-                </div>
-              )}
-            </div>
+            {fieldsContent}
           </div>
 
           <div className="flex h-[96px] items-center justify-between border-t border-[#D5E0E7] px-6 sm:px-16 dark:border-[#303237]">

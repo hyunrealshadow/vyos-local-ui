@@ -141,7 +141,7 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
       />
 
       {isFiltered && !routesQuery.isPending && (
-        <p className="-mb-3 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+        <p className="-mb-3 hidden font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] md:block dark:text-[#A3AEB3]">
           {t('routing.resultsPrefix')}{' '}
           <span className="font-semibold text-[#202027] dark:text-white">
             {sortedRoutes.length}
@@ -202,6 +202,9 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
             sort={sort}
             onSortChange={setSort}
             onSelectRoute={handleSelectRoute}
+            isFiltered={isFiltered}
+            filteredCount={sortedRoutes.length}
+            totalCount={rawRoutes.length}
           />
           <RoutesPaginator
             tableId={activeTableId}
@@ -235,6 +238,7 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
         open={addTableOpen}
         onOpenChange={setAddTableOpen}
         existingTableIds={tables.map((tbl) => tbl.id)}
+        onCreated={(tableId) => setActiveTableId(tableId)}
       />
     </div>
   );

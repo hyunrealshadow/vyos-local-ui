@@ -29,7 +29,11 @@ export function App() {
         <UiLabelsBridge>
           <AuthProvider>
             <InnerApp />
-            <Toaster position="top-right" />
+            <Toaster
+              position="top-right"
+              offset={{ top: 24, right: 20 }}
+              mobileOffset={{ top: 12, left: 12, right: 12 }}
+            />
           </AuthProvider>
         </UiLabelsBridge>
       </ThemeProvider>

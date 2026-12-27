@@ -10,6 +10,7 @@ import {
   type TypedDocumentString,
 } from '@/graphql/generated/graphql';
 import { mockDashboardData } from './mockData';
+import { normalizeRoutePrefix } from '@/components/routing/utils';
 import {
   mapRoutesTable,
   mapVyosDashboard,
@@ -66,12 +67,13 @@ export function buildStaticRouteCommands(input: CreateStaticRouteInput): Array<{
   op: 'set';
   path: string[];
 }> {
+  const normalizedPrefix = normalizeRoutePrefix(input.prefix, input.family);
   const basePath = [
     'protocols',
     'static',
     ...(input.tableId > 0 ? ['table', String(input.tableId)] : []),
     input.family === 'inet6' ? 'route6' : 'route',
-    input.prefix.trim(),
+    normalizedPrefix,
   ];
 
   const dist =
@@ -310,6 +312,16 @@ export class VyosApiClient {
     }
 
     if (!data.ShowRoute?.success) {
+      if (
+        options?.table &&
+        options.table > 0 &&
+        errs?.some((e) => {
+          const msg = e ?? '';
+          return msg.includes('JSONDecodeError') || msg.includes('Expecting value');
+        })
+      ) {
+        return [];
+      }
       throw new Error(errs?.find((e): e is string => Boolean(e)) || 'Failed to load routes');
     }
 

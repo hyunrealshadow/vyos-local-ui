@@ -116,7 +116,7 @@ export function RoutesPaginator({
         )}
       </div>
 
-      <span className="ml-auto font-heading text-[14px] font-medium tracking-[-0.02em] text-[#676D7C] dark:text-[#A3AEB3]">
+      <span className="ml-auto hidden font-heading text-[14px] font-medium tracking-[-0.02em] text-[#676D7C] lg:inline dark:text-[#A3AEB3]">
         {t('routing.tableNumberLabel')}{' '}
         <span className="font-semibold text-[#202027] dark:text-white">{tableId}</span>
       </span>
