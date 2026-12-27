@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { CpuStats, RamStats, StorageStats } from '@/api/types';
 import { InfoIcon } from '@/components/common/InfoIcon';
+import { ActionTooltip } from '@/components/vyos';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
 
 interface SystemStatsRowProps {
@@ -37,20 +38,22 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
             <h2 className="font-sans text-[16px] font-semibold leading-[20px] tracking-[-0.04em] text-[#202027] dark:text-white">
               {t('dashboard.cpu')}
             </h2>
-            <button
-              type="button"
-              onClick={() =>
-                openDrawer({
-                  title: t('dashboard.cpuInfoTitle'),
-                  subtitle: cpu.model,
-                  items: cpu.details,
-                })
-              }
-              aria-label={t('dashboard.showCpuInfo')}
-              className="inline-flex size-4 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101]"
-            >
-              <InfoIcon className="size-3.5" />
-            </button>
+            <ActionTooltip content={t('dashboard.showCpuInfo')} side="top">
+              <button
+                type="button"
+                onClick={() =>
+                  openDrawer({
+                    title: t('dashboard.cpuInfoTitle'),
+                    subtitle: cpu.model,
+                    items: cpu.details,
+                  })
+                }
+                aria-label={t('dashboard.showCpuInfo')}
+                className="inline-flex size-4 cursor-pointer items-center justify-center rounded-[4px] text-[#A3AEB3] transition-colors hover:text-[#FF9101] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101]"
+              >
+                <InfoIcon className="size-3.5" />
+              </button>
+            </ActionTooltip>
           </div>
           <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
             {cpu.model}
@@ -89,8 +92,8 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
       </div>
 
       {/* Dividers */}
-      <div className="h-px w-full bg-[#D5E0E7] md:hidden dark:bg-[#303237]" />
-      <div className="hidden h-full w-px bg-[#D5E0E7] md:block dark:bg-[#303237]" />
+      <div className="h-px w-full bg-[#EAEBED] md:hidden dark:bg-[#303237]" />
+      <div className="hidden h-full w-px bg-[#EAEBED] md:block dark:bg-[#303237]" />
 
       {/* RAM & Storage — side-by-side on mobile, direct grid items on md+ */}
       <div className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-x-5 md:contents">
@@ -101,20 +104,22 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
               <h2 className="font-sans text-[16px] font-semibold leading-[20px] tracking-[-0.04em] text-[#202027] dark:text-white">
                 {t('dashboard.ram')}
               </h2>
-              <button
-                type="button"
-                onClick={() =>
-                  openDrawer({
-                    title: t('dashboard.ramInfoTitle'),
-                    subtitle: ram.totalLabel,
-                    items: ram.details,
-                  })
-                }
-                aria-label={t('dashboard.showRamInfo')}
-                className="inline-flex size-4 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101]"
-              >
-                <InfoIcon className="size-3.5" />
-              </button>
+              <ActionTooltip content={t('dashboard.showRamInfo')} side="top">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openDrawer({
+                      title: t('dashboard.ramInfoTitle'),
+                      subtitle: ram.totalLabel,
+                      items: ram.details,
+                    })
+                  }
+                  aria-label={t('dashboard.showRamInfo')}
+                  className="inline-flex size-4 cursor-pointer items-center justify-center rounded-[4px] text-[#A3AEB3] transition-colors hover:text-[#FF9101] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101]"
+                >
+                  <InfoIcon className="size-3.5" />
+                </button>
+              </ActionTooltip>
             </div>
             <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
               {ram.totalLabel}
@@ -135,7 +140,7 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
         </div>
 
         {/* Vertical divider */}
-        <div className="h-full w-px bg-[#D5E0E7] dark:bg-[#303237]" />
+        <div className="h-full w-px bg-[#EAEBED] dark:bg-[#303237]" />
 
         {/* Storage */}
         <div className="flex flex-col justify-between">
@@ -144,20 +149,22 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
               <h2 className="font-sans text-[16px] font-semibold leading-[20px] tracking-[-0.04em] text-[#202027] dark:text-white">
                 {t('dashboard.storage')}
               </h2>
-              <button
-                type="button"
-                onClick={() =>
-                  openDrawer({
-                    title: t('dashboard.storageInfoTitle'),
-                    subtitle: storage.totalLabel,
-                    items: storage.details,
-                  })
-                }
-                aria-label={t('dashboard.showStorageInfo')}
-                className="inline-flex size-4 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101]"
-              >
-                <InfoIcon className="size-3.5" />
-              </button>
+              <ActionTooltip content={t('dashboard.showStorageInfo')} side="top">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openDrawer({
+                      title: t('dashboard.storageInfoTitle'),
+                      subtitle: storage.totalLabel,
+                      items: storage.details,
+                    })
+                  }
+                  aria-label={t('dashboard.showStorageInfo')}
+                  className="inline-flex size-4 cursor-pointer items-center justify-center rounded-[4px] text-[#A3AEB3] transition-colors hover:text-[#FF9101] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101]"
+                >
+                  <InfoIcon className="size-3.5" />
+                </button>
+              </ActionTooltip>
             </div>
             <p className="mt-0.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
               {storage.totalLabel}

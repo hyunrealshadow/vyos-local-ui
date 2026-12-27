@@ -54,6 +54,18 @@ export type ConfigureCommandsMutationVariables = Exact<{
 
 export type ConfigureCommandsMutation = { Configure: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
 
+export type VrfOverviewQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type VrfOverviewQuery = { ShowVrf: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, vrfCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowSummaryInterfaces: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ifCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, staticCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export type InterfaceDetailQueryVariables = Exact<{
+  name: string;
+}>;
+
+
+export type InterfaceDetailQuery = { ShowInterfaces: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -262,3 +274,57 @@ export const ConfigureCommandsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ConfigureCommandsMutation, ConfigureCommandsMutationVariables>;
+export const VrfOverviewDocument = new TypedDocumentString(`
+    query VrfOverview {
+  ShowVrf(data: { name: null }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  vrfCfg: ShowConfig(data: { path: ["vrf"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowSummaryInterfaces(
+    data: { intf_name: null, intf_type: null, vif: null, vrrp: null }
+  ) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ifCfg: ShowConfig(data: { path: ["interfaces"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  staticCfg: ShowConfig(data: { path: ["protocols", "static"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<VrfOverviewQuery, VrfOverviewQueryVariables>;
+export const InterfaceDetailDocument = new TypedDocumentString(`
+    query InterfaceDetail($name: String!) {
+  ShowInterfaces(
+    data: { intf_name: $name, intf_type: null, vif: null, vrrp: null }
+  ) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<InterfaceDetailQuery, InterfaceDetailQueryVariables>;

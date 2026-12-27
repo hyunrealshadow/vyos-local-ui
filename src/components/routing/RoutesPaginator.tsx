@@ -102,7 +102,7 @@ export function RoutesPaginator({
                   type="button"
                   onClick={() => onPageChange(item)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex size-8 cursor-pointer items-center justify-center rounded-[4px] font-sans text-[14px] font-medium tracking-[-0.02em] transition-colors ${
+                  className={`flex size-8 cursor-pointer items-center justify-center rounded-[4px] font-sans text-[14px] font-medium tracking-[-0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] ${
                     active
                       ? 'border border-transparent bg-[#FF9101] text-white'
                       : 'border border-[#D5E0E7] bg-white text-[#303237] hover:border-[#A3AEB3] dark:border-transparent dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:bg-[#3C3F47]'

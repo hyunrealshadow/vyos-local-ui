@@ -44,3 +44,20 @@ export const vrfsQueryOptions = () =>
     queryFn: () => vyosApi.getVrfs(),
     staleTime: 30_000,
   });
+
+export const vrfOverviewQueryOptions = () =>
+  queryOptions({
+    queryKey: ['vrfOverview'] as const,
+    queryFn: () => vyosApi.getVrfOverview(),
+  });
+
+export const interfaceDetailQueryOptions = (
+  ifName: string,
+  configType?: string,
+  vrfName?: string | null,
+) =>
+  queryOptions({
+    queryKey: ['interfaceDetail', ifName] as const,
+    queryFn: () => vyosApi.getInterfaceDetail(ifName, configType, vrfName),
+    enabled: Boolean(ifName),
+  });

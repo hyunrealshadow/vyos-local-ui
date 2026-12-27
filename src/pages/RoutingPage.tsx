@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Plus } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { Button } from '@unrealshadow/ui-kit/components/button';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import type { FamilyRoute } from '@/graphql/generated/graphql';
@@ -17,10 +17,14 @@ import { useAuth } from '@/context/AuthContext';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
 import { RoutingTableTabs } from '@/components/routing/RoutingTableTabs';
 import { RoutingToolbar } from '@/components/routing/RoutingToolbar';
-import { RoutesDesktopTable } from '@/components/routing/RoutesDesktopTable';
-import { RoutesMobileList } from '@/components/routing/RoutesMobileList';
+import { RoutesList } from '@/components/routing/RoutesList';
 import { RoutesPaginator } from '@/components/routing/RoutesPaginator';
-import { RoutesEmptyState } from '@/components/routing/RoutesEmptyState';
+import {
+  EmptyState,
+  FloatingAddButton,
+  cycleSort,
+  type VrfSelectOption,
+} from '@/components/vyos';
 import { AddRouteModal } from '@/components/routing/AddRouteModal';
 import { AddTableModal } from '@/components/routing/AddTableModal';
 import {
@@ -40,24 +44,82 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
   const { t } = useTranslation();
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const routeSearch = useSearch({ strict: false }) as { table?: number; vrf?: string };
   const { openDrawer } = useInfoDrawer();
 
-  const [activeTableId, setActiveTableId] = useState(0);
+  const [selectedVrf, setSelectedVrf] = useState<string>(
+    () => routeSearch.vrf || 'default',
+  );
+  const [defaultTableId, setDefaultTableId] = useState<number>(
+    () => (!routeSearch.vrf && routeSearch.table && routeSearch.table > 0 ? routeSearch.table : 0),
+  );
   const [selectedProtocols, setSelectedProtocols] = useState<string[]>([]);
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<SortState>({ field: 'prefix', dir: 'asc' });
+  const [sort, setSort] = useState<SortState | null>(null);
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [addRouteOpen, setAddRouteOpen] = useState(false);
   const [addTableOpen, setAddTableOpen] = useState(false);
 
   const tablesQuery = useQuery(routingTablesQueryOptions());
-  const routesQuery = useQuery(routesQueryOptions(family, activeTableId));
   const interfacesQuery = useQuery(interfacesListQueryOptions());
+
+  const allTables = useMemo(
+    () => tablesQuery.data ?? [{ id: 0, name: 'Default', isDefault: true }],
+    [tablesQuery.data],
+  );
+  const defaultVrfTables = useMemo(
+    () => allTables.filter((tbl) => !tbl.vrfName),
+    [allTables],
+  );
+  const vrfTables = useMemo(
+    () => allTables.filter((tbl) => Boolean(tbl.vrfName)),
+    [allTables],
+  );
+  const vrfOptions = useMemo<VrfSelectOption[]>(
+    () =>
+      vrfTables.map((tbl) => ({
+        name: tbl.vrfName!,
+        tableId: tbl.id,
+        disabled: tbl.vrfDisabled,
+      })),
+    [vrfTables],
+  );
+
+  useEffect(() => {
+    if (routeSearch.vrf) {
+      setSelectedVrf(routeSearch.vrf);
+    } else if (routeSearch.table && routeSearch.table > 0) {
+      const matchedVrf = vrfTables.find((tbl) => tbl.id === routeSearch.table);
+      if (matchedVrf?.vrfName) {
+        setSelectedVrf(matchedVrf.vrfName);
+      } else {
+        setSelectedVrf('default');
+        setDefaultTableId(routeSearch.table);
+      }
+    }
+  }, [routeSearch.vrf, routeSearch.table, vrfTables]);
+
+  const activeVrfTable =
+    selectedVrf !== 'default'
+      ? vrfTables.find((tbl) => tbl.vrfName === selectedVrf)
+      : undefined;
+  const activeVrf =
+    selectedVrf !== 'default'
+      ? {
+          name: selectedVrf,
+          tableId: activeVrfTable?.id ?? routeSearch.table ?? 0,
+          disabled: activeVrfTable?.vrfDisabled,
+        }
+      : undefined;
+  const effectiveTableId = activeVrf ? activeVrf.tableId : defaultTableId;
+  const effectiveVrfName = activeVrf ? activeVrf.name : undefined;
+
+  const routesQuery = useQuery(routesQueryOptions(family, effectiveTableId));
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [family, activeTableId, search, selectedProtocols, pageSize]);
+  }, [family, effectiveTableId, search, selectedProtocols, pageSize]);
 
   useEffect(() => {
     if (routesQuery.error instanceof AuthExpiredError) {
@@ -66,7 +128,6 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
     }
   }, [routesQuery.error, logout, navigate]);
 
-  const tables = tablesQuery.data ?? [{ id: 0, name: 'Default', isDefault: true }];
   const rawRoutes = routesQuery.data ?? [];
   const interfaces = interfacesQuery.data ?? [];
 
@@ -102,11 +163,7 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
   };
 
   const handleSortColumn = (field: SortField) => {
-    setSort((prev) =>
-      prev.field === field
-        ? { field, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
-        : { field, dir: 'asc' },
-    );
+    setSort((prev) => cycleSort(prev, field));
   };
 
   const handleSelectRoute = (route: RouteEntry) => {
@@ -130,12 +187,28 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
         onSetProtocols={setSelectedProtocols}
         search={search}
         onSearchChange={setSearch}
+        vrfs={vrfOptions}
+        selectedVrf={selectedVrf}
+        vrfLoading={tablesQuery.isPending}
+        onSelectVrf={(nextVrf) => {
+          setSelectedVrf(nextVrf);
+          if (routeSearch.table || routeSearch.vrf) {
+            void navigate({ search: {} as never, replace: true });
+          }
+        }}
       />
 
       <RoutingTableTabs
-        tables={tables}
-        activeTableId={activeTableId}
-        onSelectTable={setActiveTableId}
+        tables={defaultVrfTables}
+        activeTableId={defaultTableId}
+        activeVrf={activeVrf}
+        loading={tablesQuery.isPending}
+        onSelectTable={(id) => {
+          setDefaultTableId(id);
+          if (routeSearch.table || routeSearch.vrf) {
+            void navigate({ search: {} as never, replace: true });
+          }
+        }}
         onOpenAddTable={() => setAddTableOpen(true)}
         onOpenAddRoute={() => setAddRouteOpen(true)}
       />
@@ -183,23 +256,23 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
           <Skeleton className="h-10 w-full rounded-[4px]" />
         </div>
       ) : pagedRoutes.length === 0 ? (
-        <RoutesEmptyState
+        <EmptyState
           isFiltered={isFiltered}
-          onClearFilters={clearFilters}
-          onOpenAddRoute={() => setAddRouteOpen(true)}
+          filteredMessage={t('routing.empty')}
+          clearLabel={t('routing.clearFilters')}
+          onClear={clearFilters}
+          emptyTitle={t('routing.emptyTableTitle')}
+          emptyDescription={t('routing.emptyTableDescription')}
+          actionLabel={t('routing.addNewRoute')}
+          onAction={() => setAddRouteOpen(true)}
         />
       ) : (
         <div className="flex flex-col">
-          <RoutesDesktopTable
+          <RoutesList
             family={family}
             routes={pagedRoutes}
             sort={sort}
             onSortColumn={handleSortColumn}
-            onSelectRoute={handleSelectRoute}
-          />
-          <RoutesMobileList
-            routes={pagedRoutes}
-            sort={sort}
             onSortChange={setSort}
             onSelectRoute={handleSelectRoute}
             isFiltered={isFiltered}
@@ -207,7 +280,7 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
             totalCount={rawRoutes.length}
           />
           <RoutesPaginator
-            tableId={activeTableId}
+            tableId={effectiveTableId}
             totalItems={sortedRoutes.length}
             pageSize={pageSize}
             currentPage={safePage}
@@ -217,28 +290,27 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
         </div>
       )}
 
-      {/* Tablet & Mobile Floating Action Button (48x48) */}
-      <button
-        type="button"
+      <FloatingAddButton
+        label={t('routing.addNewRoute')}
         onClick={() => setAddRouteOpen(true)}
-        aria-label={t('routing.addNewRoute')}
-        className="fixed right-5 bottom-6 z-30 flex size-12 cursor-pointer items-center justify-center rounded-full bg-[#FF9101] text-white shadow-[0_4px_12px_rgba(0,0,0,0.18)] ring-1 ring-black/10 transition-transform hover:bg-[#E68200] active:scale-95 lg:hidden"
-      >
-        <Plus className="size-6" strokeWidth={2.5} />
-      </button>
+      />
 
       <AddRouteModal
         open={addRouteOpen}
         onOpenChange={setAddRouteOpen}
-        tableId={activeTableId}
+        tableId={effectiveTableId}
+        vrfName={effectiveVrfName}
         interfaces={interfaces}
       />
 
       <AddTableModal
         open={addTableOpen}
         onOpenChange={setAddTableOpen}
-        existingTableIds={tables.map((tbl) => tbl.id)}
-        onCreated={(tableId) => setActiveTableId(tableId)}
+        existingTableIds={allTables.map((tbl) => tbl.id)}
+        onCreated={(tableId) => {
+          setSelectedVrf('default');
+          setDefaultTableId(tableId);
+        }}
       />
     </div>
   );

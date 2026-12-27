@@ -1,0 +1,47 @@
+query VrfOverview {
+  ShowVrf(data: { name: null }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  vrfCfg: ShowConfig(data: { path: ["vrf"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowSummaryInterfaces(data: { intf_name: null, intf_type: null, vif: null, vrrp: null }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ifCfg: ShowConfig(data: { path: ["interfaces"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  staticCfg: ShowConfig(data: { path: ["protocols", "static"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+
+query InterfaceDetail($name: String!) {
+  ShowInterfaces(data: { intf_name: $name, intf_type: null, vif: null, vrrp: null }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}

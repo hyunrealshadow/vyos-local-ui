@@ -37,19 +37,8 @@ export function DonutWidget({
   const sum = segments.reduce((acc, s) => acc + s.count, 0);
   const emptyRingColor = theme === 'dark' ? '#303237' : '#F3F5F8';
 
-  const resolveRingColor = (hex: string) => {
-    if (theme === 'dark' && hex.toUpperCase() === '#B4EED0') return 'rgba(71, 214, 130, 0.4)';
-    if (theme === 'dark' && hex.toUpperCase() === '#FFD294') return 'rgba(255, 145, 1, 0.4)';
-    if (theme === 'dark' && hex.toUpperCase() === '#D5E0E7') return 'rgba(103, 109, 124, 0.5)';
-    return hex;
-  };
-
-  const resolveDotColor = (hex: string) => {
-    if (theme === 'dark' && hex.toUpperCase() === '#B4EED0') return 'rgba(71, 214, 130, 0.4)';
-    if (theme === 'dark' && hex.toUpperCase() === '#FFD294') return 'rgba(255, 145, 1, 0.4)';
-    if (theme === 'dark' && hex.toUpperCase() === '#D5E0E7') return '#676D7C';
-    return hex;
-  };
+  const resolveColor = (seg: DonutSegment) =>
+    theme === 'dark' && seg.darkColor ? seg.darkColor : seg.color;
 
   return (
     <div className="flex h-full min-h-[244px] flex-col justify-between">
@@ -74,8 +63,12 @@ export function DonutWidget({
               {segments.map((seg) => (
                 <li key={seg.label} className="flex items-center gap-2">
                   <span
+                    aria-hidden="true"
                     className="size-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: resolveDotColor(seg.color) }}
+                    style={{
+                      backgroundColor: resolveColor(seg),
+                      opacity: seg.dotOpacity ?? 1,
+                    }}
                   />
                   <span className="flex items-baseline gap-1 tracking-[-0.04em]">
                     <span className="font-sans text-[16px] font-semibold leading-none text-[#202027] dark:text-white">
@@ -129,7 +122,8 @@ export function DonutWidget({
                       cy={size / 2}
                       r={radius}
                       fill="none"
-                      stroke={resolveRingColor(seg.color)}
+                      stroke={resolveColor(seg)}
+                      strokeOpacity={seg.ringOpacity ?? 1}
                       strokeWidth={strokeWidth}
                       strokeDasharray={`${dashLen} ${circumference}`}
                       strokeDashoffset={offset}
@@ -166,7 +160,7 @@ export function DonutWidget({
           <Link
             key={action.to}
             to={action.to}
-            className={`inline-flex items-center justify-center rounded-[4px] border-2 border-[#A3AEB3] bg-white px-2 py-[6px] font-sans text-[14px] font-semibold leading-[20px] tracking-[-0.02em] text-[#303237] transition-colors hover:border-[#676D7C] hover:bg-[#F6F8FA] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:border-[#A3AEB3] dark:hover:bg-[#303237] ${
+            className={`inline-flex items-center justify-center rounded-[4px] border-2 border-[#A3AEB3] bg-white px-2 py-[6px] font-sans text-[14px] font-semibold leading-[20px] tracking-[-0.02em] text-[#303237] transition-colors hover:border-[#676D7C] hover:bg-[#F6F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:border-[#A3AEB3] dark:hover:bg-[#303237] ${
               compactMobile ? 'w-full md:w-auto' : ''
             }`}
           >

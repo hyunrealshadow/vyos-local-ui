@@ -1,11 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { DashboardData, DhcpServerItem } from '@/api/types';
 import { InfoIcon } from '@/components/common/InfoIcon';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@unrealshadow/ui-kit/components/tooltip';
+import { ActionTooltip } from '@/components/vyos';
 
 interface ServiceWidgetsRowProps {
   dhcp: DashboardData['dhcp'];
@@ -77,16 +73,15 @@ export function ServiceWidgetsRow({ dhcp, l2tp, openvpn }: ServiceWidgetsRowProp
                           <span className="font-sans text-[14px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
                             {item.subnet}
                           </span>
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={
-                                <span className="inline-flex cursor-help items-center rounded-full bg-[#A3AEB3] px-1.5 py-0.5 font-heading text-[11px] font-semibold leading-none text-white dark:bg-[#454852]" />
-                              }
+                          <ActionTooltip content={hint} side="top">
+                            <button
+                              type="button"
+                              aria-label={hint}
+                              className="inline-flex cursor-help items-center rounded-full bg-[#A3AEB3] px-1.5 py-0.5 font-heading text-[11px] font-semibold leading-none text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:bg-[#454852]"
                             >
                               +{item.extraPoolsCount}
-                            </TooltipTrigger>
-                            <TooltipContent>{hint}</TooltipContent>
-                          </Tooltip>
+                            </button>
+                          </ActionTooltip>
                         </div>
                         <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">
                           {item.usagePercent}%
@@ -114,16 +109,15 @@ export function ServiceWidgetsRow({ dhcp, l2tp, openvpn }: ServiceWidgetsRowProp
                               : t('dashboard.dhcp.pools')}
                           </span>
                           {hint && (
-                            <Tooltip>
-                              <TooltipTrigger
-                                render={
-                                  <span className="ml-0.5 inline-flex size-4 cursor-help items-center justify-center text-[#A3AEB3]" />
-                                }
+                            <ActionTooltip content={hint} side="top">
+                              <button
+                                type="button"
+                                aria-label={hint}
+                                className="ml-0.5 inline-flex size-4 cursor-help items-center justify-center rounded-[4px] text-[#A3AEB3] transition-colors hover:text-[#FF9101] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101]"
                               >
                                 <InfoIcon className="size-3.5" />
-                              </TooltipTrigger>
-                              <TooltipContent>{hint}</TooltipContent>
-                            </Tooltip>
+                              </button>
+                            </ActionTooltip>
                           )}
                         </div>
                         <span className="font-sans text-[16px] font-semibold tracking-[-0.04em] text-[#202027] dark:text-white">

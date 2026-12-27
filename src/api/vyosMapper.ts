@@ -1,10 +1,14 @@
 import type {
   DashboardData,
   InfoDetailItem,
+  InterfaceDetailInfo,
   RouteEntry,
   RouteNexthop,
   RouteProtocolCount,
   RoutingTableInfo,
+  VrfInterfaceSummary,
+  VrfItem,
+  VrfOverviewData,
   VrfSummary,
 } from './types';
 
@@ -185,75 +189,75 @@ export interface VyosDashboardGraphqlPayload {
 export const ROUTE_COLORS: Record<string, { color: string; bgLight: string; bgDark: string }> = {
   kernel: {
     color: '#FF9101',
-    bgLight: 'rgba(255, 145, 1, 0.28)',
-    bgDark: 'rgba(255, 145, 1, 0.28)',
+    bgLight: 'rgba(255, 145, 1, 0.3)',
+    bgDark: 'rgba(255, 145, 1, 0.3)',
   },
   connected: {
     color: '#47D682',
-    bgLight: 'rgba(71, 214, 130, 0.28)',
+    bgLight: 'rgba(71, 214, 130, 0.3)',
     bgDark: 'rgba(71, 214, 130, 0.3)',
   },
   local: {
     color: '#40EBE1',
-    bgLight: 'rgba(64, 235, 225, 0.35)',
-    bgDark: 'rgba(64, 235, 225, 0.35)',
+    bgLight: 'rgba(64, 235, 225, 0.3)',
+    bgDark: 'rgba(64, 235, 225, 0.3)',
   },
   static: {
     color: '#A4D21F',
-    bgLight: 'rgba(164, 210, 31, 0.28)',
+    bgLight: 'rgba(164, 210, 31, 0.3)',
     bgDark: 'rgba(164, 210, 31, 0.3)',
   },
   rip: {
     color: '#A3AEB3',
     bgLight: 'rgba(163, 174, 179, 0.3)',
-    bgDark: 'rgba(163, 174, 179, 0.32)',
+    bgDark: 'rgba(163, 174, 179, 0.3)',
   },
   ospf: {
     color: '#2F80ED',
-    bgLight: 'rgba(47, 128, 237, 0.25)',
+    bgLight: 'rgba(47, 128, 237, 0.3)',
     bgDark: 'rgba(47, 128, 237, 0.3)',
   },
   ospf6: {
     color: '#2F80ED',
-    bgLight: 'rgba(47, 128, 237, 0.25)',
+    bgLight: 'rgba(47, 128, 237, 0.3)',
     bgDark: 'rgba(47, 128, 237, 0.3)',
   },
   isis: {
     color: '#C255F6',
-    bgLight: 'rgba(194, 85, 246, 0.28)',
+    bgLight: 'rgba(194, 85, 246, 0.3)',
     bgDark: 'rgba(194, 85, 246, 0.3)',
   },
   bgp: {
     color: '#F65555',
-    bgLight: 'rgba(246, 85, 85, 0.28)',
+    bgLight: 'rgba(246, 85, 85, 0.3)',
     bgDark: 'rgba(246, 85, 85, 0.3)',
   },
   ebgp: {
     color: '#F65555',
-    bgLight: 'rgba(246, 85, 85, 0.28)',
+    bgLight: 'rgba(246, 85, 85, 0.3)',
     bgDark: 'rgba(246, 85, 85, 0.3)',
   },
   ibgp: {
     color: '#FFBF12',
-    bgLight: 'rgba(255, 191, 18, 0.28)',
+    bgLight: 'rgba(255, 191, 18, 0.3)',
     bgDark: 'rgba(255, 191, 18, 0.3)',
   },
   nhrp: {
     color: '#A4D21F',
-    bgLight: 'rgba(164, 210, 31, 0.28)',
+    bgLight: 'rgba(164, 210, 31, 0.3)',
     bgDark: 'rgba(164, 210, 31, 0.3)',
   },
   babel: {
     color: '#40EBE1',
-    bgLight: 'rgba(64, 235, 225, 0.35)',
-    bgDark: 'rgba(64, 235, 225, 0.35)',
+    bgLight: 'rgba(64, 235, 225, 0.3)',
+    bgDark: 'rgba(64, 235, 225, 0.3)',
   },
 };
 
 const DEFAULT_ROUTE_PALETTE = {
   color: '#A3AEB3',
   bgLight: 'rgba(163, 174, 179, 0.3)',
-  bgDark: 'rgba(163, 174, 179, 0.32)',
+  bgDark: 'rgba(163, 174, 179, 0.3)',
 };
 
 export function getRoutePalette(protocol: string) {
@@ -368,7 +372,13 @@ function mapIpsecSummary(raw?: VyosIpsecConnectionsSummary): DashboardData['ipse
     total,
     segments: [
       { label: 'Up', labelKey: 'dashboard.ipsec.segments.up', count: up, color: '#47D682' },
-      { label: 'Down', labelKey: 'dashboard.ipsec.segments.down', count: down, color: '#D5E0E7' },
+      {
+        label: 'Down',
+        labelKey: 'dashboard.ipsec.segments.down',
+        count: down,
+        color: '#D5E0E7',
+        darkColor: '#676D7C',
+      },
     ].filter((s) => s.count > 0),
   };
 }
@@ -668,10 +678,31 @@ function mapBgpSummary(raw?: Record<string, unknown>): DashboardData['bgp'] {
     total,
     segments: [
       { label: 'established', labelKey: 'dashboard.bgp.segments.established', count: established, color: '#47D682' },
-      { label: 'active', labelKey: 'dashboard.bgp.segments.active', count: active, color: '#B4EED0' },
+      {
+        label: 'active',
+        labelKey: 'dashboard.bgp.segments.active',
+        count: active,
+        color: '#47D682',
+        ringOpacity: 0.4,
+        dotOpacity: 0.4,
+      },
       { label: 'connect', labelKey: 'dashboard.bgp.segments.connect', count: connect, color: '#FF9101' },
-      { label: 'idle', labelKey: 'dashboard.bgp.segments.idle', count: idle, color: '#FFD294' },
-      { label: 'other', labelKey: 'dashboard.bgp.segments.other', count: other, color: '#D5E0E7' },
+      {
+        label: 'idle',
+        labelKey: 'dashboard.bgp.segments.idle',
+        count: idle,
+        color: '#FF9101',
+        ringOpacity: 0.4,
+        dotOpacity: 0.4,
+      },
+      {
+        label: 'other',
+        labelKey: 'dashboard.bgp.segments.other',
+        count: other,
+        color: '#D5E0E7',
+        darkColor: '#676D7C',
+        ringOpacity: 0.5,
+      },
     ].filter((s) => s.count > 0),
   };
 }
@@ -911,6 +942,37 @@ export function parseRoutingTablesConfig(rawConfig?: string): RoutingTableInfo[]
   return tables.sort((a, b) => a.id - b.id);
 }
 
+export function mergeRoutingTables(
+  staticRaw?: string,
+  vrfRaw?: string,
+): RoutingTableInfo[] {
+  const staticTables = parseRoutingTablesConfig(staticRaw);
+  const vrfs = parseVrfConfigDetailed(vrfRaw);
+  const vrfTableIds = new Set(
+    vrfs.filter((v) => v.tableId > 0).map((v) => v.tableId),
+  );
+
+  const standaloneStatic = staticTables.filter(
+    (tbl) => !tbl.isDefault && !vrfTableIds.has(tbl.id),
+  );
+
+  const vrfTables: RoutingTableInfo[] = vrfs
+    .filter((v) => v.tableId > 0)
+    .sort((a, b) => a.tableId - b.tableId)
+    .map((v) => ({
+      id: v.tableId,
+      name: v.name,
+      vrfName: v.name,
+      vrfDisabled: v.disabled,
+    }));
+
+  return [
+    { id: 0, name: 'Default', isDefault: true },
+    ...standaloneStatic,
+    ...vrfTables,
+  ];
+}
+
 export function parseInterfaceNamesConfig(rawConfig?: string): string[] {
   if (!rawConfig || typeof rawConfig !== 'string') return [];
   const names = new Set<string>();
@@ -924,17 +986,264 @@ export function parseInterfaceNamesConfig(rawConfig?: string): string[] {
 }
 
 export function parseVrfConfig(rawConfig?: string): VrfSummary[] {
-  if (!rawConfig || typeof rawConfig !== 'string') return [];
-  const vrfs: VrfSummary[] = [];
-  const regex = /name\s+([^\s{]+)\s*\{([^}]*)\}/g;
+  return parseVrfConfigDetailed(rawConfig).map((v) => ({
+    name: v.name,
+    tableId: v.tableId > 0 ? String(v.tableId) : undefined,
+  }));
+}
+
+const IFACE_TYPE_PATTERN =
+  'ethernet|dummy|loopback|bonding|bridge|openvpn|wireguard|tunnel|vti|vxlan|pppoe|pseudo-ethernet|macsec|geneve|l2tpv3|input|wwan';
+
+export function parseInterfaceTypesMap(rawConfig?: string): Record<string, string> {
+  const map: Record<string, string> = {};
+  if (!rawConfig || typeof rawConfig !== 'string') return map;
+  const headerRe = new RegExp(`(?:^|\\n)\\s*(${IFACE_TYPE_PATTERN})\\s+([^\\s{]+)\\s*\\{`, 'g');
   let match: RegExpExecArray | null;
-  while ((match = regex.exec(rawConfig)) !== null) {
+  while ((match = headerRe.exec(rawConfig)) !== null) {
+    const configType = match[1];
+    const ifName = match[2];
+    map[ifName] = configType;
+    let depth = 1;
+    let i = headerRe.lastIndex;
+    while (i < rawConfig.length && depth > 0) {
+      if (rawConfig[i] === '{') depth++;
+      else if (rawConfig[i] === '}') depth--;
+      i++;
+    }
+    headerRe.lastIndex = i;
+  }
+  return map;
+}
+
+export function parseInterfaceVrfMap(rawConfig?: string): Record<string, string> {
+  const map: Record<string, string> = {};
+  if (!rawConfig || typeof rawConfig !== 'string') return map;
+  const headerRe = new RegExp(`(?:^|\\n)\\s*(${IFACE_TYPE_PATTERN})\\s+([^\\s{]+)\\s*\\{`, 'g');
+  let match: RegExpExecArray | null;
+  while ((match = headerRe.exec(rawConfig)) !== null) {
+    const ifName = match[2];
+    let depth = 1;
+    let i = headerRe.lastIndex;
+    while (i < rawConfig.length && depth > 0) {
+      if (rawConfig[i] === '{') depth++;
+      else if (rawConfig[i] === '}') depth--;
+      i++;
+    }
+    const body = rawConfig.slice(headerRe.lastIndex, i - 1);
+    headerRe.lastIndex = i;
+    const vrfMatch = body.match(/^\s*vrf\s+(?:"([^"]+)"|([^\s]+))/m);
+    if (vrfMatch) {
+      map[ifName] = vrfMatch[1] ?? vrfMatch[2];
+    }
+  }
+  return map;
+}
+
+export function parseVrfConfigDetailed(
+  rawConfig?: string,
+): Array<{ name: string; tableId: number; disabled: boolean; description?: string }> {
+  if (!rawConfig || typeof rawConfig !== 'string') return [];
+  const vrfs: Array<{ name: string; tableId: number; disabled: boolean; description?: string }> =
+    [];
+  const headerRe = /(?:^|\n)\s*name\s+([^\s{]+)\s*\{/g;
+  let match: RegExpExecArray | null;
+  while ((match = headerRe.exec(rawConfig)) !== null) {
     const name = match[1];
-    const body = match[2];
-    const tableMatch = body.match(/table\s+(\d+)/);
-    vrfs.push({ name, tableId: tableMatch?.[1] });
+    let depth = 1;
+    let i = headerRe.lastIndex;
+    while (i < rawConfig.length && depth > 0) {
+      if (rawConfig[i] === '{') depth++;
+      else if (rawConfig[i] === '}') depth--;
+      i++;
+    }
+    const body = rawConfig.slice(headerRe.lastIndex, i - 1);
+    headerRe.lastIndex = i;
+    const tableMatch = body.match(/^\s*table\s+(\d+)/m);
+    const descMatch = body.match(/^\s*description\s+(?:"([^"]*)"|([^\s]+))/m);
+    const disabled = /^\s*disable\s*$/m.test(body);
+    vrfs.push({
+      name,
+      tableId: tableMatch ? Number(tableMatch[1]) : 0,
+      disabled,
+      description: descMatch ? (descMatch[1] ?? descMatch[2]) : undefined,
+    });
   }
   return vrfs;
+}
+
+export interface VrfOverviewGraphqlPayload {
+  ShowVrf?: VyosGraphqlEnvelope<unknown>;
+  vrfCfg?: VyosGraphqlEnvelope<string>;
+  ShowSummaryInterfaces?: VyosGraphqlEnvelope<
+    Array<{
+      ifname?: string;
+      oper_state?: string;
+      admin_state?: string;
+      addr?: string[];
+      description?: string;
+      vrf?: string | null;
+    }>
+  >;
+  ifCfg?: VyosGraphqlEnvelope<string>;
+  staticCfg?: VyosGraphqlEnvelope<string>;
+}
+
+export function mapVrfOverview(payload: VrfOverviewGraphqlPayload): VrfOverviewData {
+  const cfgVrfs = parseVrfConfigDetailed(
+    payload.vrfCfg?.success ? payload.vrfCfg.data?.result ?? undefined : undefined,
+  );
+  const rawIfCfg = payload.ifCfg?.success ? payload.ifCfg.data?.result ?? undefined : undefined;
+  const ifTypeMap = parseInterfaceTypesMap(rawIfCfg);
+  const ifVrfFallbackMap = parseInterfaceVrfMap(rawIfCfg);
+
+  const routingTables = parseRoutingTablesConfig(
+    payload.staticCfg?.success ? payload.staticCfg.data?.result ?? undefined : undefined,
+  );
+
+  // ShowVrf returns string "VRF is not configured" when empty — guard with Array.isArray
+  const runtimeRaw = payload.ShowVrf?.success ? payload.ShowVrf.data?.result : null;
+  const runtimeStateMap = new Map<string, string>();
+  if (Array.isArray(runtimeRaw)) {
+    for (const entry of runtimeRaw as Array<{ ifname?: string; operstate?: string }>) {
+      if (entry?.ifname) {
+        runtimeStateMap.set(entry.ifname, String(entry.operstate || 'unknown').toLowerCase());
+      }
+    }
+  }
+
+  const rawIfList = payload.ShowSummaryInterfaces?.success
+    ? payload.ShowSummaryInterfaces.data?.result
+    : null;
+  const interfaces: VrfInterfaceSummary[] = [];
+  const membersByVrf = new Map<string, string[]>();
+
+  if (Array.isArray(rawIfList)) {
+    for (const entry of rawIfList) {
+      const name = entry?.ifname;
+      if (!name) continue;
+      const vrf = entry.vrf ?? ifVrfFallbackMap[name] ?? null;
+      interfaces.push({
+        name,
+        configType: ifTypeMap[name],
+        adminUp: String(entry.admin_state || '').toLowerCase() !== 'down',
+        operState: String(entry.oper_state || 'unknown').toLowerCase(),
+        addresses: Array.isArray(entry.addr) ? entry.addr : [],
+        description: entry.description || '',
+        vrf,
+      });
+      if (vrf) {
+        const list = membersByVrf.get(vrf) ?? [];
+        if (!list.includes(name)) list.push(name);
+        membersByVrf.set(vrf, list);
+      }
+    }
+  } else {
+    for (const [name, configType] of Object.entries(ifTypeMap)) {
+      const vrf = ifVrfFallbackMap[name] ?? null;
+      interfaces.push({
+        name,
+        configType,
+        adminUp: true,
+        operState: 'unknown',
+        addresses: [],
+        description: '',
+        vrf,
+      });
+      if (vrf) {
+        const list = membersByVrf.get(vrf) ?? [];
+        if (!list.includes(name)) list.push(name);
+        membersByVrf.set(vrf, list);
+      }
+    }
+  }
+
+  interfaces.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+  const vrfs: VrfItem[] = cfgVrfs.map((cfg) => {
+    const members = (membersByVrf.get(cfg.name) ?? []).sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true }),
+    );
+    const operState = cfg.disabled ? 'down' : runtimeStateMap.get(cfg.name) ?? 'unknown';
+    return {
+      name: cfg.name,
+      tableId: cfg.tableId,
+      tableName: undefined,
+      disabled: cfg.disabled,
+      operState,
+      description: cfg.description,
+      interfaces: members,
+    };
+  });
+
+  return {
+    vrfs,
+    interfaces,
+    routingTables,
+  };
+}
+
+export function mapInterfaceDetail(
+  raw: unknown,
+  fallbackName: string,
+  configType?: string,
+  vrfName?: string | null,
+): InterfaceDetailInfo {
+  const entry = Array.isArray(raw)
+    ? (raw[0] as Record<string, unknown> | undefined)
+    : raw && typeof raw === 'object'
+      ? (raw as Record<string, unknown>)
+      : undefined;
+  const flags = Array.isArray(entry?.flags)
+    ? (entry.flags as unknown[]).map((f) => String(f).toUpperCase())
+    : [];
+  const adminDisabled = flags.length > 0 && !flags.includes('UP');
+  const operState = String(entry?.operstate || 'unknown').toLowerCase();
+  const active = !adminDisabled && operState !== 'down';
+
+  const addrInfo = Array.isArray(entry?.addr_info)
+    ? (entry.addr_info as Array<{ local?: string; prefixlen?: number; scope?: string }>)
+    : [];
+  const globalAddrs = addrInfo
+    .filter((a) => a.local && a.scope !== 'link')
+    .map((a) => (a.prefixlen !== undefined ? `${a.local}/${a.prefixlen}` : String(a.local)));
+  const allAddrs = addrInfo
+    .filter((a) => a.local)
+    .map((a) => (a.prefixlen !== undefined ? `${a.local}/${a.prefixlen}` : String(a.local)));
+  const addresses = globalAddrs.length > 0 ? globalAddrs : allAddrs;
+
+  const stats = (entry?.stats ?? {}) as {
+    rx_bytes?: number;
+    tx_bytes?: number;
+    rx_errors?: number;
+    tx_errors?: number;
+  };
+  const rxBytes = Number(stats.rx_bytes ?? 0);
+  const txBytes = Number(stats.tx_bytes ?? 0);
+  const errors = Number(stats.rx_errors ?? 0) + Number(stats.tx_errors ?? 0);
+
+  const connections: string[] = [];
+  if (typeof entry?.master === 'string' && entry.master) connections.push(entry.master);
+  if (vrfName && !connections.includes(vrfName)) connections.push(vrfName);
+  if (typeof entry?.link === 'string' && entry.link && !connections.includes(entry.link)) {
+    connections.push(entry.link);
+  }
+
+  return {
+    name: typeof entry?.ifname === 'string' ? entry.ifname : fallbackName,
+    configType,
+    active,
+    adminDisabled,
+    operState,
+    addresses,
+    rxBytes,
+    txBytes,
+    errors,
+    description: typeof entry?.description === 'string' ? entry.description : '',
+    connections,
+    mtu: typeof entry?.mtu === 'number' ? entry.mtu : undefined,
+    mac: typeof entry?.address === 'string' ? entry.address : undefined,
+  };
 }
 
 export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): DashboardData {

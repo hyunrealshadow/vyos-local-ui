@@ -27,6 +27,9 @@
   --vyos-outline-border: #a3aeb3;
   --vyos-track: #f3f5f8;
   --vyos-track-nested: #ffffff;
+  --vyos-tooltip-bg: #303237;
+  --vyos-tooltip-fg: #ffffff;
+  --vyos-tooltip-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 
   /* Override @unrealshadow/ui-kit tokens (Light) */
   --background: #ffffff;
@@ -71,6 +74,9 @@
   --vyos-outline-border: #676d7c;
   --vyos-track: #303237;
   --vyos-track-nested: #303237;
+  --vyos-tooltip-bg: #3a3d46;
+  --vyos-tooltip-fg: #f3f5f8;
+  --vyos-tooltip-shadow: 0 6px 20px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.1);
 
   /* Override @unrealshadow/ui-kit tokens (Dark) */
   --background: #202027;
@@ -124,4 +130,15 @@
   .font-heading {
     font-family: var(--font-heading);
   }
+}
+
+[data-slot="tooltip-content"] {
+  background-color: var(--vyos-tooltip-bg);
+  color: var(--vyos-tooltip-fg);
+  box-shadow: var(--vyos-tooltip-shadow);
+}
+
+[data-slot="tooltip-content"] > [data-side] {
+  background-color: var(--vyos-tooltip-bg);
+  fill: var(--vyos-tooltip-bg);
 }

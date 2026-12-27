@@ -89,6 +89,9 @@ export interface DonutSegment {
   labelKey?: string;
   count: number;
   color: string;
+  darkColor?: string;
+  ringOpacity?: number;
+  dotOpacity?: number;
 }
 
 export interface BgpSummary {
@@ -175,10 +178,13 @@ export interface RoutingTableInfo {
   id: number;
   name: string;
   isDefault?: boolean;
+  vrfName?: string;
+  vrfDisabled?: boolean;
 }
 
 export interface CreateStaticRouteInput {
   tableId: number;
+  vrfName?: string;
   prefix: string;
   family: 'inet' | 'inet6';
   gatewayType: 'next-hop' | 'interface' | 'blackhole';
@@ -194,6 +200,54 @@ export interface CreateRoutingTableInput {
 export interface VrfSummary {
   name: string;
   tableId?: string;
+}
+
+export interface VrfInterfaceSummary {
+  name: string;
+  configType?: string;
+  adminUp: boolean;
+  operState: string;
+  addresses: string[];
+  description: string;
+  vrf: string | null;
+}
+
+export interface VrfItem {
+  name: string;
+  tableId: number;
+  tableName?: string;
+  disabled: boolean;
+  operState: string;
+  description?: string;
+  interfaces: string[];
+}
+
+export interface VrfOverviewData {
+  vrfs: VrfItem[];
+  interfaces: VrfInterfaceSummary[];
+  routingTables: RoutingTableInfo[];
+}
+
+export interface InterfaceDetailInfo {
+  name: string;
+  configType?: string;
+  active: boolean;
+  adminDisabled: boolean;
+  operState: string;
+  addresses: string[];
+  rxBytes: number;
+  txBytes: number;
+  errors: number;
+  description: string;
+  connections: string[];
+  mtu?: number;
+  mac?: string;
+}
+
+export interface CreateVrfInput {
+  name: string;
+  tableId: number;
+  interfaces: Array<{ name: string; configType: string }>;
 }
 
 export interface DashboardData {

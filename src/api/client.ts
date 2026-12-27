@@ -2,33 +2,41 @@ import {
   AuthTokenDocument,
   ConfigureCommandsDocument,
   DashboardOverviewDocument,
+  InterfaceDetailDocument,
   InterfacesConfigDocument,
   RoutesListDocument,
   RoutingTablesConfigDocument,
   VrfConfigDocument,
+  VrfOverviewDocument,
   type FamilyRoute,
   type TypedDocumentString,
 } from '@/graphql/generated/graphql';
 import { mockDashboardData } from './mockData';
 import { normalizeRoutePrefix } from '@/components/routing/utils';
 import {
+  mapInterfaceDetail,
   mapRoutesTable,
+  mapVrfOverview,
   mapVyosDashboard,
+  mergeRoutingTables,
   parseInterfaceNamesConfig,
-  parseRoutingTablesConfig,
   parseVrfConfig,
+  type VrfOverviewGraphqlPayload,
   type VyosDashboardGraphqlPayload,
   type VyosRawRouteEntry,
 } from './vyosMapper';
 import type {
   CreateRoutingTableInput,
   CreateStaticRouteInput,
+  CreateVrfInput,
   DashboardData,
+  InterfaceDetailInfo,
   LoginRequest,
   LoginResponse,
   PublicRouterInfo,
   RouteEntry,
   RoutingTableInfo,
+  VrfOverviewData,
   VrfSummary,
 } from './types';
 
@@ -68,13 +76,16 @@ export function buildStaticRouteCommands(input: CreateStaticRouteInput): Array<{
   path: string[];
 }> {
   const normalizedPrefix = normalizeRoutePrefix(input.prefix, input.family);
-  const basePath = [
-    'protocols',
-    'static',
-    ...(input.tableId > 0 ? ['table', String(input.tableId)] : []),
-    input.family === 'inet6' ? 'route6' : 'route',
-    normalizedPrefix,
-  ];
+  const routeLeaf = input.family === 'inet6' ? 'route6' : 'route';
+  const basePath = input.vrfName
+    ? ['vrf', 'name', input.vrfName, 'protocols', 'static', routeLeaf, normalizedPrefix]
+    : [
+        'protocols',
+        'static',
+        ...(input.tableId > 0 ? ['table', String(input.tableId)] : []),
+        routeLeaf,
+        normalizedPrefix,
+      ];
 
   const dist =
     input.distance !== undefined && Number.isFinite(input.distance) && input.distance > 0
@@ -104,6 +115,62 @@ export function buildRoutingTableCommands(input: CreateRoutingTableInput): Array
       op: 'set',
       path: ['protocols', 'static', 'table', String(input.tableId), 'description', input.name.trim()],
     },
+  ];
+}
+
+export function buildCreateVrfCommands(input: CreateVrfInput): Array<{
+  op: 'set';
+  path: string[];
+}> {
+  const vrfName = input.name.trim();
+  const cmds: Array<{ op: 'set'; path: string[] }> = [
+    {
+      op: 'set',
+      path: ['vrf', 'name', vrfName, 'table', String(input.tableId)],
+    },
+  ];
+  for (const iface of input.interfaces) {
+    if (iface.name && iface.configType) {
+      cmds.push({
+        op: 'set',
+        path: ['interfaces', iface.configType, iface.name, 'vrf', vrfName],
+      });
+    }
+  }
+  return cmds;
+}
+
+export function buildDeleteVrfCommands(
+  name: string,
+  boundInterfaces: Array<{ name: string; configType?: string }>,
+): Array<{ op: 'delete'; path: string[] }> {
+  const cmds: Array<{ op: 'delete'; path: string[] }> = [];
+  for (const iface of boundInterfaces) {
+    if (iface.name && iface.configType) {
+      cmds.push({
+        op: 'delete',
+        path: ['interfaces', iface.configType, iface.name, 'vrf'],
+      });
+    }
+  }
+  cmds.push({ op: 'delete', path: ['vrf', 'name', name] });
+  return cmds;
+}
+
+export function buildToggleVrfCommands(
+  name: string,
+  disabled: boolean,
+): Array<{ op: 'set' | 'delete'; path: string[] }> {
+  return [{ op: disabled ? 'set' : 'delete', path: ['vrf', 'name', name, 'disable'] }];
+}
+
+export function buildToggleInterfaceCommands(
+  ifName: string,
+  configType: string,
+  disabled: boolean,
+): Array<{ op: 'set' | 'delete'; path: string[] }> {
+  return [
+    { op: disabled ? 'set' : 'delete', path: ['interfaces', configType, ifName, 'disable'] },
   ];
 }
 
@@ -332,11 +399,23 @@ export class VyosApiClient {
     if (this.useMock) {
       return [{ id: 0, name: 'Default', isDefault: true }];
     }
-    const data = await this.execute(RoutingTablesConfigDocument);
-    if (!data.ShowConfig?.success) {
-      return [{ id: 0, name: 'Default', isDefault: true }];
+    const [staticRes, vrfRes] = await Promise.all([
+      this.execute(RoutingTablesConfigDocument),
+      this.execute(VrfConfigDocument),
+    ]);
+    if (
+      isAuthExpired(staticRes.ShowConfig?.errors) ||
+      isAuthExpired(vrfRes.ShowConfig?.errors)
+    ) {
+      throw new AuthExpiredError();
     }
-    return parseRoutingTablesConfig(data.ShowConfig.data?.result as string | undefined);
+    const staticRaw = staticRes.ShowConfig?.success
+      ? (staticRes.ShowConfig.data?.result as string | undefined)
+      : undefined;
+    const vrfRaw = vrfRes.ShowConfig?.success
+      ? (vrfRes.ShowConfig.data?.result as string | undefined)
+      : undefined;
+    return mergeRoutingTables(staticRaw, vrfRaw);
   }
 
   async getInterfaceNames(): Promise<string[]> {
@@ -356,6 +435,66 @@ export class VyosApiClient {
       return [];
     }
     return parseVrfConfig(data.ShowConfig.data?.result as string | undefined);
+  }
+
+  async getVrfOverview(): Promise<VrfOverviewData> {
+    if (this.useMock) {
+      return {
+        vrfs: [],
+        interfaces: [],
+        routingTables: [{ id: 0, name: 'Default', isDefault: true }],
+      };
+    }
+    const payload = await this.execute(VrfOverviewDocument);
+    if (
+      isAuthExpired(payload.vrfCfg?.errors) ||
+      isAuthExpired(payload.ShowVrf?.errors) ||
+      isAuthExpired(payload.ShowSummaryInterfaces?.errors)
+    ) {
+      throw new AuthExpiredError();
+    }
+    return mapVrfOverview(payload as unknown as VrfOverviewGraphqlPayload);
+  }
+
+  async getInterfaceDetail(
+    ifName: string,
+    configType?: string,
+    vrfName?: string | null,
+  ): Promise<InterfaceDetailInfo> {
+    const data = await this.execute(InterfaceDetailDocument, { name: ifName });
+    const errs = data.ShowInterfaces?.errors;
+    if (isAuthExpired(errs)) {
+      throw new AuthExpiredError();
+    }
+    if (!data.ShowInterfaces?.success) {
+      throw new Error(
+        errs?.find((e): e is string => Boolean(e)) || 'Failed to load interface details',
+      );
+    }
+    return mapInterfaceDetail(data.ShowInterfaces.data?.result, ifName, configType, vrfName);
+  }
+
+  async createVrf(input: CreateVrfInput): Promise<void> {
+    await this.configureCommands(buildCreateVrfCommands(input));
+  }
+
+  async deleteVrf(
+    name: string,
+    boundInterfaces: Array<{ name: string; configType?: string }>,
+  ): Promise<void> {
+    await this.configureCommands(buildDeleteVrfCommands(name, boundInterfaces));
+  }
+
+  async setVrfDisabled(name: string, disabled: boolean): Promise<void> {
+    await this.configureCommands(buildToggleVrfCommands(name, disabled));
+  }
+
+  async setInterfaceDisabled(
+    ifName: string,
+    configType: string,
+    disabled: boolean,
+  ): Promise<void> {
+    await this.configureCommands(buildToggleInterfaceCommands(ifName, configType, disabled));
   }
 }
 

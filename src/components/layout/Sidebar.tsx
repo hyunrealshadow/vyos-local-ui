@@ -5,7 +5,6 @@ import {
   Bell,
   ChevronDown,
   ChevronLeft,
-  Cpu,
   FileText,
   LayoutGrid,
   Network,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import vyosLogoWhite from '@/assets/figma/vyos-logo-white.svg';
 import { InfoIcon } from '@/components/common/InfoIcon';
+import { InterfaceIcon } from '@/components/common/InterfaceIcon';
 import { RouteIcon } from '@/components/common/RouteIcon';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
 import { useRouterData } from '@/context/RouterDataContext';
@@ -216,7 +216,7 @@ export function Sidebar({
                 onClick={openBuildInfo}
                 disabled={!routerData}
                 aria-label={t('nav.showBuildInfo')}
-                className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center text-[#A3AEB3] transition-colors hover:text-[#FF9101] disabled:cursor-default disabled:opacity-40"
+                className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[#A3AEB3] transition-colors hover:text-[#FF9101] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] disabled:cursor-default disabled:opacity-40"
               >
                 <InfoIcon className="size-3.5" />
               </button>
@@ -228,7 +228,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label={t('common.closeMenu')}
-            className="flex size-8 shrink-0 items-center justify-center rounded-[6px] text-[#676D7C] hover:bg-white/70 dark:text-[#A3AEB3] dark:hover:bg-[#202027]"
+            className="flex size-8 shrink-0 items-center justify-center rounded-[6px] text-[#676D7C] hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:text-[#A3AEB3] dark:hover:bg-[#202027]"
           >
             <X className="size-5" />
           </button>
@@ -422,7 +422,7 @@ export function Sidebar({
                 />
               }
             >
-              <Cpu className="size-5 shrink-0" />
+              <InterfaceIcon className="size-5 shrink-0" />
               <span
                 aria-hidden={isCollapsed}
                 className={`truncate ${labelTransition(isCollapsed)}`}
@@ -502,7 +502,7 @@ export function Sidebar({
             type="button"
             onClick={onToggleCollapse}
             aria-label={isCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
-            className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-white text-[#FF9101] shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-colors hover:bg-[#FFF8EF] dark:bg-[#202027] dark:hover:bg-[#2A2C34]"
+            className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-white text-[#FF9101] shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-colors hover:bg-[#FFF8EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:bg-[#202027] dark:hover:bg-[#2A2C34]"
           >
             <ChevronLeft
               className={`size-5 transition-transform duration-250 ease-out ${

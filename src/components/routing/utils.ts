@@ -158,7 +158,8 @@ function compareStringsOrIp(a: string, b: string): number {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 }
 
-export function sortRoutes(routes: RouteEntry[], sort: SortState): RouteEntry[] {
+export function sortRoutes(routes: RouteEntry[], sort: SortState | null): RouteEntry[] {
+  if (!sort) return routes;
   const factor = sort.dir === 'asc' ? 1 : -1;
   return [...routes].sort((a, b) => {
     let cmp = 0;

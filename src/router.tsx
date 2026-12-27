@@ -9,6 +9,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { LoginPage } from '@/pages/LoginPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { RoutingPage } from '@/pages/RoutingPage';
+import { VrfPage } from '@/pages/VrfPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 
@@ -63,27 +64,38 @@ const alertsRoute = createRoute({
   ),
 });
 
+const routingSearchSchema = (search: Record<string, unknown>): { table?: number; vrf?: string } => {
+  const rawTable = search.table;
+  const num =
+    typeof rawTable === 'number'
+      ? rawTable
+      : typeof rawTable === 'string' && /^\d+$/.test(rawTable)
+        ? Number(rawTable)
+        : undefined;
+  return {
+    ...(num !== undefined && Number.isInteger(num) && num > 0 ? { table: num } : {}),
+    ...(typeof search.vrf === 'string' && search.vrf.trim() ? { vrf: search.vrf.trim() } : {}),
+  };
+};
+
 const routingRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/routing',
+  validateSearch: routingSearchSchema,
   component: () => <RoutingPage family="inet" />,
 });
 
 const routingIpv6Route = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/routing/ipv6',
+  validateSearch: routingSearchSchema,
   component: () => <RoutingPage family="inet6" />,
 });
 
 const vrfRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/routing/vrf',
-  component: () => (
-    <PlaceholderPage
-      titleKey="placeholder.vrf.title"
-      descriptionKey="placeholder.vrf.description"
-    />
-  ),
+  component: VrfPage,
 });
 
 const bgpRoute = createRoute({

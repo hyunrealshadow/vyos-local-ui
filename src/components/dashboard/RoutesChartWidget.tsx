@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RoutesWidgetData } from '@/api/types';
+import { ActionTooltip } from '@/components/vyos';
 import { useTheme } from '@/context/ThemeContext';
 
 interface RoutesChartWidgetProps {
@@ -56,7 +57,7 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
   return (
     <div className="flex h-full min-h-[244px] flex-col">
       {/* Header tabs + Total */}
-      <div className="flex items-center justify-between border-b border-[#D5E0E7] dark:border-[#303237]">
+      <div className="flex items-center justify-between border-b border-[#D5E0E7] dark:border-[#454852]">
         <div
           className="flex items-center gap-4"
           role="tablist"
@@ -74,7 +75,7 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
                   setFamily(tab);
                   setHoveredProtocol(null);
                 }}
-                className={`-mb-px cursor-pointer border-b-2 py-[10px] font-sans text-[16px] font-medium leading-[20px] tracking-[-0.04em] transition-colors ${
+                className={`-mb-px cursor-pointer rounded-t-[2px] border-b-2 py-[10px] font-sans text-[16px] font-medium leading-[20px] tracking-[-0.04em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] ${
                   active
                     ? 'border-[#FF9101] text-[#202027] dark:text-white'
                     : 'border-transparent text-[#676D7C] hover:text-[#202027] dark:text-[#A3AEB3] dark:hover:text-white'
@@ -98,11 +99,10 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
           className={`grid min-h-[164px] grid-cols-[64px_1fr] items-stretch ${scrollWrapClass}`}
         >
           {/* Legend column */}
-          <div className={`flex h-full flex-col pr-2 ${density.list}`}>
+          <div aria-hidden="true" className={`flex h-full flex-col pr-2 ${density.list}`}>
             {items.map((row) => (
               <span
                 key={row.protocol}
-                title={row.protocol}
                 className={`flex ${density.row} items-center overflow-hidden font-sans text-[12px] leading-[14px] tracking-[-0.04em] transition-colors ${
                   hoveredProtocol === row.protocol
                     ? 'font-medium text-[#202027] dark:text-white'
@@ -117,7 +117,7 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
           {/* Plot area */}
           <div
             ref={plotRef}
-            className="relative flex h-full flex-col border-b border-[#D5E0E7] dark:border-[#303237]"
+            className="relative flex h-full flex-col border-b border-[#D5E0E7] dark:border-[#454852]"
             onMouseLeave={() => setHoveredProtocol(null)}
           >
             {/* Vertical dashed gridlines aligned strictly to xTicks */}
@@ -163,35 +163,59 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
                   const isHovered = hoveredProtocol === row.protocol;
                   const insideLabel = widthPct > 84 || (isHovered && widthPct > 28);
                   return (
-                    <div
+                    <ActionTooltip
                       key={row.protocol}
-                      className={`group relative flex ${density.row} cursor-pointer items-center`}
-                      onMouseEnter={() => setHoveredProtocol(row.protocol)}
-                      title={t('dashboard.routeTooltip', {
+                      content={t('dashboard.routeTooltip', {
                         protocol: row.protocol,
                         count: row.count,
                       })}
+                      side="top"
                     >
                       <div
-                        className={`relative ${density.bar} rounded-[2px] transition-[width,filter] duration-200 ${
-                          hoveredProtocol && !isHovered ? 'opacity-65' : ''
-                        }`}
-                        style={{
-                          width: `${widthPct}%`,
-                          backgroundColor:
-                            theme === 'dark' ? row.barBgDark : row.barBgLight,
-                        }}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={t('dashboard.routeTooltip', {
+                          protocol: row.protocol,
+                          count: row.count,
+                        })}
+                        className={`group relative flex ${density.row} cursor-pointer items-center rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101]`}
+                        onMouseEnter={() => setHoveredProtocol(row.protocol)}
+                        onFocus={() => setHoveredProtocol(row.protocol)}
+                        onBlur={() => setHoveredProtocol(null)}
                       >
-                        <span
-                          className="absolute inset-y-0 right-0 w-[4px] rounded-[2px]"
-                          style={{ backgroundColor: row.color }}
-                        />
-                        {insideLabel && (
+                        <div
+                          className={`relative ${density.bar} rounded-[2px] transition-[width,filter] duration-200 ${
+                            hoveredProtocol && !isHovered ? 'opacity-65' : ''
+                          }`}
+                          style={{
+                            width: `${widthPct}%`,
+                            backgroundColor:
+                              theme === 'dark' ? row.barBgDark : row.barBgLight,
+                          }}
+                        >
                           <span
-                            className={`absolute top-1/2 -translate-y-1/2 font-sans text-[12px] leading-[14px] tracking-[-0.04em] transition-colors ${
+                            className="absolute inset-y-0 right-0 w-[4px] rounded-[2px]"
+                            style={{ backgroundColor: row.color }}
+                          />
+                          {insideLabel && (
+                            <span
+                              className={`absolute top-1/2 -translate-y-1/2 font-sans text-[12px] leading-[14px] tracking-[-0.04em] transition-colors ${
+                                isHovered
+                                  ? 'right-[6px] rounded-[3px] px-1.5 py-0.5 font-semibold text-white'
+                                  : 'right-[8px] font-medium text-[#454852] dark:text-white'
+                              }`}
+                              style={isHovered ? { backgroundColor: row.color } : undefined}
+                            >
+                              {row.count}
+                            </span>
+                          )}
+                        </div>
+                        {!insideLabel && (
+                          <span
+                            className={`ml-1.5 font-sans text-[12px] leading-[14px] tracking-[-0.04em] transition-colors ${
                               isHovered
-                                ? 'right-[6px] rounded-[3px] px-1.5 py-0.5 font-semibold text-white'
-                                : 'right-[8px] font-medium text-[#454852] dark:text-white'
+                                ? 'rounded-[3px] px-1.5 py-0.5 font-semibold text-white'
+                                : 'font-medium text-[#454852] dark:text-white'
                             }`}
                             style={isHovered ? { backgroundColor: row.color } : undefined}
                           >
@@ -199,19 +223,7 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
                           </span>
                         )}
                       </div>
-                      {!insideLabel && (
-                        <span
-                          className={`ml-1.5 font-sans text-[12px] leading-[14px] tracking-[-0.04em] transition-colors ${
-                            isHovered
-                              ? 'rounded-[3px] px-1.5 py-0.5 font-semibold text-white'
-                              : 'font-medium text-[#454852] dark:text-white'
-                          }`}
-                          style={isHovered ? { backgroundColor: row.color } : undefined}
-                        >
-                          {row.count}
-                        </span>
-                      )}
-                    </div>
+                    </ActionTooltip>
                   );
                 })}
               </div>

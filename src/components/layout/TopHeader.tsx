@@ -4,7 +4,6 @@ import {
   Bell,
   ChevronDown,
   ChevronRight,
-  Cpu,
   FileText,
   LayoutGrid,
   Menu,
@@ -12,7 +11,9 @@ import {
   Settings,
   ShieldCheck,
 } from 'lucide-react';
+import { InterfaceIcon } from '@/components/common/InterfaceIcon';
 import { RouteIcon } from '@/components/common/RouteIcon';
+import { VrfIcon } from '@/components/common/VrfIcon';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@unrealshadow/ui-kit/components/button';
 import {
@@ -51,9 +52,10 @@ function getPageIcon(pathname: string) {
   if (pathname === '/') return LayoutGrid;
   if (pathname.startsWith('/alerts')) return Bell;
   if (pathname.startsWith('/vpn')) return ShieldCheck;
+  if (pathname.startsWith('/routing/vrf')) return VrfIcon;
   if (pathname.startsWith('/routing')) return RouteIcon;
   if (pathname.startsWith('/services')) return Network;
-  if (pathname.startsWith('/interfaces')) return Cpu;
+  if (pathname.startsWith('/interfaces')) return InterfaceIcon;
   if (pathname.startsWith('/logs')) return FileText;
   if (pathname.startsWith('/system')) return Settings;
   return LayoutGrid;
@@ -114,7 +116,7 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
           type="button"
           onClick={onOpenMobileMenu}
           aria-label={t('common.openMenu')}
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[#FF9101] transition-opacity hover:opacity-80 lg:hidden"
+          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[#FF9101] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] lg:hidden"
         >
           <Menu className="size-6" />
         </button>
@@ -139,7 +141,7 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={displayName}
-          className="flex shrink-0 cursor-pointer items-center gap-1 rounded-[4px] py-1 outline-none md:hidden"
+          className="flex shrink-0 cursor-pointer items-center gap-1 rounded-[4px] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] md:hidden"
         >
           <div
             className="flex size-8 shrink-0 items-center justify-center rounded-full font-heading text-[12px] font-semibold text-white"

@@ -4,6 +4,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { UiLabelsProvider } from '@unrealshadow/ui-kit/lib/labels';
 import { Toaster } from '@unrealshadow/ui-kit/components/sonner';
+import { TooltipProvider } from '@unrealshadow/ui-kit/components/tooltip';
 import { queryClient } from '@/api/queryClient';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
@@ -27,14 +28,16 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <UiLabelsBridge>
-          <AuthProvider>
-            <InnerApp />
-            <Toaster
-              position="top-right"
-              offset={{ top: 24, right: 20 }}
-              mobileOffset={{ top: 12, left: 12, right: 12 }}
-            />
-          </AuthProvider>
+          <TooltipProvider delay={150}>
+            <AuthProvider>
+              <InnerApp />
+              <Toaster
+                position="top-right"
+                offset={{ top: 24, right: 20 }}
+                mobileOffset={{ top: 12, left: 12, right: 12 }}
+              />
+            </AuthProvider>
+          </TooltipProvider>
         </UiLabelsBridge>
       </ThemeProvider>
     </QueryClientProvider>

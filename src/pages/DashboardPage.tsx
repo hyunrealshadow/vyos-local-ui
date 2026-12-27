@@ -77,7 +77,7 @@ export function DashboardPage() {
       {/* Row 1: CPU / RAM / Storage */}
       <SystemStatsRow cpu={data.cpu} ram={data.ram} storage={data.storage} />
 
-      <div className="my-7 h-px w-full bg-[#D5E0E7] dark:bg-[#303237]" />
+      <div className="my-7 h-px w-full bg-[#EAEBED] dark:bg-[#303237]" />
 
       {/* Row 2: Routes bar chart / optional BGP donut / optional IPsec donut */}
       {hasBgp && hasIpsec ? (
@@ -86,8 +86,8 @@ export function DashboardPage() {
           className="grid grid-cols-1 gap-y-7 xl:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] xl:gap-x-7 xl:gap-y-0"
         >
           <RoutesChartWidget data={data.routes} />
-          <div className="h-px w-full bg-[#D5E0E7] xl:hidden dark:bg-[#303237]" />
-          <div className="hidden h-full w-px bg-[#D5E0E7] xl:block dark:bg-[#303237]" />
+          <div className="h-px w-full bg-[#EAEBED] xl:hidden dark:bg-[#303237]" />
+          <div className="hidden h-full w-px bg-[#EAEBED] xl:block dark:bg-[#303237]" />
           <div className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-x-4 md:gap-x-7 xl:contents">
             <DonutWidget
               compactMobile
@@ -100,7 +100,7 @@ export function DashboardPage() {
                 { label: t('dashboard.bgp.routes'), to: '/routing' },
               ]}
             />
-            <div className="h-full w-px bg-[#D5E0E7] dark:bg-[#303237]" />
+            <div className="h-full w-px bg-[#EAEBED] dark:bg-[#303237]" />
             <DonutWidget
               compactMobile
               title={t('dashboard.ipsec.title')}
@@ -117,8 +117,8 @@ export function DashboardPage() {
           className="grid grid-cols-1 gap-y-7 md:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] md:gap-x-7 md:gap-y-0 lg:grid-cols-[minmax(0,2fr)_1px_minmax(0,1fr)]"
         >
           <RoutesChartWidget data={data.routes} />
-          <div className="h-px w-full bg-[#D5E0E7] md:hidden dark:bg-[#303237]" />
-          <div className="hidden h-full w-px bg-[#D5E0E7] md:block dark:bg-[#303237]" />
+          <div className="h-px w-full bg-[#EAEBED] md:hidden dark:bg-[#303237]" />
+          <div className="hidden h-full w-px bg-[#EAEBED] md:block dark:bg-[#303237]" />
           {hasBgp ? (
             <DonutWidget
               title={t('dashboard.bgp.title')}
@@ -148,7 +148,7 @@ export function DashboardPage() {
 
       {hasAnyService && (
         <>
-          <div className="my-7 h-px w-full bg-[#D5E0E7] dark:bg-[#303237]" />
+          <div className="my-7 h-px w-full bg-[#EAEBED] dark:bg-[#303237]" />
           {/* Row 3: Configured network service widgets only */}
           <ServiceWidgetsRow dhcp={data.dhcp} l2tp={data.l2tp} openvpn={data.openvpn} />
         </>

@@ -2,11 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@unrealshadow/ui-kit/components/button';
+import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
+import { ActionTooltip } from '@/components/vyos';
 import type { RoutingTableInfo } from '@/api/types';
+
+interface ActiveVrfScope {
+  name: string;
+  tableId: number;
+  disabled?: boolean;
+}
 
 interface RoutingTableTabsProps {
   tables: RoutingTableInfo[];
   activeTableId: number;
+  activeVrf?: ActiveVrfScope;
+  loading?: boolean;
   onSelectTable: (tableId: number) => void;
   onOpenAddTable: () => void;
   onOpenAddRoute: () => void;
@@ -15,6 +25,8 @@ interface RoutingTableTabsProps {
 export function RoutingTableTabs({
   tables,
   activeTableId,
+  activeVrf,
+  loading = false,
   onSelectTable,
   onOpenAddTable,
   onOpenAddRoute,
@@ -26,7 +38,11 @@ export function RoutingTableTabs({
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
+    if (!el || activeVrf) {
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+      return;
+    }
     const update = () => {
       setCanScrollLeft(el.scrollLeft > 2);
       setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
@@ -39,19 +55,39 @@ export function RoutingTableTabs({
       ro.disconnect();
       el.removeEventListener('scroll', update);
     };
-  }, [tables.length]);
+  }, [tables.length, activeVrf]);
 
   const addTableButton = (
-    <button
-      type="button"
-      onClick={onOpenAddTable}
-      title={t('routing.addNewTable')}
-      aria-label={t('routing.addNewTable')}
-      className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] bg-[#FFF5DB] text-[#A3AEB3] transition-colors hover:bg-[#FFE8B3] hover:text-[#FF9101] dark:bg-[#362B23] dark:hover:bg-[#4D371F] dark:hover:text-[#FF9101]"
-    >
-      <Plus className="size-3.5" strokeWidth={2.5} />
-    </button>
+    <ActionTooltip content={t('routing.addNewTable')} side="top">
+      <button
+        type="button"
+        onClick={onOpenAddTable}
+        aria-label={t('routing.addNewTable')}
+        className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] bg-[#FFF5DB] text-[#A3AEB3] transition-colors hover:bg-[#FFE8B3] hover:text-[#FF9101] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:bg-[#362B23] dark:hover:bg-[#4D371F] dark:hover:text-[#FF9101]"
+      >
+        <Plus className="size-3.5" strokeWidth={2.5} />
+      </button>
+    </ActionTooltip>
   );
+
+  const addRouteButton = (
+    <Button
+      type="button"
+      onClick={onOpenAddRoute}
+      className="hidden h-8 shrink-0 items-center gap-1.5 rounded-[4px] bg-[#FF9101] px-2 font-sans text-[14px] font-semibold leading-[20px] tracking-[-0.02em] text-white hover:bg-[#E68200] lg:inline-flex"
+    >
+      <Plus className="size-[18px]" strokeWidth={2.5} />
+      {t('routing.addNewRoute')}
+    </Button>
+  );
+
+  if (activeVrf) {
+    return (
+      <div className="hidden items-center justify-end lg:flex">
+        {addRouteButton}
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-end gap-[30px]">
@@ -61,18 +97,25 @@ export function RoutingTableTabs({
           role="tablist"
           className="flex min-w-0 items-center gap-8 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {tables.map((table, idx) => {
+          {loading ? (
+            <>
+              <Skeleton className="my-[10px] h-5 w-16 rounded-[4px]" />
+              <Skeleton className="my-[10px] h-5 w-24 rounded-[4px]" />
+              <Skeleton className="my-[10px] h-5 w-20 rounded-[4px]" />
+            </>
+          ) : (
+            tables.map((table, idx) => {
             const active = table.id === activeTableId;
             const label = table.isDefault ? t('routing.defaultTable') : table.name;
             const isLast = idx === tables.length - 1;
-            const tabBtn = (
+
+            const rawBtn = (
               <button
-                key={table.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelectTable(table.id)}
-                className={`-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 py-[10px] font-sans text-[16px] font-medium leading-[20px] tracking-[-0.04em] transition-colors ${
+                className={`-mb-px inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-b-2 py-[10px] font-sans text-[16px] font-medium leading-[20px] tracking-[-0.04em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] focus-visible:rounded-[2px] ${
                   active
                     ? 'border-[#FF9101] text-[#202027] dark:text-white'
                     : 'border-transparent text-[#676D7C] hover:text-[#202027] dark:text-[#A3AEB3] dark:hover:text-white'
@@ -80,6 +123,17 @@ export function RoutingTableTabs({
               >
                 {label}
               </button>
+            );
+
+            const tabBtn = table.isDefault ? (
+              rawBtn
+            ) : (
+              <ActionTooltip
+                side="top"
+                content={t('routing.tableTabTooltip', { id: table.id })}
+              >
+                {rawBtn}
+              </ActionTooltip>
             );
 
             if (isLast && !canScrollRight) {
@@ -91,8 +145,13 @@ export function RoutingTableTabs({
               );
             }
 
-            return tabBtn;
-          })}
+            return (
+              <div key={table.id} className="flex shrink-0 items-center">
+                {tabBtn}
+              </div>
+            );
+          })
+          )}
         </div>
 
         {canScrollLeft && (
@@ -109,14 +168,7 @@ export function RoutingTableTabs({
         )}
       </div>
 
-      <Button
-        type="button"
-        onClick={onOpenAddRoute}
-        className="hidden h-8 shrink-0 items-center gap-1.5 rounded-[4px] bg-[#FF9101] px-2 font-sans text-[14px] font-semibold leading-[20px] tracking-[-0.02em] text-white hover:bg-[#E68200] lg:inline-flex"
-      >
-        <Plus className="size-[18px]" strokeWidth={2.5} />
-        {t('routing.addNewRoute')}
-      </Button>
+      {addRouteButton}
     </div>
   );
 }
