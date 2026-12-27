@@ -91,7 +91,7 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
   };
 
   const userNameNode = (
-    <div className="relative max-w-[140px] overflow-hidden sm:max-w-[190px]">
+    <div className="relative max-w-[140px] overflow-hidden md:max-w-[190px]">
       <span
         ref={nameRef}
         className="block overflow-hidden whitespace-nowrap font-sans text-[16px] font-medium tracking-[-0.04em] text-[#3A3E47] dark:text-white"
@@ -135,11 +135,11 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
         )}
       </div>
 
-      {/* Mobile compact User Menu (< sm) */}
+      {/* Mobile compact User Menu (< md) */}
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={displayName}
-          className="flex shrink-0 cursor-pointer items-center gap-1 rounded-[4px] py-1 outline-none sm:hidden"
+          className="flex shrink-0 cursor-pointer items-center gap-1 rounded-[4px] py-1 outline-none md:hidden"
         >
           <div
             className="flex size-8 shrink-0 items-center justify-center rounded-full font-heading text-[12px] font-semibold text-white"
@@ -181,8 +181,8 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Tablet & Desktop NavigationUser (>= sm) */}
-      <div className="hidden shrink-0 items-center gap-2.5 sm:flex sm:gap-3">
+      {/* Tablet & Desktop NavigationUser (>= md) */}
+      <div className="hidden shrink-0 items-center gap-2.5 md:flex md:gap-3">
         {isOverflowing ? (
           <Tooltip>
             <TooltipTrigger

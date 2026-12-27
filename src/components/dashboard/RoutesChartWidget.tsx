@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RoutesWidgetData } from '@/api/types';
 import { useTheme } from '@/context/ThemeContext';
@@ -10,17 +10,30 @@ interface RoutesChartWidgetProps {
 export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
   const [family, setFamily] = useState<'ipv4' | 'ipv6'>('ipv4');
   const [hoveredProtocol, setHoveredProtocol] = useState<string | null>(null);
+  const [plotWidth, setPlotWidth] = useState(0);
+  const plotRef = useRef<HTMLDivElement | null>(null);
   const { theme } = useTheme();
   const { t } = useTranslation();
+
+  useEffect(() => {
+    const el = plotRef.current;
+    if (!el) return;
+    const update = () => setPlotWidth(el.clientWidth);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const items = family === 'ipv4' ? data.ipv4 : data.ipv6;
   const total = family === 'ipv4' ? data.ipv4Total : data.ipv6Total;
 
   const maxCount = items.reduce((max, item) => Math.max(max, item.count), 0);
-  const rawMax = Math.max(4, maxCount);
-  const step = Math.ceil(rawMax / 4);
-  const maxTick = step * 4;
-  const xTicks = [0, step, step * 2, step * 3, maxTick];
+  const intervals = plotWidth >= 420 ? 7 : 4;
+  const rawMax = Math.max(intervals, maxCount);
+  const step = Math.ceil(rawMax / intervals);
+  const maxTick = step * intervals;
+  const xTicks = Array.from({ length: intervals + 1 }, (_, i) => i * step);
 
   const hoveredItem = hoveredProtocol
     ? items.find((item) => item.protocol === hoveredProtocol) ?? null
@@ -103,6 +116,7 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
 
           {/* Plot area */}
           <div
+            ref={plotRef}
             className="relative flex h-full flex-col border-b border-[#D5E0E7] dark:border-[#303237]"
             onMouseLeave={() => setHoveredProtocol(null)}
           >

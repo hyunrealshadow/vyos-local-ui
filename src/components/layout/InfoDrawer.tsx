@@ -157,8 +157,9 @@ export function InfoDrawer() {
             <button
               type="button"
               onClick={closeDrawer}
-              className="flex h-[44px] w-full cursor-pointer items-center px-6 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] transition-colors hover:bg-[#F6F8FA] hover:text-[#202027] dark:text-[#D5E0E7] dark:hover:bg-[#303237] dark:hover:text-white"
+              className="flex h-[44px] w-full cursor-pointer items-center gap-2 px-6 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] transition-colors hover:bg-[#F6F8FA] hover:text-[#202027] dark:text-[#D5E0E7] dark:hover:bg-[#303237] dark:hover:text-white"
             >
+              <X className="size-4 shrink-0 text-[#676D7C] dark:text-[#A3AEB3]" />
               {t('common.close')}
             </button>
           </div>

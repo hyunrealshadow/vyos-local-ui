@@ -489,7 +489,7 @@ export function Sidebar({
             </span>
             <ThemeSwitcher variant="segmented" />
           </div>
-          <div className="sm:hidden">
+          <div className="md:hidden">
             <LanguageSwitcher />
           </div>
         </div>

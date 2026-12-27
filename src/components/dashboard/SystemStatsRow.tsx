@@ -149,7 +149,7 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
                 onClick={() =>
                   openDrawer({
                     title: t('dashboard.storageInfoTitle'),
-                    subtitle: t('dashboard.storageInfoSubtitle', { total: storage.totalLabel }),
+                    subtitle: storage.totalLabel,
                     items: storage.details,
                   })
                 }
@@ -169,9 +169,11 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
               {storage.freeValue}
               <span className="text-[14px] lg:text-[20px]">{storage.freeUnit}</span>
             </span>
-            <span className="font-sans text-[12px] leading-none tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-              {t('dashboard.free')}
-            </span>
+            {storage.freeValue !== 'N/A' && (
+              <span className="font-sans text-[12px] leading-none tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+                {t('dashboard.free')}
+              </span>
+            )}
           </div>
 
           <StatProgressBar percent={storage.usedPercent} />

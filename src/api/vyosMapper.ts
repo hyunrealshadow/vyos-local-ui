@@ -545,15 +545,38 @@ function mapOpenvpnStats(
   };
 }
 
+const ROUTE_PROTOCOL_LABELS: Record<string, string> = {
+  kernel: 'kernel',
+  connected: 'connected',
+  local: 'local',
+  static: 'static',
+  rip: 'RIP',
+  ripng: 'RIP',
+  ospf: 'OSPF',
+  ospf6: 'OSPF',
+  isis: 'IS-IS',
+  'is-is': 'IS-IS',
+  bgp: 'BGP',
+  ebgp: 'eBGP',
+  ibgp: 'iBGP',
+  nhrp: 'NHRP',
+  babel: 'Babel',
+};
+
+export function formatRouteProtocolLabel(rawType: string): string {
+  return ROUTE_PROTOCOL_LABELS[rawType.toLowerCase()] ?? rawType;
+}
+
 function mapRoutes(result?: VyosRouteSummaryResult): {
   items: RouteProtocolCount[];
   total: number;
 } {
   const routes = result?.routes ?? [];
   const items: RouteProtocolCount[] = routes.map((r) => {
-    const palette = getRoutePalette(r.type || 'other');
+    const rawType = r.type || 'other';
+    const palette = getRoutePalette(rawType);
     return {
-      protocol: r.type || 'other',
+      protocol: formatRouteProtocolLabel(rawType),
       count: Number(r.rib ?? r.fib ?? 0),
       color: palette.color,
       barBgLight: palette.bgLight,
@@ -580,21 +603,41 @@ function computeAxis(maxValue: number): { maxTick: number; xTicks: number[] } {
 }
 
 function mapBgpSummary(raw?: Record<string, unknown>): DashboardData['bgp'] {
-  // VyOS 1.5 GraphQL returns snake_case `ipv4_unicast` / `router_id`
+  // VyOS 1.5 GraphQL returns snake_case `ipv4_unicast` / `ipv6_unicast` / `router_id`
   const v4 = (raw?.ipv4_unicast ?? raw?.ipv4Unicast) as Record<string, unknown> | undefined;
+  const v6 = (raw?.ipv6_unicast ?? raw?.ipv6Unicast) as Record<string, unknown> | undefined;
   const routerId =
     (typeof v4?.router_id === 'string' && v4.router_id) ||
     (typeof v4?.routerId === 'string' && v4.routerId) ||
+    (typeof v6?.router_id === 'string' && v6.router_id) ||
+    (typeof v6?.routerId === 'string' && v6.routerId) ||
     (typeof raw?.router_id === 'string' && raw.router_id) ||
     (typeof raw?.routerId === 'string' && raw.routerId) ||
     '';
   const asn =
     (typeof v4?.as === 'number' && v4.as) ||
+    (typeof v6?.as === 'number' && v6.as) ||
     (typeof raw?.as === 'number' && raw.as) ||
     0;
 
-  const peers = v4?.peers as Record<string, { state?: string }> | undefined;
-  if (!peers || Object.keys(peers).length === 0) {
+  const peerMap = new Map<string, { state?: string }>();
+  for (const family of [v4, v6]) {
+    const familyPeers = family?.peers as Record<string, { state?: string }> | undefined;
+    if (!familyPeers || typeof familyPeers !== 'object') continue;
+    for (const [key, peer] of Object.entries(familyPeers)) {
+      const existing = peerMap.get(key);
+      if (!existing) {
+        peerMap.set(key, peer);
+      } else if (
+        (peer?.state || '').toLowerCase() === 'established' &&
+        (existing?.state || '').toLowerCase() !== 'established'
+      ) {
+        peerMap.set(key, peer);
+      }
+    }
+  }
+
+  if (peerMap.size === 0) {
     return {
       routerId,
       asn,
@@ -609,7 +652,7 @@ function mapBgpSummary(raw?: Record<string, unknown>): DashboardData['bgp'] {
   let idle = 0;
   let other = 0;
 
-  for (const peer of Object.values(peers)) {
+  for (const peer of peerMap.values()) {
     const state = (peer?.state || '').toLowerCase();
     if (state === 'established') established++;
     else if (state.startsWith('active')) active++;
