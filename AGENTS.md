@@ -48,7 +48,7 @@ Do not invent ad-hoc brand colors, shadows, or animation curves. Use these token
 | Component / Helper | Purpose |
 | --- | --- |
 | `VyosButton`, `vyosButtonClass` | All buttons (and `<Link>` styled as buttons). Variants: `primary`, `danger`, `success`, `neutral`, `outline`. Sizes: `md` (40px), `sm` (32px). Supports `loading` and React 19 `ref`. |
-| `FormField`, `VyosInput` | Standard form label + error text wrapper and 32px/40px text input with Penpot hover (`#FFBF12`), focus halo (`3px #FF9101/20`), and error state (`2px #F65555`). |
+| `FormField`, `VyosInput` | Standard form label + error text wrapper and 32px/40px text input with Penpot 2px solid border on hover (`#FFBF12`), focus (`#FF9101`), and error (`#F65555`) with no outer glow. |
 | `vyosFieldShellClass` | Shared shell classes for composite inputs (e.g., prefix badges, tag multi-select). |
 | `vyosSelectTriggerClass`, `vyosDropdownContentClass` | Shared 32px dropdown trigger and floating menu/popover container (`--vyos-shadow-dropdown`). |
 | `SearchField` | Standard 32px toolbar search box with clear button and optional `error` message. |

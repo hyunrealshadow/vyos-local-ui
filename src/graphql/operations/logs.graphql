@@ -1,0 +1,9 @@
+query SystemLogs($count: Int = 500, $reverse: Boolean = true) {
+  ShowLog(data: { count: $count, reverse: $reverse }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}

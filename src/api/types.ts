@@ -365,3 +365,34 @@ export interface SystemSettingsUpdateInput {
   rebootOnPanic: boolean;
   autoResizeRoot: boolean;
 }
+
+export interface LogEntry {
+  id: string;
+  timestampMs: number;
+  component: string;
+  message: string;
+  priority?: string;
+  syslogIdentifier?: string;
+  pid?: string;
+  syslogPid?: string;
+  comm?: string;
+  hostname?: string;
+  systemdUnit?: string;
+  systemdSlice?: string;
+  systemdCgroup?: string;
+  systemdInvocationId?: string;
+  cmdline?: string;
+  exe?: string;
+  uid?: string;
+  gid?: string;
+  capEffective?: string;
+  transport?: string;
+  syslogFacility?: string;
+  syslogTimestamp?: string;
+  realtimeTimestamp?: string;
+  sourceRealtimeTimestamp?: string;
+  monotonicTimestamp?: string;
+  bootId?: string;
+  machineId?: string;
+  cursor?: string;
+}

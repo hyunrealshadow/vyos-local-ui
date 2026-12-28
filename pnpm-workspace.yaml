@@ -1,2 +1,2 @@
 minimumReleaseAgeExclude:
-  - '@unrealshadow/ui-kit@0.1.13'
+  - '@unrealshadow/ui-kit@0.1.13 || 0.1.14'

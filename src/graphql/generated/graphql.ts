@@ -33,6 +33,14 @@ export type InterfacesOverviewQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type InterfacesOverviewQuery = { ShowInterfaces: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ifCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, vrfCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
 
+export type SystemLogsQueryVariables = Exact<{
+  count?: number | null | undefined;
+  reverse?: boolean | null | undefined;
+}>;
+
+
+export type SystemLogsQuery = { ShowLog: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
 export type RoutesListQueryVariables = Exact<{
   family: FamilyRoute;
   table?: number | null | undefined;
@@ -304,6 +312,17 @@ export const InterfacesOverviewDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<InterfacesOverviewQuery, InterfacesOverviewQueryVariables>;
+export const SystemLogsDocument = new TypedDocumentString(`
+    query SystemLogs($count: Int = 500, $reverse: Boolean = true) {
+  ShowLog(data: { count: $count, reverse: $reverse }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SystemLogsQuery, SystemLogsQueryVariables>;
 export const RoutesListDocument = new TypedDocumentString(`
     query RoutesList($family: FamilyRoute!, $table: Int, $vrf: String, $net: String) {
   ShowRoute(data: { family: $family, table: $table, vrf: $vrf, net: $net }) {

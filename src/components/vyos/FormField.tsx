@@ -16,12 +16,12 @@ export function vyosFieldShellClass({
 }: VyosFieldShellOptions = {}): string {
   const heightClass = size === 'sm' ? 'h-8' : 'h-10';
   const focusClass = focusWithin
-    ? 'focus-within:border-[#FF9101] focus-within:ring-[3px] focus-within:ring-[#FF9101]/20 dark:focus-within:border-[#FF9101]'
-    : 'focus:border-[#FF9101] focus:ring-[3px] focus:ring-[#FF9101]/20 dark:focus:border-[#FF9101]';
+    ? 'focus-within:border-[#FF9101] focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#FF9101] dark:focus-within:border-[#FF9101]'
+    : 'focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] focus-visible:border-[#FF9101] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF9101] dark:focus:border-[#FF9101] dark:focus-visible:border-[#FF9101]';
 
   const stateClass = error
-    ? 'rounded-[4px] border-2 border-[#F65555] bg-[#F65555]/[0.06] ring-2 ring-[#F65555]/10 focus:outline-none dark:border-[#F65555] dark:bg-[#F65555]/[0.06]'
-    : `rounded-[4px] border border-[#D5E0E7] bg-white transition-colors hover:border-[#FFBF12] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F3F5F8] disabled:text-[#A3AEB3] disabled:hover:border-[#D5E0E7] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:hover:border-[#FFBF12] dark:disabled:bg-[#303237]/60 dark:disabled:text-[#676D7C] dark:disabled:hover:border-[#676D7C]/50 ${focusClass}`;
+    ? 'rounded-[4px] border border-[#F65555] bg-[#F65555]/[0.06] ring-1 ring-inset ring-[#F65555] focus:outline-none focus-visible:border-[#F65555] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#F65555] dark:border-[#F65555] dark:bg-[#F65555]/[0.06]'
+    : `rounded-[4px] border border-[#D5E0E7] bg-white transition-colors not-disabled:hover:border-[#FFBF12] not-disabled:hover:ring-1 not-disabled:hover:ring-inset not-disabled:hover:ring-[#FFBF12] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F3F5F8] disabled:text-[#A3AEB3] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:not-disabled:hover:border-[#FFBF12] dark:disabled:bg-[#303237]/60 dark:disabled:text-[#676D7C] ${focusClass}`;
 
   return [heightClass, stateClass, className].filter(Boolean).join(' ');
 }
@@ -36,7 +36,7 @@ export function vyosSelectTriggerClass(
       : 'h-8 data-[size=default]:h-8 px-3';
   return [
     sizeClass,
-    'cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none transition-colors hover:border-[#FFBF12] hover:bg-[#F6F8FA] focus-visible:border-[#FF9101] focus-visible:ring-[3px] focus-visible:ring-[#FF9101]/20 disabled:cursor-not-allowed disabled:border-[#D5E0E7] disabled:bg-[#F6F8FA] disabled:text-[#A3AEB3] disabled:opacity-100 disabled:hover:border-[#D5E0E7] disabled:hover:bg-[#F6F8FA] disabled:[&_svg]:text-[#A3AEB3] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:border-[#FFBF12] dark:hover:bg-[#3C3F47] dark:focus-visible:border-[#FF9101] dark:disabled:border-[#454852] dark:disabled:bg-[#2B2D33] dark:disabled:text-[#676D7C] dark:disabled:hover:border-[#454852] dark:disabled:hover:bg-[#2B2D33] dark:disabled:[&_svg]:text-[#676D7C] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]',
+    'cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none transition-colors not-disabled:hover:border-[#FFBF12] not-disabled:hover:ring-1 not-disabled:hover:ring-inset not-disabled:hover:ring-[#FFBF12] not-disabled:hover:bg-[#F6F8FA] focus-visible:border-[#FF9101] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF9101] disabled:cursor-not-allowed disabled:border-[#D5E0E7] disabled:bg-[#F6F8FA] disabled:text-[#A3AEB3] disabled:opacity-100 disabled:hover:bg-[#F6F8FA] disabled:[&_svg]:text-[#A3AEB3] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:text-[#F3F5F8] dark:not-disabled:hover:border-[#FFBF12] dark:not-disabled:hover:bg-[#3C3F47] dark:focus-visible:border-[#FF9101] dark:disabled:border-[#454852] dark:disabled:bg-[#2B2D33] dark:disabled:text-[#676D7C] dark:disabled:hover:bg-[#2B2D33] dark:disabled:[&_svg]:text-[#676D7C] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]',
     className,
   ]
     .filter(Boolean)
@@ -115,7 +115,7 @@ export function VyosInput({
 }: VyosInputProps) {
   const paddingClass = size === 'sm' ? 'px-2.5' : 'px-4';
   const invalidClass = error
-    ? 'aria-invalid:border-[#F65555] aria-invalid:ring-2 aria-invalid:ring-[#F65555]/10 dark:aria-invalid:border-[#F65555] dark:aria-invalid:ring-[#F65555]/10'
+    ? 'aria-invalid:border-[#F65555] aria-invalid:ring-1 aria-invalid:ring-inset aria-invalid:ring-[#F65555] dark:aria-invalid:border-[#F65555] dark:aria-invalid:ring-[#F65555]'
     : '';
   return (
     <Input

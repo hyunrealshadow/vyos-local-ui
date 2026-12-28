@@ -9,6 +9,7 @@ export interface SearchFieldProps {
   placeholder: string;
   clearLabel: string;
   error?: string;
+  size?: 'sm' | 'md';
   disabled?: boolean;
   className?: string;
 }
@@ -21,6 +22,7 @@ export function SearchField({
   placeholder,
   clearLabel,
   error,
+  size = 'sm',
   disabled = false,
   className = 'w-full min-w-0 md:max-w-[333px] lg:w-[321px] lg:shrink-0',
 }: SearchFieldProps) {
@@ -30,7 +32,7 @@ export function SearchField({
         <VyosInput
           id={id}
           type="text"
-          size="sm"
+          size={size}
           error={Boolean(error)}
           disabled={disabled}
           value={value}
