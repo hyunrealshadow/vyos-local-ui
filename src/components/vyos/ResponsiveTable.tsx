@@ -376,7 +376,7 @@ export function ResponsiveTable<T, F extends string = string>({
                     ? (e) => handleInteractiveKeyDown(e, () => onRowClick(row))
                     : undefined
                 }
-                className={`h-[40px] border-0 transition-colors hover:bg-[#FFF5DB]/45 dark:hover:bg-[#4D371F]/30 ${rowBg} ${
+                className={`h-[40px] border-0 transition-colors hover:bg-[#EEF2F6] dark:hover:bg-[#3C3F47]/60 ${rowBg} ${
                   onRowClick
                     ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF9101]'
                     : ''

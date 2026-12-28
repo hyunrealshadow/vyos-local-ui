@@ -119,6 +119,12 @@ const CALENDAR_CLASS_NAMES = {
     'font-sans text-[14px] font-semibold tracking-[-0.02em] text-[#202027] dark:text-white',
   weekday:
     'flex-1 text-center font-sans text-[12px] font-medium text-[#FF9101] select-none',
+  day_button:
+    'group-data-[focused=true]/day:ring-0 group-data-[focused=true]/day:border-transparent focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-[#FF9101] focus-visible:ring-offset-1 data-[range-start=true]:rounded-[4px] data-[range-end=true]:rounded-[4px] data-[range-start=true]:not-data-[range-end=true]:rounded-r-none data-[range-end=true]:not-data-[range-start=true]:rounded-l-none',
+  today:
+    'rounded-[4px] [&:not(.rdp-outside)]:bg-[#F3F5F8] dark:[&:not(.rdp-outside)]:bg-[#303237] data-[selected=true]:rounded-none',
+  outside:
+    'rdp-outside [&>button:not([data-range-start=true]):not([data-range-end=true]):not([data-selected-single=true])]:text-[#A3AEB3] dark:[&>button:not([data-range-start=true]):not([data-range-end=true]):not([data-selected-single=true])]:text-[#676D7C]',
   range_start:
     'relative isolate z-0 rounded-l-[4px] bg-[#FFF5DB] dark:bg-[#FF9101]/20',
   range_middle: 'rounded-none bg-[#FFF5DB] dark:bg-[#FF9101]/20',
@@ -154,6 +160,23 @@ export function LogDateRangePicker({
         : t('logs.allDates'),
     [draft, i18n.language, t],
   );
+  const calendarFormatters = useMemo(() => {
+    const isZh = i18n.language.startsWith('zh');
+    const captionFmt = new Intl.DateTimeFormat(isZh ? 'zh-CN' : 'en-US', {
+      year: 'numeric',
+      month: 'long',
+    });
+    const weekdayFmt = new Intl.DateTimeFormat(isZh ? 'zh-CN' : 'en-US', {
+      weekday: isZh ? 'narrow' : 'short',
+    });
+    return {
+      formatCaption: (month: Date) => captionFmt.format(month),
+      formatWeekdayName: (day: Date) => {
+        const label = weekdayFmt.format(day);
+        return isZh ? label : label.slice(0, 2);
+      },
+    };
+  }, [i18n.language]);
 
   const handleApply = () => {
     if (draft?.from) {
@@ -186,6 +209,7 @@ export function LogDateRangePicker({
             onSelect={(next) => {
               setDraft(next ? { from: next.from, to: next.to } : undefined);
             }}
+            formatters={calendarFormatters}
             className="bg-transparent p-0 [&_[data-range-end=true]]:bg-[#FF9101] [&_[data-range-end=true]]:text-white [&_[data-range-middle=true]]:bg-[#FFF5DB] [&_[data-range-middle=true]]:text-[#202027] dark:[&_[data-range-middle=true]]:bg-[#FF9101]/20 dark:[&_[data-range-middle=true]]:text-white [&_[data-range-start=true]]:bg-[#FF9101] [&_[data-range-start=true]]:text-white [&_[data-selected-single=true]]:bg-[#FF9101] [&_[data-selected-single=true]]:text-white"
             classNames={CALENDAR_CLASS_NAMES}
           />
@@ -197,7 +221,7 @@ export function LogDateRangePicker({
               key={key}
               type="button"
               onClick={() => setDraft(buildPresetRange(key))}
-              className="cursor-pointer rounded-[4px] bg-[#F3F5F8] px-2.5 py-1.5 text-center font-sans text-[12px] font-medium tracking-[-0.02em] text-[#303237] transition-colors hover:bg-[#FFF5DB] hover:text-[#FF9101] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] md:w-full dark:bg-[#202027] dark:text-[#D5E0E7] dark:hover:bg-[#FF9101]/20 dark:hover:text-[#FF9101]"
+              className="cursor-pointer rounded-[4px] bg-[#F3F5F8] px-2.5 py-1.5 text-center font-sans text-[12px] font-medium tracking-[-0.02em] text-[#303237] transition-colors hover:bg-[#FFF5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] md:w-full dark:bg-[#202027] dark:text-[#D5E0E7] dark:hover:bg-[#FF9101]/15"
             >
               {t(`logs.presets.${key}`)}
             </button>

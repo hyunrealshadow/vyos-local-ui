@@ -396,3 +396,75 @@ export interface LogEntry {
   machineId?: string;
   cursor?: string;
 }
+
+export type BgpPeerState =
+  | 'Established'
+  | 'Active'
+  | 'Connect'
+  | 'Idle'
+  | 'OpenSent'
+  | 'OpenConfirm'
+  | 'Down'
+  | 'Disabled';
+
+export interface BgpNeighborItem {
+  address: string;
+  remoteAs: number;
+  msgRcvd: number;
+  msgSent: number;
+  inQ: number;
+  outQ: number;
+  uptime: string;
+  uptimeMsec: number;
+  state: BgpPeerState;
+  rawState: string;
+  pfxRcd: number;
+  pfxSnt: number;
+  description: string;
+}
+
+export interface BgpRouteItem {
+  id: string;
+  family: 'ipv4' | 'ipv6';
+  statusCode: string;
+  statusFlags: string[];
+  network: string;
+  nextHop: string;
+  learned: string;
+  metric: number;
+  locPrf: number;
+  weight: number;
+  path: string;
+  origin: string;
+  roa: string;
+  lastUpdateEpoch?: number;
+}
+
+export type BgpRouteFamily = 'ipv4' | 'ipv6';
+export type BgpRouteFilterMode = 'prefix' | 'regex';
+
+export interface BgpRoutesQueryParams {
+  family: BgpRouteFamily;
+  filterMode?: BgpRouteFilterMode;
+  filterValue?: string;
+}
+
+export interface BgpRoutesData {
+  family: BgpRouteFamily;
+  routes: BgpRouteItem[];
+  lastUpdateEpoch?: number;
+}
+
+export interface BgpOverviewData {
+  configured: boolean;
+  routerId: string;
+  localAs: number;
+  vrfId: number;
+  ribCount: number;
+  ipv4RibCount: number;
+  ipv6RibCount: number;
+  ribMemoryBytes: number;
+  peerCount: number;
+  peerMemoryBytes: number;
+  neighbors: BgpNeighborItem[];
+}

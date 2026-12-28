@@ -670,22 +670,31 @@ export function SystemPage() {
         <div className="flex w-full max-w-[321px] flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex items-center gap-3">
             <ToggleSwitch
-              checked={autoDarkEnabled}
-              disabled={mode === 'dark'}
+              checked={mode === 'light' && autoDarkEnabled}
+              disabled={mode !== 'light'}
               onChange={(checked) => setAutoDark(checked, autoDarkTime)}
               ariaLabel={t('system.fields.autoSwitchAfter')}
             />
-            <span className="whitespace-nowrap font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] dark:text-white">
+            <span
+              className={`whitespace-nowrap font-sans text-[14px] font-medium tracking-[-0.04em] ${
+                mode !== 'light'
+                  ? 'text-[#A3AEB3] dark:text-[#676D7C]'
+                  : 'text-[#303237] dark:text-white'
+              }`}
+            >
               {t('system.fields.autoSwitchAfter')}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="system-auto-dark-time" className={subLabelClass}>
+            <label
+              htmlFor="system-auto-dark-time"
+              className={`${subLabelClass} ${mode !== 'light' || !autoDarkEnabled ? 'opacity-60' : ''}`}
+            >
               {t('system.fields.time')}
             </label>
             <Select
-              disabled={mode === 'dark' || !autoDarkEnabled}
+              disabled={mode !== 'light' || !autoDarkEnabled}
               value={autoDarkTime}
               onValueChange={(v) => {
                 if (v) setAutoDark(autoDarkEnabled, v);

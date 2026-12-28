@@ -1,0 +1,39 @@
+query BgpSummaryAndNeighbors {
+  ShowSummaryBgp {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowNeighborsBgp {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+
+query BgpRoutes(
+  $family: FamilyBgp!
+  $prefix: String
+  $longerPrefixes: Boolean
+  $regex: String
+) {
+  ShowBgp(
+    data: {
+      family: $family
+      family_modifier: unicast
+      prefix: $prefix
+      longer_prefixes: $longerPrefixes
+      regex: $regex
+    }
+  ) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}

@@ -12,6 +12,7 @@ import { RoutingPage } from '@/pages/RoutingPage';
 import { VrfPage } from '@/pages/VrfPage';
 import { InterfacesPage } from '@/pages/InterfacesPage';
 import { AlertsPage } from '@/pages/AlertsPage';
+import { BgpPage } from '@/pages/BgpPage';
 import { LogsPage } from '@/pages/LogsPage';
 import { SystemPage } from '@/pages/SystemPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -100,12 +101,7 @@ const vrfRoute = createRoute({
 const bgpRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/routing/bgp',
-  component: () => (
-    <PlaceholderPage
-      titleKey="placeholder.bgp.title"
-      descriptionKey="placeholder.bgp.description"
-    />
-  ),
+  component: BgpPage,
 });
 
 const ipsecRoute = createRoute({

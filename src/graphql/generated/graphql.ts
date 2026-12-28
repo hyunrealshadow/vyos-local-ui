@@ -4,6 +4,11 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type FamilyBgp =
+  | 'inet'
+  | 'inet6'
+  | 'l2vpn';
+
 export type FamilyRoute =
   | 'inet'
   | 'inet6';
@@ -22,6 +27,21 @@ export type AuthTokenMutationVariables = Exact<{
 
 
 export type AuthTokenMutation = { AuthToken: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export type BgpSummaryAndNeighborsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type BgpSummaryAndNeighborsQuery = { ShowSummaryBgp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowNeighborsBgp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export type BgpRoutesQueryVariables = Exact<{
+  family: FamilyBgp;
+  prefix?: string | null | undefined;
+  longerPrefixes?: boolean | null | undefined;
+  regex?: string | null | undefined;
+}>;
+
+
+export type BgpRoutesQuery = { ShowBgp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
 
 export type DashboardOverviewQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -162,6 +182,43 @@ export const AuthTokenDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<AuthTokenMutation, AuthTokenMutationVariables>;
+export const BgpSummaryAndNeighborsDocument = new TypedDocumentString(`
+    query BgpSummaryAndNeighbors {
+  ShowSummaryBgp {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowNeighborsBgp {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<BgpSummaryAndNeighborsQuery, BgpSummaryAndNeighborsQueryVariables>;
+export const BgpRoutesDocument = new TypedDocumentString(`
+    query BgpRoutes($family: FamilyBgp!, $prefix: String, $longerPrefixes: Boolean, $regex: String) {
+  ShowBgp(
+    data: {
+      family: $family
+      family_modifier: unicast
+      prefix: $prefix
+      longer_prefixes: $longerPrefixes
+      regex: $regex
+    }
+  ) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<BgpRoutesQuery, BgpRoutesQueryVariables>;
 export const DashboardOverviewDocument = new TypedDocumentString(`
     query DashboardOverview {
   SystemStatus {

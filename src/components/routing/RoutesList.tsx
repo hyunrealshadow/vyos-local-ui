@@ -224,7 +224,7 @@ export function RoutesList({
                   onSelectRoute(route);
                 }
               }}
-              className={`h-[40px] cursor-pointer border-0 transition-colors hover:bg-[#FFF5DB]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF9101] dark:hover:bg-[#4D371F]/30 ${rowBg}`}
+              className={`h-[40px] cursor-pointer border-0 transition-colors hover:bg-[#EEF2F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF9101] dark:hover:bg-[#3C3F47]/60 ${rowBg}`}
             >
               <TableCell
                 className={`py-2 pl-4 pr-2 lg:pl-6 ${

@@ -76,7 +76,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!autoDark.enabled) {
+    if (mode !== 'light' || !autoDark.enabled) {
       setAutoDarkActive(false);
       return;
     }
@@ -84,14 +84,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     update();
     const id = window.setInterval(update, 60_000);
     return () => window.clearInterval(id);
-  }, [autoDark.enabled, autoDark.time]);
+  }, [mode, autoDark.enabled, autoDark.time]);
 
   const theme: Theme =
-    mode === 'dark' || (autoDark.enabled && autoDarkActive)
+    mode === 'dark'
       ? 'dark'
       : mode === 'system'
         ? systemTheme
-        : 'light';
+        : autoDark.enabled && autoDarkActive
+          ? 'dark'
+          : 'light';
 
   useEffect(() => {
     const root = document.documentElement;
