@@ -18,6 +18,7 @@ import { InterfaceIcon } from '@/components/common/InterfaceIcon';
 import { RouteIcon } from '@/components/common/RouteIcon';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
 import { useRouterData } from '@/context/RouterDataContext';
+import { useAlertsData } from '@/hooks/useAlertsData';
 import { CounterBadge } from '@/components/vyos';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeSwitcher } from './ThemeSwitcher';
@@ -146,13 +147,14 @@ export function Sidebar({
   const { t } = useTranslation();
   const { openDrawer } = useInfoDrawer();
   const { data: routerData } = useRouterData();
+  const { activeAlertsCount } = useAlertsData();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     vpn: false,
     routing: false,
     services: false,
   });
 
-  const alertsCount = routerData?.router.alertsCount ?? 0;
+  const alertsCount = activeAlertsCount;
 
   const isPathActive = (to: NavPath, exact = false) =>
     exact

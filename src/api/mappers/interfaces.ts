@@ -166,7 +166,7 @@ export function mapInterfacesOverview(
       const rxErrors = Number(stats.rx_errors ?? 0);
       const txErrors = Number(stats.tx_errors ?? 0);
 
-      let configType = ifTypeMap[name];
+      let configType: string | undefined = ifTypeMap[name];
       if (!configType && name.includes('.')) {
         const baseName = name.split('.')[0];
         if (ifTypeMap[baseName]) configType = ifTypeMap[baseName];

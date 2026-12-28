@@ -311,3 +311,25 @@ export interface DashboardData {
     items: OpenVpnItem[];
   };
 }
+
+export type AlertSeverity = 'alert' | 'warning' | 'info';
+
+export interface AlertItem {
+  id: string;
+  severity: AlertSeverity;
+  title: string;
+  titleKey?: string;
+  titleParams?: Record<string, string | number>;
+  description: string;
+  descriptionKey?: string;
+  descriptionParams?: Record<string, string | number>;
+  source?: string;
+  timestampMs?: number;
+  occurrences?: number;
+}
+
+export interface AlertsOverviewData {
+  alerts: AlertItem[];
+  warnings: AlertItem[];
+  info: AlertItem[];
+}

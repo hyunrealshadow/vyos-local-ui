@@ -555,6 +555,44 @@ const zhCN = {
     emptyFiltered: '没有符合当前筛选条件的网络接口。',
     errorLoad: '从 VyOS API 获取网络接口失败。',
   },
+  alerts: {
+    sections: {
+      alert: '警报',
+      warning: '警告',
+      info: '信息',
+    },
+    lists: {
+      alert: '警报列表',
+      warning: '警告列表',
+      info: '信息列表',
+    },
+    clear: '清空',
+    cancel: '取消',
+    clearListAria: '清空{{list}}',
+    confirmClear: '确定要清空{{list}}吗？',
+    moreCount: '还有 {{count}} 条',
+    less: '收起',
+    empty: {
+      alert: '当前没有活跃警报。',
+      warning: '当前没有活跃警告。',
+      info: '暂无最近信息。',
+    },
+    clearedTitle: '已清空',
+    clearedDesc: '已清空{{list}}。',
+    errorLoad: '从 VyOS API 获取警报失败。',
+    generated: {
+      ifDownTitle: '接口 {{name}} 已断开',
+      ifDownDesc: '接口 {{name}} 未被管理员禁用，但当前链路状态为 down。',
+      ifDisabledTitle: '接口 {{name}} 已禁用',
+      ifDisabledDesc: '接口 {{name}} 在配置中处于管理员禁用状态。',
+      ifErrorsTitle: '接口 {{name}} 存在数据包错误',
+      ifErrorsDesc: '检测到 {{total}} 个错误（接收：{{rx}}，发送：{{tx}}）。',
+      ipsecDownTitle: 'IPsec 隧道已断开',
+      ipsecDownDesc: '当前有 {{count}} 条 IPsec 站点到站点隧道处于断开状态。',
+      bgpPeerTitle: 'BGP 邻居 {{peer}} 未建立',
+      bgpPeerDesc: '当前邻居状态：{{state}}。',
+    },
+  },
 } as const;
 
 export default zhCN;

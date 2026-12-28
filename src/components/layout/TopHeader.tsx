@@ -32,7 +32,7 @@ import {
   vyosDropdownContentClass,
 } from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
-import { useRouterData } from '@/context/RouterDataContext';
+import { useAlertsData } from '@/hooks/useAlertsData';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
@@ -67,14 +67,14 @@ function getPageIcon(pathname: string) {
 
 export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps) {
   const { user, logout } = useAuth();
-  const { data: routerData } = useRouterData();
+  const { activeAlertsCount } = useAlertsData();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
   const displayName = user?.fullName || user?.username || 'vyos';
   const username = user?.username || 'vyos';
   const avatarColor = getAvatarColor(user?.username || displayName);
-  const alertsCount = routerData?.router.alertsCount ?? 0;
+  const alertsCount = activeAlertsCount;
   const PageIcon = getPageIcon(pathname);
   const nameRef = useRef<HTMLSpanElement | null>(null);
   const [isOverflowing, setIsOverflowing] = useState(false);

@@ -175,53 +175,67 @@
 
 @keyframes vyos-shimmer {
   0% {
-    background-position: -200% 0;
+    transform: translateX(-100%);
   }
   100% {
-    background-position: 200% 0;
+    transform: translateX(100%);
   }
 }
 
 [data-slot="skeleton"] {
+  position: relative;
+  overflow: hidden;
   background-color: #f3f5f8;
+  animation: none !important;
+}
+
+[data-slot="skeleton"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
   background-image: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    #ffffff 50%,
+    rgba(255, 255, 255, 0.72) 50%,
     rgba(255, 255, 255, 0) 100%
   );
-  background-size: 200% 100%;
-  animation: vyos-shimmer 1.6s ease-in-out infinite;
+  animation: vyos-shimmer 1.5s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  pointer-events: none;
 }
 
 .dark [data-slot="skeleton"] {
   background-color: #303237;
+}
+
+.dark [data-slot="skeleton"]::after {
   background-image: linear-gradient(
     90deg,
     rgba(69, 72, 82, 0) 0%,
-    #454852 50%,
+    rgba(69, 72, 82, 0.75) 50%,
     rgba(69, 72, 82, 0) 100%
   );
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="skeleton"] {
+  [data-slot="skeleton"]::after {
     animation: none;
+    display: none;
   }
 }
 
-/* Penpot 4-tile Loading Anim (exact 9-frame sequence, 8 steps x 12.5%) */
+/* Penpot / Pixso 4-tile Loading Anim (exact 9 transitions x 300ms = 2.7s linear) */
 @keyframes vyos-loader-tile-1 {
   0% {
     clip-path: inset(0% 0% 83.33% 0% round 2px);
     opacity: 0;
   }
-  12.5%,
-  50% {
+  11.11%,
+  44.44% {
     clip-path: inset(0% 0% 0% 0% round 2px);
     opacity: 1;
   }
-  62.5%,
+  55.56%,
   99.99% {
     clip-path: inset(83.33% 0% 0% 0% round 2px);
     opacity: 0;
@@ -234,16 +248,16 @@
 
 @keyframes vyos-loader-tile-2 {
   0%,
-  12.5% {
+  11.11% {
     clip-path: inset(0% 0% 83.33% 0% round 2px);
     opacity: 0;
   }
-  25%,
-  62.5% {
+  22.22%,
+  55.56% {
     clip-path: inset(0% 0% 0% 0% round 2px);
     opacity: 1;
   }
-  75%,
+  66.67%,
   99.99% {
     clip-path: inset(83.33% 0% 0% 0% round 2px);
     opacity: 0;
@@ -256,16 +270,16 @@
 
 @keyframes vyos-loader-tile-3 {
   0%,
-  25% {
+  22.22% {
     clip-path: inset(0% 0% 83.33% 0% round 2px);
     opacity: 0;
   }
-  37.5%,
-  75% {
+  33.33%,
+  66.67% {
     clip-path: inset(0% 0% 0% 0% round 2px);
     opacity: 1;
   }
-  87.5%,
+  77.78%,
   99.99% {
     clip-path: inset(83.33% 0% 0% 0% round 2px);
     opacity: 0;
@@ -278,17 +292,22 @@
 
 @keyframes vyos-loader-tile-4 {
   0%,
-  37.5% {
+  33.33% {
     clip-path: inset(0% 0% 83.33% 0% round 2px);
     opacity: 0;
   }
-  50%,
-  87.5% {
+  44.44%,
+  77.78% {
     clip-path: inset(0% 0% 0% 0% round 2px);
     opacity: 1;
   }
-  100% {
+  88.89%,
+  99.99% {
     clip-path: inset(83.33% 0% 0% 0% round 2px);
+    opacity: 0;
+  }
+  100% {
+    clip-path: inset(0% 0% 83.33% 0% round 2px);
     opacity: 0;
   }
 }
@@ -299,19 +318,19 @@
 }
 
 .vyos-loader-tile:nth-child(1) {
-  animation: vyos-loader-tile-1 1.6s ease-in-out infinite;
+  animation: vyos-loader-tile-1 2.7s linear infinite;
 }
 
 .vyos-loader-tile:nth-child(2) {
-  animation: vyos-loader-tile-2 1.6s ease-in-out infinite;
+  animation: vyos-loader-tile-2 2.7s linear infinite;
 }
 
 .vyos-loader-tile:nth-child(3) {
-  animation: vyos-loader-tile-3 1.6s ease-in-out infinite;
+  animation: vyos-loader-tile-3 2.7s linear infinite;
 }
 
 .vyos-loader-tile:nth-child(4) {
-  animation: vyos-loader-tile-4 1.6s ease-in-out infinite;
+  animation: vyos-loader-tile-4 2.7s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

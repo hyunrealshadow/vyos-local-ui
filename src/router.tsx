@@ -11,6 +11,7 @@ import { DashboardPage } from '@/pages/DashboardPage';
 import { RoutingPage } from '@/pages/RoutingPage';
 import { VrfPage } from '@/pages/VrfPage';
 import { InterfacesPage } from '@/pages/InterfacesPage';
+import { AlertsPage } from '@/pages/AlertsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 
@@ -57,12 +58,7 @@ const indexRoute = createRoute({
 const alertsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/alerts',
-  component: () => (
-    <PlaceholderPage
-      titleKey="placeholder.alerts.title"
-      descriptionKey="placeholder.alerts.description"
-    />
-  ),
+  component: AlertsPage,
 });
 
 const routingSearchSchema = (search: Record<string, unknown>): { table?: number; vrf?: string } => {

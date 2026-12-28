@@ -28,6 +28,9 @@ export interface ConfirmActionProps {
   ariaLabel: string;
   tooltip?: string;
   disabled?: boolean;
+  triggerClassName?: string;
+  hideTooltip?: boolean;
+  side?: 'top' | 'bottom';
   onConfirm: () => void;
   children: ReactNode;
 }
@@ -58,6 +61,9 @@ export function ConfirmAction({
   ariaLabel,
   tooltip,
   disabled = false,
+  triggerClassName,
+  hideTooltip = false,
+  side = 'top',
   onConfirm,
   children,
 }: ConfirmActionProps) {
@@ -71,7 +77,7 @@ export function ConfirmAction({
     onConfirm();
   };
 
-  const triggerClass = `${TRIGGER_BASE_CLASS} ${TRIGGER_TONE_CLASS[confirmTone]}`;
+  const triggerClass = triggerClassName ?? `${TRIGGER_BASE_CLASS} ${TRIGGER_TONE_CLASS[confirmTone]}`;
 
   if (isMobile) {
     return (
@@ -125,29 +131,43 @@ export function ConfirmAction({
         if (next) setTooltipOpen(false);
       }}
     >
-      <Tooltip open={!open && tooltipOpen} onOpenChange={setTooltipOpen}>
-        <TooltipTrigger
-          render={
-            <PopoverTrigger
-              type="button"
-              disabled={disabled}
-              aria-label={ariaLabel}
-              onClick={(e) => {
-                e.stopPropagation();
-              }}
-              className={triggerClass}
-            />
-          }
+      {hideTooltip ? (
+        <PopoverTrigger
+          type="button"
+          disabled={disabled}
+          aria-label={ariaLabel}
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          className={triggerClass}
         >
           {children}
-        </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={6}>
-          {tooltipText}
-        </TooltipContent>
-      </Tooltip>
+        </PopoverTrigger>
+      ) : (
+        <Tooltip open={!open && tooltipOpen} onOpenChange={setTooltipOpen}>
+          <TooltipTrigger
+            render={
+              <PopoverTrigger
+                type="button"
+                disabled={disabled}
+                aria-label={ariaLabel}
+                onClick={(e) => {
+                  e.stopPropagation();
+                }}
+                className={triggerClass}
+              />
+            }
+          >
+            {children}
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={6}>
+            {tooltipText}
+          </TooltipContent>
+        </Tooltip>
+      )}
 
       <PopoverContent
-        side="top"
+        side={side}
         align="end"
         sideOffset={10}
         role="alertdialog"

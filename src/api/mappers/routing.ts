@@ -147,7 +147,7 @@ export function formatRouteProtocolLabel(rawType: string): string {
   return ROUTE_PROTOCOL_LABELS[rawType.toLowerCase()] ?? rawType;
 }
 
-function mapRoutes(result?: VyosRouteSummaryResult): {
+export function mapRoutes(result?: VyosRouteSummaryResult | null): {
   items: RouteProtocolCount[];
   total: number;
 } {

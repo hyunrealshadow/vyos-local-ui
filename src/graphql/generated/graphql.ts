@@ -8,6 +8,13 @@ export type FamilyRoute =
   | 'inet'
   | 'inet6';
 
+export type AlertsOverviewQueryVariables = Exact<{
+  logCount?: number | null | undefined;
+}>;
+
+
+export type AlertsOverviewQuery = { ShowLog: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowInterfaces: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ifCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowSummaryBgp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowConnectionsSummaryIpsec: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
 export type AuthTokenMutationVariables = Exact<{
   username: string;
   password: string;
@@ -90,6 +97,47 @@ export class TypedDocumentString<TResult, TVariables>
   }
 }
 
+export const AlertsOverviewDocument = new TypedDocumentString(`
+    query AlertsOverview($logCount: Int = 150) {
+  ShowLog(data: { count: $logCount, reverse: true }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowInterfaces(
+    data: { intf_name: null, intf_type: null, vif: null, vrrp: null }
+  ) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ifCfg: ShowConfig(data: { path: ["interfaces"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowSummaryBgp {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowConnectionsSummaryIpsec {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AlertsOverviewQuery, AlertsOverviewQueryVariables>;
 export const AuthTokenDocument = new TypedDocumentString(`
     mutation AuthToken($username: String!, $password: String!) {
   AuthToken(data: { username: $username, password: $password }) {

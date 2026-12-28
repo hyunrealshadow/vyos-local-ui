@@ -1,9 +1,5 @@
 import type { DashboardData, InfoDetailItem } from '../types';
-import {
-  type VyosRouteSummaryResult,
-  formatRouteProtocolLabel,
-  getRoutePalette,
-} from './routing';
+import { type VyosRouteSummaryResult, mapRoutes } from './routing';
 import type { VyosGraphqlEnvelope } from './shared';
 
 export interface VyosSystemStatusResult {
@@ -378,7 +374,9 @@ function mapOpenvpnStats(
     return { vpnsCount: 0, items: [] };
   }
 
-  const parsedCfg = parseOpenvpnConfig(payload.ovpnCfg?.success ? payload.ovpnCfg.data?.result : undefined);
+  const parsedCfg = parseOpenvpnConfig(
+    payload.ovpnCfg?.success ? payload.ovpnCfg.data?.result ?? undefined : undefined,
+  );
   const byIntf = new Map<string, VyosOpenvpnEntry>();
   for (const entry of combined) {
     const key = entry.intf || '';
@@ -739,7 +737,7 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
   const cpuModel = cpuEntry?.model || cpuSummary?.models?.[0] || 'CPU';
 
   const parsedCpuDetails = payload.cpuDetail?.success
-    ? parseCpuInfoDetail(payload.cpuDetail.data?.result)
+    ? parseCpuInfoDetail(payload.cpuDetail.data?.result ?? undefined)
     : [];
 
   const cpuDetails: InfoDetailItem[] =
@@ -833,19 +831,19 @@ export function mapVyosDashboard(payload: VyosDashboardGraphqlPayload): Dashboar
 
   // BGP
   const bgp = payload.ShowSummaryBgp?.success
-    ? mapBgpSummary(payload.ShowSummaryBgp.data?.result)
+    ? mapBgpSummary(payload.ShowSummaryBgp.data?.result ?? undefined)
     : { routerId: '', asn: 0, total: 0, segments: [] };
 
   // IPsec
   const ipsec = payload.ShowConnectionsSummaryIpsec?.success
-    ? mapIpsecSummary(payload.ShowConnectionsSummaryIpsec.data?.result)
+    ? mapIpsecSummary(payload.ShowConnectionsSummaryIpsec.data?.result ?? undefined)
     : { subtitle: 'Site-to-site', total: 0, segments: [] };
 
   // DHCP
   const dhcp = payload.ShowServerPoolStatisticsDhcp?.success
     ? mapDhcpStats(
-        payload.ShowServerPoolStatisticsDhcp.data?.result,
-        payload.dhcpCfg?.success ? payload.dhcpCfg.data?.result : undefined,
+        payload.ShowServerPoolStatisticsDhcp.data?.result ?? undefined,
+        payload.dhcpCfg?.success ? payload.dhcpCfg.data?.result ?? undefined : undefined,
       )
     : { serversCount: 0, items: [] };
 

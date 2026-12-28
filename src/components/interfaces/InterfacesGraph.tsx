@@ -718,7 +718,6 @@ function InterfacesFlowCanvas({
         fitViewOptions={{ padding: 0.14 }}
         minZoom={0.3}
         maxZoom={2}
-        colorMode={theme}
         attributionPosition="bottom-left"
       >
         <Background

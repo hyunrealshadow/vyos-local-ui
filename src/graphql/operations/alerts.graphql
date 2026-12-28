@@ -1,0 +1,37 @@
+query AlertsOverview($logCount: Int = 150) {
+  ShowLog(data: { count: $logCount, reverse: true }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowInterfaces(data: { intf_name: null, intf_type: null, vif: null, vrrp: null }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ifCfg: ShowConfig(data: { path: ["interfaces"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowSummaryBgp {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowConnectionsSummaryIpsec {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}

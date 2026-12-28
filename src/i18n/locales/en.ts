@@ -566,6 +566,44 @@ const en = {
     emptyFiltered: 'No network interfaces match your current filter.',
     errorLoad: 'Failed to load network interfaces from VyOS API.',
   },
+  alerts: {
+    sections: {
+      alert: 'Alerts',
+      warning: 'Warning',
+      info: 'Info',
+    },
+    lists: {
+      alert: 'Alerts List',
+      warning: 'Warning List',
+      info: 'Info List',
+    },
+    clear: 'Clear',
+    cancel: 'Cancel',
+    clearListAria: 'Clear {{list}}',
+    confirmClear: 'Are you sure that you want to clear {{list}} ?',
+    moreCount: '{{count}} More',
+    less: 'Less',
+    empty: {
+      alert: 'No active alerts.',
+      warning: 'No active warnings.',
+      info: 'No recent info messages.',
+    },
+    clearedTitle: 'List cleared',
+    clearedDesc: '{{list}} has been cleared.',
+    errorLoad: 'Failed to load alerts from VyOS API.',
+    generated: {
+      ifDownTitle: 'Interface {{name}} is down',
+      ifDownDesc: 'Interface {{name}} is enabled but its link state is down.',
+      ifDisabledTitle: 'Interface {{name}} is disabled',
+      ifDisabledDesc: 'Interface {{name}} is administratively disabled in configuration.',
+      ifErrorsTitle: 'Interface {{name}} has packet errors',
+      ifErrorsDesc: 'Detected {{total}} error(s) (RX: {{rx}}, TX: {{tx}}).',
+      ipsecDownTitle: 'IPsec tunnels down',
+      ipsecDownDesc: '{{count}} IPsec site-to-site tunnel(s) are currently down.',
+      bgpPeerTitle: 'BGP peer {{peer}} is not established',
+      bgpPeerDesc: 'Current peer state: {{state}}.',
+    },
+  },
 } as const;
 
 export default en;
