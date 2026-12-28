@@ -18,6 +18,7 @@ import { InterfaceIcon } from '@/components/common/InterfaceIcon';
 import { RouteIcon } from '@/components/common/RouteIcon';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
 import { useRouterData } from '@/context/RouterDataContext';
+import { CounterBadge } from '@/components/vyos';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import {
@@ -285,23 +286,23 @@ export function Sidebar({
               {alertsCount > 0 && (
                 <>
                   {/* Expanded inline badge */}
-                  <span
+                  <CounterBadge
                     aria-hidden={isCollapsed}
-                    className={`mr-0.5 flex h-[18px] min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#EB5757] px-[7px] font-heading text-[12px] font-semibold leading-none text-white transition-opacity ${
+                    className={`mr-0.5 transition-opacity ${
                       isCollapsed ? 'pointer-events-none opacity-0 duration-100' : 'opacity-100 duration-200 delay-75'
                     }`}
                   >
                     {alertsCount}
-                  </span>
+                  </CounterBadge>
                   {/* Collapsed corner badge */}
-                  <span
+                  <CounterBadge
                     aria-hidden={!isCollapsed}
-                    className={`absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#EB5757] px-1.5 font-heading text-[11px] font-semibold leading-none text-white transition-opacity ${
+                    className={`absolute -top-1.5 -right-1.5 min-w-[18px] px-1.5 text-[11px] transition-opacity ${
                       isCollapsed ? 'opacity-100 duration-200 delay-100' : 'pointer-events-none opacity-0 duration-75'
                     }`}
                   >
                     {alertsCount}
-                  </span>
+                  </CounterBadge>
                 </>
               )}
             </TooltipTrigger>

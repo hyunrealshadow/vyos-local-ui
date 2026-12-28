@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { vyosButtonClass } from '@/components/vyos';
 import { useTranslation } from 'react-i18next';
 import type { DonutSegment } from '@/api/types';
 import { useTheme } from '@/context/ThemeContext';
@@ -160,9 +161,11 @@ export function DonutWidget({
           <Link
             key={action.to}
             to={action.to}
-            className={`inline-flex items-center justify-center rounded-[4px] border-2 border-[#A3AEB3] bg-white px-2 py-[6px] font-sans text-[14px] font-semibold leading-[20px] tracking-[-0.02em] text-[#303237] transition-colors hover:border-[#676D7C] hover:bg-[#F6F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:border-[#A3AEB3] dark:hover:bg-[#303237] ${
-              compactMobile ? 'w-full md:w-auto' : ''
-            }`}
+            className={vyosButtonClass({
+              variant: 'outline',
+              size: 'sm',
+              className: compactMobile ? 'w-full px-2 md:w-auto' : 'px-2',
+            })}
           >
             {action.label}
           </Link>

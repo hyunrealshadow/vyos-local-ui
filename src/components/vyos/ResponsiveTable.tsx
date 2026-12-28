@@ -160,7 +160,7 @@ export function ResponsiveTable<T, F extends string = string>({
                   <DropdownMenuContent
                     align="end"
                     sideOffset={6}
-                    className="w-[170px] rounded-[4px] border border-[#D5E0E7] bg-white px-0 py-2 shadow-[0_4px_16px_rgba(0,0,0,0.08)] ring-0 dark:border-[#454852] dark:bg-[#303237]"
+                    className="w-[170px] rounded-[4px] border border-[#D5E0E7] bg-white px-0 py-2 shadow-[var(--vyos-shadow-dropdown)] ring-0 dark:border-[#454852] dark:bg-[#303237]"
                   >
                     <DropdownMenuRadioGroup
                       value={sortValue}
@@ -175,8 +175,8 @@ export function ResponsiveTable<T, F extends string = string>({
                     >
                       <DropdownMenuRadioItem
                         value="__default__"
-                        className={`h-[34px] cursor-pointer rounded-none px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] focus:bg-[#F3F5F8] dark:text-[#D5E0E7] dark:focus:bg-[#202027]/60 [&>span]:hidden ${
-                          sortValue === '__default__' ? 'bg-[#F3F5F8] dark:bg-[#202027]/60' : ''
+                        className={`h-[34px] cursor-pointer rounded-none px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] focus:bg-[#F3F5F8] dark:text-[#D5E0E7] dark:focus:bg-[#F3F5F8]/10 [&>span]:hidden ${
+                          sortValue === '__default__' ? 'bg-[#F3F5F8] dark:bg-[#F3F5F8]/10' : ''
                         }`}
                       >
                         {defaultSortLabel}
@@ -188,8 +188,8 @@ export function ResponsiveTable<T, F extends string = string>({
                           <DropdownMenuRadioItem
                             key={val}
                             value={val}
-                            className={`h-[34px] cursor-pointer rounded-none px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] focus:bg-[#F3F5F8] dark:text-[#D5E0E7] dark:focus:bg-[#202027]/60 [&>span]:hidden ${
-                              active ? 'bg-[#F3F5F8] dark:bg-[#202027]/60' : ''
+                            className={`h-[34px] cursor-pointer rounded-none px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] focus:bg-[#F3F5F8] dark:text-[#D5E0E7] dark:focus:bg-[#F3F5F8]/10 [&>span]:hidden ${
+                              active ? 'bg-[#F3F5F8] dark:bg-[#F3F5F8]/10' : ''
                             }`}
                           >
                             {opt.label}

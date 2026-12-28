@@ -1,7 +1,6 @@
-import { AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@unrealshadow/ui-kit/components/button';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
+import { AlertBanner, VyosButton } from '@/components/vyos';
 import { useRouterData } from '@/context/RouterDataContext';
 import { SystemStatsRow } from '@/components/dashboard/SystemStatsRow';
 import { RoutesChartWidget } from '@/components/dashboard/RoutesChartWidget';
@@ -36,25 +35,17 @@ export function DashboardPage() {
 
   if (error && !data) {
     return (
-      <div
-        role="alert"
-        className="flex flex-col items-start gap-4 rounded-[6px] border border-[#EB5757]/25 bg-[#EB5757]/10 p-6"
+      <AlertBanner
+        variant="error"
+        title={t('dashboard.loadingError')}
+        action={
+          <VyosButton size="sm" onClick={() => void refresh()}>
+            {t('dashboard.retry')}
+          </VyosButton>
+        }
       >
-        <div className="flex items-center gap-2 text-[#EB5757]">
-          <AlertCircle className="size-5 shrink-0" />
-          <span className="font-sans text-[15px] font-semibold">
-            {t('dashboard.loadingError')}
-          </span>
-        </div>
         <p className="font-mono text-[12px] text-[#676D7C] dark:text-[#A3AEB3]">{error}</p>
-        <Button
-          type="button"
-          onClick={() => void refresh()}
-          className="h-[36px] rounded-[4px] bg-[#FF9101] px-4 text-white hover:bg-[#E68200]"
-        >
-          {t('dashboard.retry')}
-        </Button>
-      </div>
+      </AlertBanner>
     );
   }
 

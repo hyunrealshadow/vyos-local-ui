@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import illustration404 from '@/assets/figma/404-illustration.svg';
+import { vyosButtonClass } from '@/components/vyos';
 
 export function NotFoundPage() {
   const { t } = useTranslation();
@@ -20,10 +21,7 @@ export function NotFoundPage() {
         <br />
         {t('notFound.line2')}
       </p>
-      <Link
-        to="/"
-        className="mt-8 inline-flex h-[40px] items-center justify-center rounded-[4px] bg-[#FF9101] px-4 font-sans text-[16px] font-semibold leading-[20px] tracking-[-0.02em] text-white transition-colors hover:bg-[#E68200]"
-      >
+      <Link to="/" className={vyosButtonClass({ variant: 'primary', size: 'md', className: 'mt-8' })}>
         {t('notFound.action')}
       </Link>
     </div>

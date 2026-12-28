@@ -2,15 +2,13 @@ import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { Button } from '@unrealshadow/ui-kit/components/button';
-import { Input } from '@unrealshadow/ui-kit/components/input';
-import { Label } from '@unrealshadow/ui-kit/components/label';
+import { Eye, EyeOff } from 'lucide-react';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import loginBgShape from '@/assets/figma/login-bg-shape.svg';
 import vyosLogoLogin from '@/assets/figma/vyos-logo-login.svg';
 import { publicInfoQueryOptions } from '@/api/queries';
 import { useAuth } from '@/context/AuthContext';
+import { AlertBanner, FormField, VyosButton, VyosInput } from '@/components/vyos';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { ThemeSwitcher } from '@/components/layout/ThemeSwitcher';
 
@@ -103,50 +101,33 @@ export function LoginPage() {
           </h1>
 
           {errorMessage && (
-            <div
-              role="alert"
-              className="mt-5 flex items-center gap-2 rounded-[4px] border border-[#EB5757]/20 bg-[#EB5757]/16 px-4 py-3 font-sans text-[14px] font-medium leading-[1.4] tracking-[-0.04em] text-[#303237] dark:text-white"
-            >
-              <AlertCircle className="size-4 shrink-0 text-[#EB5757]" />
-              <span>{errorMessage}</span>
-            </div>
+            <AlertBanner variant="error" className="mt-5">
+              {errorMessage}
+            </AlertBanner>
           )}
 
           <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-6" noValidate>
-            <div className="flex flex-col gap-1.5">
-              <Label
-                htmlFor="username"
-                className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-              >
-                {t('login.username')}
-              </Label>
-              <Input
+            <FormField id="username" label={t('login.username')}>
+              <VyosInput
                 id="username"
                 type="text"
                 autoComplete="username"
                 placeholder={t('login.usernamePlaceholder')}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="h-[40px] rounded-[4px] border-[#D5E0E7] bg-white px-4 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] dark:border-[#676D7C]/50 focus-visible:border-[#FF9101] dark:focus-visible:border-[#FF9101] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF9101] dark:bg-[#303237] dark:text-white dark:placeholder:text-[#676D7C]"
               />
-            </div>
+            </FormField>
 
-            <div className="flex flex-col gap-1.5">
-              <Label
-                htmlFor="password"
-                className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-              >
-                {t('login.password')}
-              </Label>
+            <FormField id="password" label={t('login.password')}>
               <div className="relative">
-                <Input
+                <VyosInput
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   placeholder={t('login.passwordPlaceholder')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-[40px] rounded-[4px] border-[#D5E0E7] bg-white pr-11 pl-4 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] dark:border-[#676D7C]/50 focus-visible:border-[#FF9101] dark:focus-visible:border-[#FF9101] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF9101] dark:bg-[#303237] dark:text-white dark:placeholder:text-[#676D7C]"
+                  className="pr-11"
                 />
                 <button
                   type="button"
@@ -161,16 +142,16 @@ export function LoginPage() {
                   )}
                 </button>
               </div>
-            </div>
+            </FormField>
 
             <div className="pt-1">
-              <Button
+              <VyosButton
                 type="submit"
                 loading={submitting}
-                className="h-[40px] w-full rounded-[4px] bg-[#FF9101] px-6 font-sans text-[16px] font-semibold tracking-[-0.02em] text-white shadow-none hover:bg-[#E68200] active:bg-[#CC7400] sm:w-auto sm:min-w-[94px]"
+                className="w-full px-6 sm:w-auto sm:min-w-[94px]"
               >
                 {t('login.submit')}
-              </Button>
+              </VyosButton>
             </div>
           </form>
         </div>

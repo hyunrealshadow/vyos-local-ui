@@ -4,6 +4,7 @@ import {
   DashboardOverviewDocument,
   InterfaceDetailDocument,
   InterfacesConfigDocument,
+  InterfacesOverviewDocument,
   RoutesListDocument,
   RoutingTablesConfigDocument,
   VrfConfigDocument,
@@ -15,12 +16,14 @@ import { mockDashboardData } from './mockData';
 import { normalizeRoutePrefix } from '@/components/routing/utils';
 import {
   mapInterfaceDetail,
+  mapInterfacesOverview,
   mapRoutesTable,
   mapVrfOverview,
   mapVyosDashboard,
   mergeRoutingTables,
   parseInterfaceNamesConfig,
   parseVrfConfig,
+  type InterfacesOverviewGraphqlPayload,
   type VrfOverviewGraphqlPayload,
   type VyosDashboardGraphqlPayload,
   type VyosRawRouteEntry,
@@ -31,6 +34,7 @@ import type {
   CreateVrfInput,
   DashboardData,
   InterfaceDetailInfo,
+  InterfacesOverviewData,
   LoginRequest,
   LoginResponse,
   PublicRouterInfo,
@@ -241,6 +245,13 @@ export class VyosApiClient {
     });
 
     if (!res.ok) {
+      const errJson = (await res.json().catch(() => null)) as
+        | { errors?: Array<{ message?: string }> }
+        | null;
+      const gqlMsg = errJson?.errors?.find((e) => e?.message)?.message;
+      if (gqlMsg) {
+        throw new Error(gqlMsg);
+      }
       throw new Error(`VyOS API request failed (${res.status} ${res.statusText})`);
     }
     const json = (await res.json()) as { data?: TResult; errors?: Array<{ message?: string }> };
@@ -272,7 +283,10 @@ export class VyosApiClient {
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('Cannot query field "Configure"')) {
+      if (
+        msg.includes('Cannot query field "Configure"') ||
+        msg.includes("Cannot query field 'Configure'")
+      ) {
         throw new WriteApiUnavailableError(cliLines);
       }
       throw err;
@@ -472,6 +486,21 @@ export class VyosApiClient {
       );
     }
     return mapInterfaceDetail(data.ShowInterfaces.data?.result, ifName, configType, vrfName);
+  }
+
+  async getInterfacesOverview(): Promise<InterfacesOverviewData> {
+    if (this.useMock) {
+      return { interfaces: [], edges: [] };
+    }
+    const payload = await this.execute(InterfacesOverviewDocument);
+    if (
+      isAuthExpired(payload.ShowInterfaces?.errors) ||
+      isAuthExpired(payload.ifCfg?.errors) ||
+      isAuthExpired(payload.vrfCfg?.errors)
+    ) {
+      throw new AuthExpiredError();
+    }
+    return mapInterfacesOverview(payload as unknown as InterfacesOverviewGraphqlPayload);
   }
 
   async createVrf(input: CreateVrfInput): Promise<void> {

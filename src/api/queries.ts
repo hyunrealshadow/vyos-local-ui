@@ -61,3 +61,11 @@ export const interfaceDetailQueryOptions = (
     queryFn: () => vyosApi.getInterfaceDetail(ifName, configType, vrfName),
     enabled: Boolean(ifName),
   });
+
+export const interfacesOverviewQueryOptions = () =>
+  queryOptions({
+    queryKey: ['interfacesOverview'] as const,
+    queryFn: () => vyosApi.getInterfacesOverview(),
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: false,
+  });

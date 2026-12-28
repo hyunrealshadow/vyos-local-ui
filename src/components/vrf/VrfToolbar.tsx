@@ -1,7 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@unrealshadow/ui-kit/components/button';
-import { SearchField } from '@/components/vyos';
+import { SearchField, VyosButton } from '@/components/vyos';
 
 interface VrfToolbarProps {
   search: string;
@@ -30,14 +29,10 @@ export function VrfToolbar({
       />
 
       {showAddButton && (
-        <Button
-          type="button"
-          onClick={onOpenAddVrf}
-          className="hidden h-8 shrink-0 items-center gap-1.5 rounded-[4px] bg-[#FF9101] px-2.5 font-sans text-[14px] font-semibold leading-[20px] tracking-[-0.02em] text-white hover:bg-[#E68200] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] lg:inline-flex"
-        >
-          <Plus className="size-[18px]" strokeWidth={2.5} />
+        <VyosButton size="sm" onClick={onOpenAddVrf} className="hidden lg:inline-flex">
+          <Plus strokeWidth={2.5} />
           {t('vrf.addVrf')}
-        </Button>
+        </VyosButton>
       )}
     </div>
   );

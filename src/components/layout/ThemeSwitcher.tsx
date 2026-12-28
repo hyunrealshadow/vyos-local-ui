@@ -96,7 +96,7 @@ export function ThemeSwitcher({ variant = 'default' }: ThemeSwitcherProps) {
           {t('common.theme')}
         </TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="min-w-[132px]">
+      <DropdownMenuContent align="end" className="min-w-[132px] shadow-[var(--vyos-shadow-dropdown)]">
         <DropdownMenuRadioGroup
           value={mode}
           onValueChange={(value) => setMode(value as ThemeMode)}

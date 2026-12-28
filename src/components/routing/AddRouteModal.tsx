@@ -2,9 +2,18 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, HelpCircle } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
 import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
-import { ActionTooltip, ResponsiveModal, showSuccessToast } from '@/components/vyos';
+import {
+  ActionTooltip,
+  AlertBanner,
+  FormField,
+  ResponsiveModal,
+  VyosInput,
+  showSuccessToast,
+  vyosDropdownContentClass,
+  vyosFieldShellClass,
+} from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
 import type { CreateStaticRouteInput } from '@/api/types';
 import {
@@ -255,19 +264,17 @@ export function AddRouteModal({
       footerExtra={helpTooltip}
     >
       {/* Address */}
-      <div className="flex flex-col">
-        <label
-          htmlFor="route-address"
-          className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-        >
-          {t('routing.addRouteModal.addressLabel')}
-        </label>
+      <FormField
+        id="route-address"
+        label={t('routing.addRouteModal.addressLabel')}
+        error={addressValidationError ?? undefined}
+      >
         <div
-          className={`flex h-10 items-center rounded-[4px] border transition-colors ${
-            addressValidationError
-              ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-              : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus-within:border-[#FF9101] dark:focus-within:border-[#FF9101] focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#FF9101] dark:bg-[#303237]'
-          }`}
+          className={vyosFieldShellClass({
+            error: Boolean(addressValidationError),
+            focusWithin: true,
+            className: 'flex items-center',
+          })}
         >
           <span className={badgeClass(Boolean(addressValidationError), isAddrPlaceholder)}>
             {addressBadge}
@@ -281,27 +288,21 @@ export function AddRouteModal({
             className="h-full min-w-0 flex-1 bg-transparent px-[9px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#A3AEB3]"
           />
         </div>
-        {addressValidationError && (
-          <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
-            {addressValidationError}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       {/* Gateway with autocomplete */}
-      <div className="relative flex flex-col">
-        <label
-          htmlFor="route-gateway"
-          className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-        >
-          {t('routing.addRouteModal.gatewayLabel')}
-        </label>
+      <FormField
+        id="route-gateway"
+        label={t('routing.addRouteModal.gatewayLabel')}
+        error={gatewayValidationError ?? undefined}
+        className="relative"
+      >
         <div
-          className={`flex h-10 items-center rounded-[4px] border transition-colors ${
-            gatewayValidationError
-              ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-              : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus-within:border-[#FF9101] dark:focus-within:border-[#FF9101] focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#FF9101] dark:bg-[#303237]'
-          }`}
+          className={vyosFieldShellClass({
+            error: Boolean(gatewayValidationError),
+            focusWithin: true,
+            className: 'flex items-center',
+          })}
         >
           <span className={badgeClass(Boolean(gatewayValidationError), isGwPlaceholder)}>
             {gatewayBadge}
@@ -322,7 +323,11 @@ export function AddRouteModal({
         </div>
 
         {showSuggestions && (interfaceSuggestions.length > 0 || showBlackholeOption) && (
-          <div className="absolute top-[63px] left-0 z-40 max-h-[208px] w-full overflow-y-auto rounded-[4px] border border-[#D5E0E7] bg-white py-2 shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:border-[#454852] dark:bg-[#303237]">
+          <div
+            className={vyosDropdownContentClass(
+              'absolute top-[63px] left-0 z-40 max-h-[208px] w-full overflow-y-auto py-2',
+            )}
+          >
             {interfaceSuggestions.map((iface) => (
               <button
                 key={iface}
@@ -332,7 +337,7 @@ export function AddRouteModal({
                   setGateway(iface);
                   setShowSuggestions(false);
                 }}
-                className="flex h-[34px] w-full cursor-pointer items-center gap-2 px-[18px] text-left transition-colors hover:bg-[#F3F5F8] dark:hover:bg-[#202027]/60"
+                className="flex h-[34px] w-full cursor-pointer items-center gap-2 px-[18px] text-left transition-colors hover:bg-[#F3F5F8] dark:hover:bg-[#F3F5F8]/10"
               >
                 <span className="flex h-6 shrink-0 items-center rounded-[2px] bg-[#FFF5DB] px-[7px] font-sans text-[12px] font-medium tracking-[-0.04em] text-[#303237] dark:bg-[#FFBF12]/20 dark:text-white">
                   {t('routing.interfaceBadge')}
@@ -351,66 +356,39 @@ export function AddRouteModal({
                   setGateway('Blackhole');
                   setShowSuggestions(false);
                 }}
-                className="flex h-[34px] w-full cursor-pointer items-center px-[18px] text-left font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] transition-colors hover:bg-[#F3F5F8] dark:text-[#D5E0E7] dark:hover:bg-[#202027]/60"
+                className="flex h-[34px] w-full cursor-pointer items-center px-[18px] text-left font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] transition-colors hover:bg-[#F3F5F8] dark:text-[#D5E0E7] dark:hover:bg-[#F3F5F8]/10"
               >
                 {t('routing.blackhole')}
               </button>
             )}
           </div>
         )}
-
-        {gatewayValidationError && (
-          <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
-            {gatewayValidationError}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       {/* Metric */}
-      <div className="flex flex-col">
-        <label
-          htmlFor="route-metric"
-          className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-        >
-          {t('routing.addRouteModal.metricLabel')}
-        </label>
-        <input
+      <FormField
+        id="route-metric"
+        label={t('routing.addRouteModal.metricLabel')}
+        error={metricValidationError ?? undefined}
+      >
+        <VyosInput
           id="route-metric"
           type="number"
           min={1}
           max={255}
+          error={Boolean(metricValidationError)}
           value={metric}
           onChange={(e) => setMetric(e.target.value)}
           placeholder={t('routing.addRouteModal.metricPlaceholder')}
-          className={`h-10 w-[99px] rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
-            metricValidationError
-              ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-              : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus:border-[#FF9101] dark:focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:bg-[#303237]'
-          }`}
+          className="w-[99px] px-[18px]"
         />
-        {metricValidationError && (
-          <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
-            {metricValidationError}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       {/* Submit error / CLI fallback */}
       {submitError && (
-        <div
-          role="alert"
-          className="flex flex-col gap-2 rounded-[4px] border border-[#F65555]/30 bg-[#F65555]/10 p-3 text-[13px] text-[#F65555]"
-        >
-          <div className="flex items-start gap-2">
-            <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <span>{submitError}</span>
-          </div>
-          {cliFallback && (
-            <pre className="overflow-x-auto rounded-[4px] bg-[#202027] p-2.5 font-mono text-[12px] text-[#FFBF12]">
-              {cliFallback}
-            </pre>
-          )}
-        </div>
+        <AlertBanner variant="error" codeBlock={cliFallback ?? undefined}>
+          {submitError}
+        </AlertBanner>
       )}
     </ResponsiveModal>
   );

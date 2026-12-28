@@ -6,16 +6,39 @@
 }
 
 :root {
-  /* VyOS Local UI Palette */
+  /* VyOS Local UI Palette (Penpot Component Spec) */
+  --vyos-black: #202027;
+  --vyos-grey-dark: #303237;
+  --vyos-grey-hard: #454852;
+  --vyos-grey: #676d7c;
+  --vyos-grey-medium: #a3aeb3;
+  --vyos-grey-light: #d5e0e7;
+  --vyos-grey-silver: #f3f5f8;
+  --vyos-grey-whitish: #f6f8fa;
+
   --vyos-orange: #ff9101;
-  --vyos-orange-hover: #e68200;
-  --vyos-orange-active: #cc7400;
+  --vyos-orange-hover: #ffbf12;
+  --vyos-orange-active: #fff5db;
   --vyos-orange-medium: #ffbf12;
+  --vyos-orange-redish: #fd5523;
+  --vyos-orange-light: #fff5db;
+  --vyos-orange-lighter: #fffbf2;
+  --vyos-orange-deep: #4d371f;
+  --vyos-orange-deep-dark: #362b23;
+
   --vyos-blue: #2f80ed;
+  --vyos-blue-medium: #07a6fc;
   --vyos-green: #47d682;
+  --vyos-green-hover: #93ebb8;
   --vyos-red: #f65555;
+  --vyos-red-hover: #ff8c8c;
   --vyos-alert-red: #eb5757;
+  --vyos-purple: #c255f6;
   --vyos-cyan: #40ebe1;
+
+  --vyos-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.04);
+  --vyos-shadow-notification: 0 4px 16px 0 rgba(0, 0, 0, 0.08);
+  --vyos-shadow-dropdown: 0 4px 24px 0 rgba(0, 0, 0, 0.08);
 
   --vyos-surface-subtle: #f6f8fa;
   --vyos-widget-bg: #f3f5f8;
@@ -27,7 +50,7 @@
   --vyos-outline-border: #a3aeb3;
   --vyos-track: #f3f5f8;
   --vyos-track-nested: #ffffff;
-  --vyos-tooltip-bg: #303237;
+  --vyos-tooltip-bg: rgba(48, 50, 55, 0.9);
   --vyos-tooltip-fg: #ffffff;
   --vyos-tooltip-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 
@@ -40,8 +63,8 @@
   --popover-foreground: #202027;
   --primary: #ff9101;
   --primary-foreground: #ffffff;
-  --primary-hover: #e68200;
-  --primary-active: #cc7400;
+  --primary-hover: #ffbf12;
+  --primary-active: #fff5db;
   --primary-edge: transparent;
   --primary-clip: border-box;
   --accent: color-mix(in oklab, var(--primary) 16%, transparent);
@@ -64,6 +87,9 @@
 }
 
 .dark {
+  --vyos-orange-active: rgba(255, 145, 1, 0.2);
+  --vyos-shadow-dropdown: 0 4px 24px 0 rgba(0, 0, 0, 0.32);
+
   --vyos-surface-subtle: #303237;
   --vyos-widget-bg: rgba(48, 50, 55, 0.3);
   --vyos-widget-border: #303237;
@@ -74,8 +100,8 @@
   --vyos-outline-border: #676d7c;
   --vyos-track: #303237;
   --vyos-track-nested: #303237;
-  --vyos-tooltip-bg: #3a3d46;
-  --vyos-tooltip-fg: #f3f5f8;
+  --vyos-tooltip-bg: rgba(103, 109, 124, 0.9);
+  --vyos-tooltip-fg: #ffffff;
   --vyos-tooltip-shadow: 0 6px 20px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.1);
 
   /* Override @unrealshadow/ui-kit tokens (Dark) */
@@ -86,9 +112,9 @@
   --popover: #262830;
   --popover-foreground: #ffffff;
   --primary: #ff9101;
-  --primary-foreground: #ffffff;
-  --primary-hover: #e68200;
-  --primary-active: #cc7400;
+  --primary-foreground: #303237;
+  --primary-hover: #ffbf12;
+  --primary-active: rgba(255, 145, 1, 0.2);
   --primary-edge: transparent;
   --primary-clip: border-box;
   --accent: color-mix(in oklab, var(--primary) 22%, transparent);
@@ -133,12 +159,124 @@
 }
 
 [data-slot="tooltip-content"] {
+  border-radius: 6px;
   background-color: var(--vyos-tooltip-bg);
   color: var(--vyos-tooltip-fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
   box-shadow: var(--vyos-tooltip-shadow);
 }
 
 [data-slot="tooltip-content"] > [data-side] {
   background-color: var(--vyos-tooltip-bg);
   fill: var(--vyos-tooltip-bg);
+}
+
+@keyframes vyos-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+[data-slot="skeleton"] {
+  background-color: #f3f5f8;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    #ffffff 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: vyos-shimmer 1.6s ease-in-out infinite;
+}
+
+.dark [data-slot="skeleton"] {
+  background-color: #303237;
+  background-image: linear-gradient(
+    90deg,
+    rgba(69, 72, 82, 0) 0%,
+    #454852 50%,
+    rgba(69, 72, 82, 0) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="skeleton"] {
+    animation: none;
+  }
+}
+
+.vyos-dot-grid {
+  background-image: radial-gradient(#d5e0e7 1.2px, transparent 1.2px);
+}
+
+.dark .vyos-dot-grid {
+  background-image: radial-gradient(rgba(103, 109, 124, 0.38) 1.2px, transparent 1.2px);
+}
+
+/* React Flow theme integration */
+.vyos-flow .react-flow__node {
+  cursor: pointer;
+}
+
+.vyos-flow .react-flow__node.selected {
+  box-shadow: none;
+}
+
+.vyos-flow .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid #d5e0e7;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.vyos-flow .react-flow__controls-button {
+  width: 28px;
+  height: 28px;
+  border-bottom: 1px solid #d5e0e7;
+  background: transparent;
+  color: #676d7c;
+  fill: currentColor;
+}
+
+.vyos-flow .react-flow__controls-button:hover {
+  background: #f3f5f8;
+  color: #ff9101;
+}
+
+.vyos-flow .react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.dark .vyos-flow .react-flow__controls {
+  border-color: #454852;
+  background: rgba(32, 32, 39, 0.95);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.dark .vyos-flow .react-flow__controls-button {
+  border-bottom-color: #454852;
+  color: #a3aeb3;
+}
+
+.dark .vyos-flow .react-flow__controls-button:hover {
+  background: #303237;
+  color: #ff9101;
+}
+
+.vyos-flow .react-flow__attribution {
+  border-radius: 3px 0 0 0;
+  background: rgba(255, 255, 255, 0.8);
+  color: #a3aeb3;
+  font-size: 10px;
+}
+
+.dark .vyos-flow .react-flow__attribution {
+  background: rgba(32, 32, 39, 0.8);
+  color: #676d7c;
 }

@@ -1,5 +1,4 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Button } from '@unrealshadow/ui-kit/components/button';
 import {
   Popover,
   PopoverContent,
@@ -19,6 +18,7 @@ import {
   TooltipTrigger,
 } from '@unrealshadow/ui-kit/components/tooltip';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { VyosButton, type VyosButtonVariant } from './VyosButton';
 
 export interface ConfirmActionProps {
   message: string;
@@ -32,10 +32,10 @@ export interface ConfirmActionProps {
   children: ReactNode;
 }
 
-const CONFIRM_BTN_CLASS: Record<ConfirmActionProps['confirmTone'], string> = {
-  danger: 'bg-[#F65555] text-white hover:bg-[#E04343] dark:text-[#303237]',
-  success: 'bg-[#47D682] text-white hover:bg-[#38C070] dark:text-[#303237]',
-  warning: 'bg-[#FF9101] text-white hover:bg-[#E68200] dark:text-[#303237]',
+const CONFIRM_VARIANT: Record<ConfirmActionProps['confirmTone'], VyosButtonVariant> = {
+  danger: 'danger',
+  success: 'success',
+  warning: 'primary',
 };
 
 const TRIGGER_TONE_CLASS: Record<ConfirmActionProps['confirmTone'], string> = {
@@ -102,21 +102,12 @@ export function ConfirmAction({
               </SheetDescription>
             </div>
             <div className="grid grid-cols-2 gap-2.5 border-t border-[#D5E0E7] px-5 pt-3.5 pb-5 dark:border-[#303237]">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-                className="h-10 rounded-[4px] border-2 border-[#A3AEB3] bg-white font-sans text-[16px] font-semibold tracking-[-0.02em] text-[#303237] shadow-none hover:bg-[#F6F8FA] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:bg-[#303237]"
-              >
+              <VyosButton variant="outline" onClick={() => setOpen(false)}>
                 {cancelLabel}
-              </Button>
-              <Button
-                type="button"
-                onClick={handleConfirm}
-                className={`h-10 rounded-[4px] font-sans text-[16px] font-semibold tracking-[-0.02em] ${CONFIRM_BTN_CLASS[confirmTone]}`}
-              >
+              </VyosButton>
+              <VyosButton variant={CONFIRM_VARIANT[confirmTone]} onClick={handleConfirm}>
                 {confirmLabel}
-              </Button>
+              </VyosButton>
             </div>
           </SheetContent>
         </Sheet>
@@ -162,29 +153,30 @@ export function ConfirmAction({
         role="alertdialog"
         initialFocus={cancelBtnRef}
         onClick={(e) => e.stopPropagation()}
-        className="group/popover relative w-[273px] gap-0 overflow-visible rounded-[6px] border border-[#D5E0E7] bg-white p-4 text-left shadow-[0_8px_24px_rgba(0,0,0,0.12)] ring-0 dark:border-[#454852] dark:bg-[#303237] dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+        className="group/popover relative w-[273px] gap-0 overflow-visible rounded-[8px] border border-[#D5E0E7] bg-white p-4 text-left shadow-[var(--vyos-shadow-dropdown)] ring-0 dark:border-[#454852] dark:bg-[#303237]"
       >
         <PopoverTitle className="sr-only">{ariaLabel}</PopoverTitle>
-        <PopoverDescription className="font-sans text-[13px] font-medium leading-[1.45] tracking-[-0.02em] text-[#303237] dark:text-[#F3F5F8]">
+        <PopoverDescription className="font-sans text-[14px] font-medium leading-[1.45] tracking-[-0.02em] text-[#303237] dark:text-[#F3F5F8]">
           {message}
         </PopoverDescription>
         <div className="mt-4 flex items-center justify-end gap-2.5">
-          <Button
+          <VyosButton
             ref={cancelBtnRef}
-            type="button"
             variant="outline"
+            size="sm"
             onClick={() => setOpen(false)}
-            className="h-8 rounded-[4px] border-2 border-[#A3AEB3] bg-white px-3 font-sans text-[13px] font-semibold tracking-[-0.02em] text-[#303237] shadow-none hover:bg-[#F6F8FA] dark:border-[#676D7C] dark:bg-transparent dark:text-white dark:hover:bg-[#3C3F47]"
+            className="px-3 dark:bg-transparent dark:hover:bg-[#3C3F47]"
           >
             {cancelLabel}
-          </Button>
-          <Button
-            type="button"
+          </VyosButton>
+          <VyosButton
+            variant={CONFIRM_VARIANT[confirmTone]}
+            size="sm"
             onClick={handleConfirm}
-            className={`h-8 rounded-[4px] px-3 font-sans text-[13px] font-semibold tracking-[-0.02em] ${CONFIRM_BTN_CLASS[confirmTone]}`}
+            className="px-3"
           >
             {confirmLabel}
-          </Button>
+          </VyosButton>
         </div>
         <span
           aria-hidden="true"

@@ -15,7 +15,6 @@ import { InterfaceIcon } from '@/components/common/InterfaceIcon';
 import { RouteIcon } from '@/components/common/RouteIcon';
 import { VrfIcon } from '@/components/common/VrfIcon';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@unrealshadow/ui-kit/components/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +26,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@unrealshadow/ui-kit/components/tooltip';
+import {
+  CounterBadge,
+  VyosButton,
+  vyosDropdownContentClass,
+} from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
 import { useRouterData } from '@/context/RouterDataContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -127,11 +131,8 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
         {alertsCount > 0 && (
           <>
             <ChevronRight className="size-4 shrink-0 text-[#A3AEB3] lg:hidden" />
-            <Link
-              to="/alerts"
-              className="inline-flex h-[18px] min-w-[21px] shrink-0 items-center justify-center rounded-full bg-[#EB5757] px-1.5 font-heading text-[12px] font-semibold leading-none text-white lg:hidden"
-            >
-              {alertsCount}
+            <Link to="/alerts" className="lg:hidden">
+              <CounterBadge>{alertsCount}</CounterBadge>
             </Link>
           </>
         )}
@@ -154,7 +155,9 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
         <DropdownMenuContent
           align="end"
           sideOffset={8}
-          className="w-auto min-w-[184px] max-w-[278px] rounded-[4px] border border-[#D5E0E7] bg-white p-0 shadow-[0_4px_24px_rgba(0,0,0,0.08)] ring-0 dark:border-[#676D7C]/30 dark:bg-[#303237] dark:shadow-[0_4px_24px_rgba(0,0,0,0.5)]"
+          className={vyosDropdownContentClass(
+            'w-auto min-w-[184px] max-w-[278px] p-0 dark:border-[#676D7C]/30',
+          )}
         >
           <div className="border-b border-[#D5E0E7] px-4 py-3 dark:border-[#676D7C]/30">
             <div className="flex items-center gap-2">
@@ -218,14 +221,9 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
 
         <div className="h-5 w-px bg-[#D5E0E7] dark:bg-[#454852]" />
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleLogout}
-          className="h-auto rounded-[4px] border-2 border-[#A3AEB3] bg-white px-2.5 py-[6px] font-sans text-[14px] font-semibold leading-[20px] tracking-[-0.02em] text-[#303237] shadow-none hover:border-[#676D7C] hover:bg-[#F6F8FA] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:border-[#A3AEB3] dark:hover:bg-[#303237]"
-        >
+        <VyosButton variant="outline" size="sm" onClick={handleLogout}>
           {t('common.logOut')}
-        </Button>
+        </VyosButton>
       </div>
     </header>
   );

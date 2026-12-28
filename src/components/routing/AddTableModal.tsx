@@ -2,9 +2,14 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle } from 'lucide-react';
 import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
-import { ResponsiveModal, showSuccessToast } from '@/components/vyos';
+import {
+  AlertBanner,
+  FormField,
+  ResponsiveModal,
+  VyosInput,
+  showSuccessToast,
+} from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
 import type { CreateRoutingTableInput } from '@/api/types';
 import { RESERVED_TABLE_IDS } from './utils';
@@ -130,76 +135,45 @@ export function AddTableModal({
       onSubmit={handleSubmit}
     >
       {/* Name FIRST (matches Penpot d0570498) */}
-      <div className="flex flex-col">
-        <label
-          htmlFor="table-name"
-          className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-        >
-          {t('routing.addTableModal.nameLabel')}
-        </label>
-        <input
+      <FormField
+        id="table-name"
+        label={t('routing.addTableModal.nameLabel')}
+        error={nameError ?? undefined}
+      >
+        <VyosInput
           id="table-name"
           type="text"
+          error={Boolean(nameError)}
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('routing.addTableModal.namePlaceholder')}
-          className={`h-10 w-full rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
-            nameError
-              ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-              : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus:border-[#FF9101] dark:focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:bg-[#303237]'
-          }`}
+          className="px-[18px]"
         />
-        {nameError && (
-          <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
-            {nameError}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       {/* Number SECOND */}
-      <div className="flex flex-col">
-        <label
-          htmlFor="table-number"
-          className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-        >
-          {t('routing.addTableModal.numberLabel')}
-        </label>
-        <input
+      <FormField
+        id="table-number"
+        label={t('routing.addTableModal.numberLabel')}
+        error={numberError ?? undefined}
+      >
+        <VyosInput
           id="table-number"
           type="number"
           min={1}
           max={200}
+          error={Boolean(numberError)}
           value={number}
           onChange={(e) => setNumber(e.target.value)}
           placeholder={t('routing.addTableModal.numberPlaceholder')}
-          className={`h-10 w-full rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
-            numberError
-              ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-              : 'border-[#D5E0E7] bg-white dark:border-[#676D7C]/50 focus:border-[#FF9101] dark:focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:bg-[#303237]'
-          }`}
+          className="px-[18px]"
         />
-        {numberError && (
-          <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
-            {numberError}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       {submitError && (
-        <div
-          role="alert"
-          className="flex flex-col gap-2 rounded-[4px] border border-[#F65555]/30 bg-[#F65555]/10 p-3 text-[13px] text-[#F65555]"
-        >
-          <div className="flex items-start gap-2">
-            <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <span>{submitError}</span>
-          </div>
-          {cliFallback && (
-            <pre className="overflow-x-auto rounded-[4px] bg-[#202027] p-2.5 font-mono text-[12px] text-[#FFBF12]">
-              {cliFallback}
-            </pre>
-          )}
-        </div>
+        <AlertBanner variant="error" codeBlock={cliFallback ?? undefined}>
+          {submitError}
+        </AlertBanner>
       )}
     </ResponsiveModal>
   );

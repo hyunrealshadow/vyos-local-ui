@@ -1,13 +1,22 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { AlertCircle, ChevronDown, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
 import type { CreateVrfInput, RoutingTableInfo, VrfInterfaceSummary } from '@/api/types';
 import { InfoIcon } from '@/components/common/InfoIcon';
-import { InterfaceIcon } from '@/components/common/InterfaceIcon';
-import { ActionTooltip, ResponsiveModal, showSuccessToast } from '@/components/vyos';
+import { InterfaceTypeIcon } from '@/components/common/InterfaceTypeIcon';
+import {
+  ActionTooltip,
+  AlertBanner,
+  FormField,
+  ResponsiveModal,
+  VyosInput,
+  showSuccessToast,
+  vyosDropdownContentClass,
+  vyosFieldShellClass,
+} from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import {
@@ -232,14 +241,11 @@ export function AddVrfModal({
       onSubmit={handleSubmit}
     >
       {/* VRF Name with Reserved names tooltip */}
-      <div className="flex flex-col">
-        <div className="mb-1 flex items-center gap-1.5">
-          <label
-            htmlFor="vrf-name"
-            className="font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-          >
-            {t('vrf.addModal.nameLabel')}
-          </label>
+      <FormField
+        id="vrf-name"
+        label={t('vrf.addModal.nameLabel')}
+        error={nameError ?? undefined}
+        labelExtra={
           <ActionTooltip
             content={t('vrf.addModal.reservedHint')}
             side={isMobile ? 'top' : 'right'}
@@ -253,38 +259,31 @@ export function AddVrfModal({
               <InfoIcon className="size-3.5" />
             </button>
           </ActionTooltip>
-        </div>
-        <input
+        }
+      >
+        <VyosInput
           id="vrf-name"
           type="text"
+          error={Boolean(nameError)}
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('vrf.addModal.namePlaceholder')}
-          className={`h-10 w-full rounded-[4px] border px-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
-            nameError
-              ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-              : 'border-[#D5E0E7] bg-white focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:focus:border-[#FF9101]'
-          }`}
+          className="px-[18px]"
         />
-        {nameError && (
-          <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
-            {nameError}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       {/* Routing Table combobox (existing 100-65535 tables OR custom number) */}
-      <div className="relative flex flex-col">
-        <label
-          htmlFor="vrf-table"
-          className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-        >
-          {t('vrf.addModal.tableLabel')}
-        </label>
+      <FormField
+        id="vrf-table"
+        label={t('vrf.addModal.tableLabel')}
+        error={tableError ?? undefined}
+        className="relative"
+      >
         <div className="relative">
-          <input
+          <VyosInput
             id="vrf-table"
             type="text"
+            error={Boolean(tableError)}
             value={tableInput}
             onFocus={() => setTableDropdownOpen(true)}
             onBlur={() => window.setTimeout(() => setTableDropdownOpen(false), 150)}
@@ -293,17 +292,17 @@ export function AddVrfModal({
               setTableDropdownOpen(true);
             }}
             placeholder={t('vrf.addModal.tablePlaceholder')}
-            className={`h-10 w-full rounded-[4px] border pr-9 pl-[18px] font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:outline-none dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C] ${
-              tableError
-                ? 'border-2 border-[#F65555] bg-[#F65555]/[0.06]'
-                : 'border-[#D5E0E7] bg-white focus:border-[#FF9101] focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:focus:border-[#FF9101]'
-            }`}
+            className="pr-9 pl-[18px]"
           />
           <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#FF9101]" />
         </div>
 
         {tableDropdownOpen && vrfTableOptions.length > 0 && (
-          <div className="absolute top-[64px] left-0 z-40 max-h-[192px] w-full overflow-y-auto rounded-[4px] border border-[#D5E0E7] bg-white py-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:border-[#454852] dark:bg-[#303237]">
+          <div
+            className={vyosDropdownContentClass(
+              'absolute top-[64px] left-0 z-40 max-h-[192px] w-full overflow-y-auto py-1.5',
+            )}
+          >
             {vrfTableOptions.map((tbl) => {
               const isUsed = occupiedTableIds.includes(tbl.id);
               const label = `${tbl.name} ${tbl.id}`;
@@ -317,7 +316,7 @@ export function AddVrfModal({
                     setTableInput(label);
                     setTableDropdownOpen(false);
                   }}
-                  className="flex h-[34px] w-full cursor-pointer items-center justify-between px-[18px] text-left font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] transition-colors hover:bg-[#F3F5F8] disabled:cursor-not-allowed disabled:opacity-45 dark:text-[#D5E0E7] dark:hover:bg-[#202027]/60"
+                  className="flex h-[34px] w-full cursor-pointer items-center justify-between px-[18px] text-left font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] transition-colors hover:bg-[#F3F5F8] disabled:cursor-not-allowed disabled:opacity-45 dark:text-[#D5E0E7] dark:hover:bg-[#F3F5F8]/10"
                 >
                   <span className="truncate">{label}</span>
                   {isUsed && (
@@ -330,31 +329,26 @@ export function AddVrfModal({
             })}
           </div>
         )}
-
-        {tableError && (
-          <p className="mt-1 font-sans text-[12px] font-normal tracking-[-0.04em] text-[#F65555]">
-            {tableError}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       {/* Network Interfaces multi-select tag input */}
-      <div className="relative flex flex-col">
-        <label
-          htmlFor="vrf-interfaces"
-          className="mb-1 font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-        >
-          {t('vrf.addModal.interfacesLabel')}
-        </label>
+      <FormField
+        id="vrf-interfaces"
+        label={t('vrf.addModal.interfacesLabel')}
+        className="relative"
+      >
         <div
-          className="flex min-h-10 flex-wrap items-center gap-1 rounded-[4px] border border-[#D5E0E7] bg-white p-1 focus-within:border-[#FF9101] focus-within:ring-1 focus-within:ring-inset focus-within:ring-[#FF9101] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:focus-within:border-[#FF9101]"
+          className={vyosFieldShellClass({
+            focusWithin: true,
+            className: 'flex h-auto min-h-10 flex-wrap items-center gap-1 p-1',
+          })}
         >
           {selectedIfs.map((ifName) => (
             <span
               key={ifName}
               className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#F3F5F8] px-2 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] dark:bg-[#202027] dark:text-white"
             >
-              <InterfaceIcon className="size-4 shrink-0 text-[#2F80ED]" />
+              <InterfaceTypeIcon name={ifName} className="size-4 shrink-0" />
               <span>{ifName}</span>
               <button
                 type="button"
@@ -383,9 +377,11 @@ export function AddVrfModal({
 
         {ifDropdownOpen && (
           <div
-            className={`absolute left-0 z-40 max-h-[192px] w-full overflow-y-auto rounded-[4px] border border-[#D5E0E7] bg-white py-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:border-[#454852] dark:bg-[#303237] ${
-              isMobile ? 'bottom-full mb-1' : 'top-full mt-1'
-            }`}
+            className={vyosDropdownContentClass(
+              `absolute left-0 z-40 max-h-[192px] w-full overflow-y-auto py-1.5 ${
+                isMobile ? 'bottom-full mb-1' : 'top-full mt-1'
+              }`,
+            )}
           >
             {filteredInterfaces.length === 0 ? (
               <div className="px-[18px] py-2 font-sans text-[13px] text-[#A3AEB3]">
@@ -402,10 +398,14 @@ export function AddVrfModal({
                     setIfSearch('');
                     setIfDropdownOpen(false);
                   }}
-                  className="flex h-[34px] w-full cursor-pointer items-center justify-between px-[18px] text-left font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] transition-colors hover:bg-[#F3F5F8] dark:text-[#D5E0E7] dark:hover:bg-[#202027]/60"
+                  className="flex h-[34px] w-full cursor-pointer items-center justify-between px-[18px] text-left font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] transition-colors hover:bg-[#F3F5F8] dark:text-[#D5E0E7] dark:hover:bg-[#F3F5F8]/10"
                 >
                   <span className="flex items-center gap-2">
-                    <InterfaceIcon className="size-4 shrink-0 text-[#2F80ED]" />
+                    <InterfaceTypeIcon
+                      name={iface.name}
+                      configType={iface.configType}
+                      className="size-4 shrink-0"
+                    />
                     {renderHighlighted(iface.name)}
                   </span>
                   {iface.vrf && (
@@ -418,23 +418,12 @@ export function AddVrfModal({
             )}
           </div>
         )}
-      </div>
+      </FormField>
 
       {submitError && (
-        <div
-          role="alert"
-          className="flex flex-col gap-2 rounded-[4px] border border-[#F65555]/30 bg-[#F65555]/10 p-3 text-[13px] text-[#F65555]"
-        >
-          <div className="flex items-start gap-2">
-            <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <span>{submitError}</span>
-          </div>
-          {cliFallback && (
-            <pre className="overflow-x-auto rounded-[4px] bg-[#202027] p-2.5 font-mono text-[12px] text-[#FFBF12]">
-              {cliFallback}
-            </pre>
-          )}
-        </div>
+        <AlertBanner variant="error" codeBlock={cliFallback ?? undefined}>
+          {submitError}
+        </AlertBanner>
       )}
     </ResponsiveModal>
   );

@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@unrealshadow/ui-kit/components/button';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import { AuthExpiredError, vyosApi } from '@/api/client';
 import { vrfOverviewQueryOptions } from '@/api/queries';
 import type { VrfItem } from '@/api/types';
 import {
+  AlertBanner,
   EmptyState,
   FloatingAddButton,
+  VyosButton,
   cycleSort,
   showSuccessToast,
 } from '@/components/vyos';
@@ -161,26 +161,20 @@ export function VrfPage() {
       )}
 
       {(loadError || actionError) && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[#EB5757]/25 bg-[#EB5757]/10 px-4 py-3"
+        <AlertBanner
+          variant="error"
+          onDismiss={loadError ? undefined : () => setActionError(null)}
+          dismissLabel={t('common.close')}
+          action={
+            loadError ? (
+              <VyosButton size="sm" onClick={() => void overviewQuery.refetch()}>
+                {t('dashboard.retry')}
+              </VyosButton>
+            ) : undefined
+          }
         >
-          <div className="flex items-center gap-2 text-[#EB5757]">
-            <AlertCircle className="size-4 shrink-0" />
-            <span className="font-sans text-[14px] font-medium">
-              {loadError ? `${t('vrf.errorLoad')} (${loadError})` : actionError}
-            </span>
-          </div>
-          {loadError && (
-            <Button
-              type="button"
-              onClick={() => void overviewQuery.refetch()}
-              className="h-8 rounded-[4px] bg-[#FF9101] px-3 text-[13px] text-white hover:bg-[#E68200]"
-            >
-              {t('dashboard.retry')}
-            </Button>
-          )}
-        </div>
+          {loadError ? `${t('vrf.errorLoad')} (${loadError})` : actionError}
+        </AlertBanner>
       )}
 
       {overviewQuery.isPending ? (

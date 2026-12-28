@@ -1,6 +1,7 @@
 import { Link, useLocation } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Construction } from 'lucide-react';
+import { vyosButtonClass } from '@/components/vyos';
 
 interface PlaceholderPageProps {
   titleKey: string;
@@ -27,7 +28,7 @@ export function PlaceholderPage({ titleKey, descriptionKey }: PlaceholderPagePro
       </p>
       <Link
         to="/"
-        className="mt-6 inline-flex h-[38px] items-center justify-center rounded-[4px] border-2 border-[#A3AEB3] bg-white px-4 font-sans text-[14px] font-semibold text-[#303237] transition-colors hover:border-[#676D7C] hover:bg-[#F6F8FA] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:bg-[#303237]"
+        className={vyosButtonClass({ variant: 'outline', size: 'sm', className: 'mt-6 h-[38px] px-4' })}
       >
         {t('common.backToDashboard')}
       </Link>

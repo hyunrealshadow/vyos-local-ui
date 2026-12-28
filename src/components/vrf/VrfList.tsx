@@ -2,11 +2,12 @@ import { useMemo } from 'react';
 import { Power, PowerOff, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { VrfItem } from '@/api/types';
-import { InterfaceIcon } from '@/components/common/InterfaceIcon';
 import { VrfIcon } from '@/components/common/VrfIcon';
 import {
   ConfirmAction,
+  InterfaceChip,
   ResponsiveTable,
+  StatusDot,
   type ResponsiveColumn,
 } from '@/components/vyos';
 import {
@@ -71,11 +72,10 @@ export function VrfList({
             <div className="flex items-center gap-3">
               <VrfIcon className="size-5 shrink-0 text-[#676D7C] dark:text-[#A3AEB3]" />
               <div className="flex min-w-0 items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`size-2 shrink-0 rounded-full ${
-                    isActive ? 'bg-[#47D682]' : 'bg-[#A3AEB3] dark:bg-[#676D7C]'
-                  }`}
+                <StatusDot
+                  status={isActive ? 'active' : 'disabled'}
+                  size="md"
+                  bordered={false}
                 />
                 <span className="sr-only">
                   {isActive ? t('vrf.status.active') : t('vrf.status.disabled')}
@@ -124,15 +124,12 @@ export function VrfList({
           ) : (
             <div className="flex flex-wrap items-center gap-1.5">
               {vrf.interfaces.map((ifName) => (
-                <button
+                <InterfaceChip
                   key={ifName}
-                  type="button"
+                  name={ifName}
+                  size="sm"
                   onClick={() => onSelectInterface(ifName, vrf.name)}
-                  className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-[4px] border border-[#D5E0E7] bg-white px-2 font-sans text-[12px] font-medium leading-none tracking-[-0.02em] text-[#303237] transition-colors hover:border-[#FF9101] hover:text-[#FF9101] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:border-[#454852] dark:bg-[#202027] dark:text-white dark:hover:border-[#FF9101] dark:hover:text-[#FF9101]"
-                >
-                  <InterfaceIcon className="size-4 shrink-0 text-[#2F80ED]" />
-                  <span>{ifName}</span>
-                </button>
+                />
               ))}
             </div>
           ),
@@ -144,15 +141,12 @@ export function VrfList({
           ) : (
             <div className="flex flex-wrap justify-end gap-1.5">
               {vrf.interfaces.map((ifName) => (
-                <button
+                <InterfaceChip
                   key={ifName}
-                  type="button"
+                  name={ifName}
+                  size="sm"
                   onClick={() => onSelectInterface(ifName, vrf.name)}
-                  className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-[4px] border border-[#D5E0E7] bg-white px-2 font-sans text-[12px] font-medium leading-none tracking-[-0.02em] text-[#303237] hover:border-[#FF9101] hover:text-[#FF9101] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:border-[#454852] dark:bg-[#202027] dark:text-white dark:hover:border-[#FF9101]"
-                >
-                  <InterfaceIcon className="size-4 shrink-0 text-[#2F80ED]" />
-                  <span>{ifName}</span>
-                </button>
+                />
               ))}
             </div>
           ),

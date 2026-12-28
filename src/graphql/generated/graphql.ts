@@ -21,6 +21,11 @@ export type DashboardOverviewQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type DashboardOverviewQuery = { SystemStatus: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowSummaryCpu: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowCpu: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, cpuDetail: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowStorage: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, r4: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, r6: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowSummaryBgp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowConnectionsSummaryIpsec: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowServerPoolStatisticsDhcp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, dhcpCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, l2tpStats: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, pptpStats: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnServer: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnS2s: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnClient: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
 
+export type InterfacesOverviewQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type InterfacesOverviewQuery = { ShowInterfaces: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ifCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, vrfCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
 export type RoutesListQueryVariables = Exact<{
   family: FamilyRoute;
   table?: number | null | undefined;
@@ -219,6 +224,33 @@ export const DashboardOverviewDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DashboardOverviewQuery, DashboardOverviewQueryVariables>;
+export const InterfacesOverviewDocument = new TypedDocumentString(`
+    query InterfacesOverview {
+  ShowInterfaces(
+    data: { intf_name: null, intf_type: null, vif: null, vrrp: null }
+  ) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ifCfg: ShowConfig(data: { path: ["interfaces"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  vrfCfg: ShowConfig(data: { path: ["vrf"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<InterfacesOverviewQuery, InterfacesOverviewQueryVariables>;
 export const RoutesListDocument = new TypedDocumentString(`
     query RoutesList($family: FamilyRoute!, $table: Int, $vrf: String, $net: String) {
   ShowRoute(data: { family: $family, table: $table, vrf: $vrf, net: $net }) {

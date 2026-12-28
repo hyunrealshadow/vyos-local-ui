@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { Button } from '@unrealshadow/ui-kit/components/button';
+import { VyosButton } from './VyosButton';
 
 export function EmptyIllustration({ className }: { className?: string }) {
   return (
@@ -39,8 +39,8 @@ export interface EmptyStateProps {
   onClear: () => void;
   emptyTitle: string;
   emptyDescription: string;
-  actionLabel: string;
-  onAction: () => void;
+  actionLabel?: string;
+  onAction?: () => void;
 }
 
 export function EmptyState({
@@ -60,14 +60,9 @@ export function EmptyState({
         <p className="mt-4 font-sans text-[15px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
           {filteredMessage}
         </p>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onClear}
-          className="mt-5 h-9 rounded-[4px] border-2 border-[#A3AEB3] bg-white px-4 font-sans text-[14px] font-semibold tracking-[-0.02em] text-[#303237] shadow-none hover:bg-[#F6F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:bg-[#303237]"
-        >
+        <VyosButton variant="outline" size="sm" onClick={onClear} className="mt-5 h-9 px-4">
           {clearLabel}
-        </Button>
+        </VyosButton>
       </div>
     );
   }
@@ -81,14 +76,15 @@ export function EmptyState({
       <p className="mt-3 max-w-[404px] font-sans text-[16px] font-medium leading-[1.5] tracking-[-0.04em] text-[#A3AEB3]">
         {emptyDescription}
       </p>
-      <Button
-        type="button"
-        onClick={onAction}
-        className="mt-8 inline-flex h-10 items-center gap-1.5 rounded-[4px] bg-[#FF9101] px-4 font-sans text-[16px] font-semibold leading-[20px] tracking-[-0.02em] text-white hover:bg-[#E68200] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#202027]"
-      >
-        <Plus className="size-5" strokeWidth={2.5} />
-        {actionLabel}
-      </Button>
+      {actionLabel && onAction && (
+        <VyosButton
+          onClick={onAction}
+          className="mt-8 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#202027]"
+        >
+          <Plus strokeWidth={2.5} />
+          {actionLabel}
+        </VyosButton>
+      )}
     </div>
   );
 }

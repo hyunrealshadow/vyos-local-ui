@@ -10,6 +10,7 @@ import { LoginPage } from '@/pages/LoginPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { RoutingPage } from '@/pages/RoutingPage';
 import { VrfPage } from '@/pages/VrfPage';
+import { InterfacesPage } from '@/pages/InterfacesPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 
@@ -156,12 +157,7 @@ const dhcpRoute = createRoute({
 const interfacesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/interfaces',
-  component: () => (
-    <PlaceholderPage
-      titleKey="placeholder.interfaces.title"
-      descriptionKey="placeholder.interfaces.description"
-    />
-  ),
+  component: InterfacesPage,
 });
 
 const logsRoute = createRoute({

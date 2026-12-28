@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle } from 'lucide-react';
-import { Button } from '@unrealshadow/ui-kit/components/button';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import type { FamilyRoute } from '@/graphql/generated/graphql';
 import { AuthExpiredError } from '@/api/client';
@@ -20,8 +18,10 @@ import { RoutingToolbar } from '@/components/routing/RoutingToolbar';
 import { RoutesList } from '@/components/routing/RoutesList';
 import { RoutesPaginator } from '@/components/routing/RoutesPaginator';
 import {
+  AlertBanner,
   EmptyState,
   FloatingAddButton,
+  VyosButton,
   cycleSort,
   type VrfSelectOption,
 } from '@/components/vyos';
@@ -228,24 +228,16 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
       )}
 
       {error && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[#EB5757]/25 bg-[#EB5757]/10 px-4 py-3"
+        <AlertBanner
+          variant="error"
+          action={
+            <VyosButton size="sm" onClick={() => void routesQuery.refetch()}>
+              {t('dashboard.retry')}
+            </VyosButton>
+          }
         >
-          <div className="flex items-center gap-2 text-[#EB5757]">
-            <AlertCircle className="size-4 shrink-0" />
-            <span className="font-sans text-[14px] font-medium">
-              {t('routing.errorLoad')} ({error})
-            </span>
-          </div>
-          <Button
-            type="button"
-            onClick={() => void routesQuery.refetch()}
-            className="h-8 rounded-[4px] bg-[#FF9101] px-3 text-[13px] text-white hover:bg-[#E68200]"
-          >
-            {t('dashboard.retry')}
-          </Button>
-        </div>
+          {t('routing.errorLoad')} ({error})
+        </AlertBanner>
       )}
 
       {routesQuery.isPending ? (

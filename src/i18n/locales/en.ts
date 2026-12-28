@@ -500,6 +500,71 @@ const en = {
         'System settings, users, images, and configuration backup are scheduled for the next implementation phase.',
     },
   },
+  interfaces: {
+    searchLabel: 'Search',
+    searchPlaceholder: 'Type something here...',
+    filters: {
+      statusLabel: 'Status:',
+      viewLabel: 'View:',
+    },
+    status: {
+      all: 'All',
+      active: 'Active',
+      inactive: 'Inactive',
+    },
+    view: {
+      simple: 'Simple',
+      detailed: 'Detailed',
+      table: 'Table',
+    },
+    sections: {
+      interfaces: 'Interfaces',
+      bonds: 'Bonds',
+      bridges: 'Bridges',
+    },
+    types: {
+      interface: 'Network Interface',
+      bond: 'Bond',
+      bridge: 'Bridge',
+    },
+    columns: {
+      name: 'Name',
+      status: 'Status',
+      address: 'Address',
+      in: 'In',
+      out: 'Out',
+      error: 'Error',
+    },
+    sortOptions: {
+      nameAsc: 'A-Z',
+      nameDesc: 'Z-A',
+      byStatus: 'by Status',
+    },
+    errorsSuffix: 'errors',
+    errorsBreakdown: 'RX errors: {{rx}}, TX errors: {{tx}}',
+    collapseAddresses: 'Collapse addresses',
+    actions: {
+      moreInfo: 'More Info',
+      detailedInfo: 'Detailed Info',
+      activate: 'Activate',
+      deactivate: 'Deactivate',
+      activateInterface: 'Activate Interface',
+      deactivateInterface: 'Deactivate Interface',
+    },
+    confirm: {
+      activateMessage: 'Are you sure you want to activate interface {{name}}?',
+      deactivateMessage: 'Are you sure you want to deactivate interface {{name}}?',
+    },
+    zoom: {
+      in: 'Zoom in',
+      out: 'Zoom out',
+      reset: 'Reset zoom',
+    },
+    emptyTitle: 'No network interfaces',
+    emptyDescription: 'No network interfaces were reported by VyOS.',
+    emptyFiltered: 'No network interfaces match your current filter.',
+    errorLoad: 'Failed to load network interfaces from VyOS API.',
+  },
 } as const;
 
 export default en;

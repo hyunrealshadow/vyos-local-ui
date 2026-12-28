@@ -9,6 +9,7 @@ import {
   SheetTitle,
 } from '@unrealshadow/ui-kit/components/sheet';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { CloseCircleButton } from './CloseCircleButton';
 
 export interface ResponsiveDrawerProps {
   open: boolean;
@@ -66,18 +67,11 @@ export function ResponsiveDrawer({
               </SheetDescription>
             )}
           </div>
-          <button
-            type="button"
+          <CloseCircleButton
+            size={isMobile ? 'sm' : 'md'}
             onClick={onClose}
-            aria-label={closePanelLabel}
-            className={
-              isMobile
-                ? 'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F3F5F8] text-[#676D7C] transition-colors hover:bg-[#E7ECF1] hover:text-[#202027] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:bg-[#303237] dark:text-[#A3AEB3] dark:hover:bg-[#3B3F47] dark:hover:text-white'
-                : 'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F3F5F8] text-[#676D7C] transition-colors hover:bg-[#E7ECF1] hover:text-[#202027] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:bg-[#303237] dark:text-[#A3AEB3] dark:hover:bg-[#3B3F47] dark:hover:text-white'
-            }
-          >
-            <X className={isMobile ? 'size-3.5' : 'size-4'} />
-          </button>
+            ariaLabel={closePanelLabel}
+          />
         </SheetHeader>
 
         <ScrollArea className="min-h-0 flex-1">

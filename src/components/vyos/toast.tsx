@@ -1,16 +1,39 @@
 import { X } from 'lucide-react';
 import { toast } from '@unrealshadow/ui-kit/components/sonner';
 
-export function showSuccessToast(title: string, description: string) {
+export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
+
+const VARIANT_BORDER: Record<ToastVariant, string> = {
+  success: 'border-[#47D682]',
+  error: 'border-[#F65555]',
+  warning: 'border-[#FFBF12]',
+  info: 'border-[#A3AEB3]',
+};
+
+const VARIANT_STRIPE: Record<ToastVariant, string> = {
+  success: 'bg-[#47D682]/30',
+  error: 'bg-[#F65555]/30',
+  warning: 'bg-[#FFBF12]/30',
+  info: 'bg-[#A3AEB3]/30',
+};
+
+const VARIANT_EDGE: Record<ToastVariant, string> = {
+  success: 'bg-[#47D682]',
+  error: 'bg-[#F65555]',
+  warning: 'bg-[#FFBF12]',
+  info: 'bg-[#A3AEB3]',
+};
+
+export function showToast(variant: ToastVariant, title: string, description: string) {
   toast.custom((id) => (
     <div
-      role="status"
-      className="flex min-h-[90px] w-[calc(100vw-24px)] max-w-[530px] overflow-hidden rounded-[6px] border border-[#47D682] bg-white shadow-[0_4px_16px_rgba(0,0,0,0.08)] sm:w-[530px] dark:bg-[#303237]"
+      role={variant === 'error' ? 'alert' : 'status'}
+      className={`flex min-h-[90px] w-[calc(100vw-24px)] max-w-[530px] overflow-hidden rounded-[6px] border bg-white shadow-[var(--vyos-shadow-notification)] sm:w-[530px] dark:bg-[#303237] ${VARIANT_BORDER[variant]}`}
     >
-      <div className="flex w-[30px] shrink-0">
-        <div className="w-[7px] bg-[#47D682]" />
+      <div className={`flex w-[30px] shrink-0 ${VARIANT_STRIPE[variant]}`}>
+        <div className={`w-[7px] ${VARIANT_EDGE[variant]}`} />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-[22px]">
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 py-[22px] pl-4">
         <p className="font-heading text-[16px] font-semibold leading-[1.125] tracking-[-0.5px] text-[#303237] dark:text-white">
           {title}
         </p>
@@ -30,4 +53,20 @@ export function showSuccessToast(title: string, description: string) {
       </div>
     </div>
   ));
+}
+
+export function showSuccessToast(title: string, description: string) {
+  showToast('success', title, description);
+}
+
+export function showErrorToast(title: string, description: string) {
+  showToast('error', title, description);
+}
+
+export function showWarningToast(title: string, description: string) {
+  showToast('warning', title, description);
+}
+
+export function showInfoToast(title: string, description: string) {
+  showToast('info', title, description);
 }

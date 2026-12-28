@@ -1,12 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { AlertCircle, Power, PowerOff } from 'lucide-react';
+import { Power, PowerOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
 import { interfaceDetailQueryOptions } from '@/api/queries';
-import { InterfaceIcon } from '@/components/common/InterfaceIcon';
-import { ResponsiveDrawer, showSuccessToast } from '@/components/vyos';
+import type { NetworkInterfaceItem } from '@/api/types';
+import {
+  InterfaceTypeIcon,
+  getInterfaceCategory,
+} from '@/components/common/InterfaceTypeIcon';
+import { VrfIcon } from '@/components/common/VrfIcon';
+import {
+  AlertBanner,
+  InterfaceChip,
+  MenuActionItem,
+  ResponsiveDrawer,
+  StatusDot,
+  showSuccessToast,
+} from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
 import { formatCounter } from './utils';
 
@@ -14,6 +26,8 @@ interface VrfInterfaceDrawerProps {
   interfaceName: string | null;
   configType?: string;
   vrfName?: string | null;
+  initialData?: NetworkInterfaceItem | null;
+  onSelectConnection?: (ifName: string) => void;
   onClose: () => void;
 }
 
@@ -21,6 +35,8 @@ export function VrfInterfaceDrawer({
   interfaceName,
   configType,
   vrfName,
+  initialData,
+  onSelectConnection,
   onClose,
 }: VrfInterfaceDrawerProps) {
   const { t } = useTranslation();
@@ -29,14 +45,26 @@ export function VrfInterfaceDrawer({
   const queryClient = useQueryClient();
 
   const open = Boolean(interfaceName);
-  const detailQuery = useQuery(
-    interfaceDetailQueryOptions(interfaceName ?? '', configType, vrfName),
-  );
+  const useInitial = Boolean(initialData && initialData.name === interfaceName);
+  const detailQuery = useQuery({
+    ...interfaceDetailQueryOptions(interfaceName ?? '', configType, vrfName),
+    enabled: open && !useInitial,
+  });
+
+  const detail = useInitial && initialData ? initialData : detailQuery.data;
+  const resolvedConfigType = configType ?? detail?.configType;
+  const category = getInterfaceCategory(interfaceName ?? '', resolvedConfigType);
+  const subtitle =
+    category === 'bond'
+      ? t('interfaces.types.bond')
+      : category === 'bridge'
+        ? t('interfaces.types.bridge')
+        : t('vrf.interfaceDrawer.subtitle');
 
   const toggleMutation = useMutation({
     mutationFn: async (disabled: boolean) => {
-      if (!interfaceName || !configType) return;
-      await vyosApi.setInterfaceDisabled(interfaceName, configType, disabled);
+      if (!interfaceName || !resolvedConfigType) return;
+      await vyosApi.setInterfaceDisabled(interfaceName, resolvedConfigType, disabled);
     },
     onSuccess: (_data, disabled) => {
       if (!interfaceName) return;
@@ -47,6 +75,7 @@ export function VrfInterfaceDrawer({
         }),
       );
       void queryClient.invalidateQueries({ queryKey: ['interfaceDetail', interfaceName] });
+      void queryClient.invalidateQueries({ queryKey: ['interfacesOverview'] });
       void queryClient.invalidateQueries({ queryKey: ['vrfOverview'] });
     },
     onError: (err) => {
@@ -58,59 +87,64 @@ export function VrfInterfaceDrawer({
     },
   });
 
-  const detail = detailQuery.data;
-  const canToggle = Boolean(configType && interfaceName && interfaceName !== 'lo' && detail);
+  const canToggle = Boolean(
+    resolvedConfigType && interfaceName && interfaceName !== 'lo' && detail,
+  );
+  const isLoading = !useInitial && detailQuery.isPending;
+  const hasError = !useInitial && Boolean(detailQuery.error);
 
   const footer =
     canToggle && detail ? (
       <div className="shrink-0 border-t border-[#D5E0E7] dark:border-[#454852]">
-        <button
-          type="button"
+        <MenuActionItem
+          density="drawer"
+          tone={detail.adminDisabled ? 'success' : 'danger'}
           disabled={toggleMutation.isPending}
           onClick={() => toggleMutation.mutate(!detail.adminDisabled)}
-          className={`flex h-[48px] w-full cursor-pointer items-center gap-2.5 px-6 font-sans text-[14px] font-semibold tracking-[-0.03em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF9101] disabled:opacity-50 md:px-8 ${
-            detail.adminDisabled
-              ? 'text-[#47D682] hover:bg-[#47D682]/10'
-              : 'text-[#F65555] hover:bg-[#F65555]/10'
-          }`}
+          icon={detail.adminDisabled ? <Power /> : <PowerOff />}
         >
-          {detail.adminDisabled ? (
-            <Power className="size-4 shrink-0" />
-          ) : (
-            <PowerOff className="size-4 shrink-0" />
-          )}
           <span>
             {detail.adminDisabled
               ? t('vrf.interfaceDrawer.activate')
               : t('vrf.interfaceDrawer.deactivate')}
           </span>
-        </button>
+        </MenuActionItem>
       </div>
     ) : undefined;
+
+  const addressLabel =
+    detail && detail.addresses.length > 1
+      ? t('vrf.interfaceDrawer.addresses')
+      : t('interfaces.columns.address');
 
   return (
     <ResponsiveDrawer
       open={open}
       onClose={onClose}
       title={interfaceName ?? ''}
-      subtitle={t('vrf.interfaceDrawer.subtitle')}
-      titleIcon={<InterfaceIcon className="size-4 shrink-0 text-[#2F80ED]" />}
+      subtitle={subtitle}
+      titleIcon={
+        <InterfaceTypeIcon
+          name={interfaceName ?? ''}
+          configType={resolvedConfigType}
+          category={category}
+          muted={Boolean(detail && !detail.active)}
+          className="size-4 shrink-0"
+        />
+      }
       closePanelLabel={t('common.closePanel')}
       closeLabel={t('common.close')}
       footer={footer}
     >
-      {detailQuery.isPending ? (
+      {isLoading ? (
         <div className="flex flex-col gap-4">
           <Skeleton className="h-10 w-full rounded-[4px]" />
           <Skeleton className="h-10 w-full rounded-[4px]" />
           <Skeleton className="h-10 w-full rounded-[4px]" />
           <Skeleton className="h-16 w-full rounded-[4px]" />
         </div>
-      ) : detailQuery.error ? (
-        <div className="flex items-center gap-2 rounded-[4px] border border-[#F65555]/30 bg-[#F65555]/10 p-3 text-[13px] text-[#F65555]">
-          <AlertCircle className="size-4 shrink-0" />
-          <span>{t('vrf.interfaceDrawer.loadError')}</span>
-        </div>
+      ) : hasError ? (
+        <AlertBanner variant="error">{t('vrf.interfaceDrawer.loadError')}</AlertBanner>
       ) : detail ? (
         <>
           <div className="flex flex-col gap-1 text-[14px]">
@@ -118,11 +152,10 @@ export function VrfInterfaceDrawer({
               {t('vrf.interfaceDrawer.status')}
             </span>
             <div className="flex items-center gap-2 font-sans font-medium text-[#202027] dark:text-white">
-              <span
-                aria-hidden="true"
-                className={`size-2 rounded-full ${
-                  detail.active ? 'bg-[#47D682]' : 'bg-[#A3AEB3] dark:bg-[#676D7C]'
-                }`}
+              <StatusDot
+                status={detail.active ? 'active' : 'disabled'}
+                size="md"
+                bordered={false}
               />
               <span>
                 {detail.active
@@ -134,7 +167,7 @@ export function VrfInterfaceDrawer({
 
           <div className="flex flex-col gap-1 text-[14px]">
             <span className="font-heading text-[#676D7C] dark:text-[#A3AEB3]">
-              {t('vrf.interfaceDrawer.addresses')}
+              {addressLabel}
             </span>
             {detail.addresses.length === 0 ? (
               <span className="font-sans font-medium text-[#202027] dark:text-white">—</span>
@@ -185,6 +218,18 @@ export function VrfInterfaceDrawer({
             </span>
           </div>
 
+          {detail.vrf && (
+            <div className="flex flex-col gap-1 text-[14px]">
+              <span className="font-heading text-[#676D7C] dark:text-[#A3AEB3]">
+                {t('routing.vrfLabel')}
+              </span>
+              <div className="flex items-center gap-1.5 font-sans font-medium text-[#202027] dark:text-white">
+                <VrfIcon className="size-4 shrink-0 text-[#676D7C] dark:text-[#A3AEB3]" />
+                <span>{detail.vrf}</span>
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-col gap-1 text-[14px]">
             <span className="font-heading text-[#676D7C] dark:text-[#A3AEB3]">
               {t('vrf.interfaceDrawer.description')}
@@ -201,19 +246,19 @@ export function VrfInterfaceDrawer({
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {detail.connections.map((conn) => {
-                  const iconColor = conn.startsWith('bond')
-                    ? 'text-[#47D682]'
-                    : conn.startsWith('br')
-                      ? 'text-[#FF9101]'
-                      : 'text-[#2F80ED]';
+                  const isVrfChip = Boolean(vrfName && conn === vrfName);
                   return (
-                    <span
+                    <InterfaceChip
                       key={conn}
-                      className="inline-flex h-6 items-center gap-1 rounded-[4px] border border-[#D5E0E7] bg-white px-2 font-sans text-[12px] font-medium text-[#303237] dark:border-[#303237] dark:bg-[#202027] dark:text-white"
-                    >
-                      <InterfaceIcon className={`size-4 shrink-0 ${iconColor}`} />
-                      <span>{conn}</span>
-                    </span>
+                      name={conn}
+                      isVrf={isVrfChip}
+                      size="md"
+                      onClick={
+                        !isVrfChip && onSelectConnection
+                          ? () => onSelectConnection(conn)
+                          : undefined
+                      }
+                    />
                   );
                 })}
               </div>
@@ -221,26 +266,20 @@ export function VrfInterfaceDrawer({
           )}
 
           {toggleMutation.error && !(toggleMutation.error instanceof AuthExpiredError) && (
-            <div
-              role="alert"
-              className="flex flex-col gap-2 rounded-[4px] border border-[#F65555]/30 bg-[#F65555]/10 p-3 text-[13px] text-[#F65555]"
+            <AlertBanner
+              variant="error"
+              codeBlock={
+                toggleMutation.error instanceof WriteApiUnavailableError
+                  ? toggleMutation.error.commands.join('\n')
+                  : undefined
+              }
             >
-              <div className="flex items-start gap-2">
-                <AlertCircle className="mt-0.5 size-4 shrink-0" />
-                <span>
-                  {toggleMutation.error instanceof WriteApiUnavailableError
-                    ? t('routing.writeApiUnavailable')
-                    : toggleMutation.error instanceof Error
-                      ? toggleMutation.error.message
-                      : 'Failed to update interface'}
-                </span>
-              </div>
-              {toggleMutation.error instanceof WriteApiUnavailableError && (
-                <pre className="overflow-x-auto rounded-[4px] bg-[#202027] p-2.5 font-mono text-[12px] text-[#FFBF12]">
-                  {toggleMutation.error.commands.join('\n')}
-                </pre>
-              )}
-            </div>
+              {toggleMutation.error instanceof WriteApiUnavailableError
+                ? t('routing.writeApiUnavailable')
+                : toggleMutation.error instanceof Error
+                  ? toggleMutation.error.message
+                  : 'Failed to update interface'}
+            </AlertBanner>
           )}
         </>
       ) : null}

@@ -1,9 +1,9 @@
 import type { FormEvent, ReactNode } from 'react';
-import { X } from 'lucide-react';
-import { Button } from '@unrealshadow/ui-kit/components/button';
 import { Dialog, DialogContent, DialogTitle } from '@unrealshadow/ui-kit/components/dialog';
 import { Sheet, SheetContent, SheetTitle } from '@unrealshadow/ui-kit/components/sheet';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { CloseCircleButton } from './CloseCircleButton';
+import { VyosButton } from './VyosButton';
 
 export interface ResponsiveModalProps {
   open: boolean;
@@ -45,14 +45,11 @@ export function ResponsiveModal({
               <SheetTitle className="font-heading text-[18px] font-semibold tracking-[-0.04em] text-[#303237] dark:text-white">
                 {title}
               </SheetTitle>
-              <button
-                type="button"
+              <CloseCircleButton
+                size="sm"
                 onClick={() => onOpenChange(false)}
-                aria-label={closeLabel}
-                className="flex size-6 cursor-pointer items-center justify-center rounded-full bg-[#F3F5F8] text-[#676D7C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:bg-[#303237] dark:text-[#A3AEB3]"
-              >
-                <X className="size-3.5" strokeWidth={2.5} />
-              </button>
+                ariaLabel={closeLabel}
+              />
             </div>
 
             <div className="px-5 py-4">
@@ -60,21 +57,12 @@ export function ResponsiveModal({
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 border-t border-[#D5E0E7] px-5 pt-3.5 pb-5 dark:border-[#303237]">
-              <Button
-                type="submit"
-                disabled={submitDisabled}
-                className="h-10 rounded-[4px] bg-[#FF9101] font-sans text-[16px] font-semibold tracking-[-0.02em] text-white hover:bg-[#E68200] disabled:bg-[#FF9101]/35 disabled:opacity-100"
-              >
+              <VyosButton type="submit" disabled={submitDisabled}>
                 {submitLabel}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                className="h-10 rounded-[4px] border-2 border-[#A3AEB3] bg-white font-sans text-[16px] font-semibold tracking-[-0.02em] text-[#303237] shadow-none hover:bg-[#F6F8FA] dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:bg-[#303237]"
-              >
+              </VyosButton>
+              <VyosButton variant="outline" onClick={() => onOpenChange(false)}>
                 {cancelLabel}
-              </Button>
+              </VyosButton>
             </div>
           </form>
         </SheetContent>
@@ -89,14 +77,12 @@ export function ResponsiveModal({
         className="overflow-visible rounded-[4px] border-0 bg-white p-0 shadow-[0_8px_32px_rgba(0,0,0,0.16)] ring-0 sm:max-w-[584px] dark:bg-[#202027] [&>div]:gap-0 [&>div]:p-0"
       >
         <form onSubmit={onSubmit} className="relative flex flex-col">
-          <button
-            type="button"
+          <CloseCircleButton
+            size="md"
             onClick={() => onOpenChange(false)}
-            aria-label={closeLabel}
-            className="absolute top-7 right-6 flex size-8 cursor-pointer items-center justify-center rounded-full bg-[#F3F5F8] text-[#676D7C] transition-colors hover:bg-[#E7ECF1] hover:text-[#202027] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] sm:top-8 sm:right-10 dark:bg-[#303237] dark:text-[#A3AEB3] dark:hover:bg-[#3C3F47] dark:hover:text-white"
-          >
-            <X className="size-4" strokeWidth={2.25} />
-          </button>
+            ariaLabel={closeLabel}
+            className="absolute top-7 right-6 sm:top-8 sm:right-10"
+          />
 
           <div className="px-6 pt-8 pb-8 sm:px-16 sm:pt-10 sm:pb-10">
             <DialogTitle className="font-heading text-[28px] font-semibold leading-[1.2] tracking-[-0.5px] text-[#303237] dark:text-white">
@@ -108,13 +94,9 @@ export function ResponsiveModal({
 
           <div className="flex h-[96px] items-center justify-between border-t border-[#D5E0E7] px-6 sm:px-16 dark:border-[#303237]">
             <div className="flex items-center gap-5">
-              <Button
-                type="submit"
-                disabled={submitDisabled}
-                className="h-10 rounded-[4px] bg-[#FF9101] px-4 font-sans text-[16px] font-semibold tracking-[-0.02em] text-white hover:bg-[#E68200] disabled:bg-[#FF9101]/35 disabled:opacity-100"
-              >
+              <VyosButton type="submit" disabled={submitDisabled}>
                 {submitLabel}
-              </Button>
+              </VyosButton>
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}

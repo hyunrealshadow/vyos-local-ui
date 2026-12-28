@@ -56,7 +56,7 @@ export function LanguageSwitcher({ variant = 'default' }: LanguageSwitcherProps)
           {t('common.language')}
         </TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="min-w-[132px]">
+      <DropdownMenuContent align="end" className="min-w-[132px] shadow-[var(--vyos-shadow-dropdown)]">
         <DropdownMenuRadioGroup
           value={current}
           onValueChange={(value) => changeLanguage(value as SupportedLocale)}

@@ -489,6 +489,71 @@ const zhCN = {
       description: '系统设置、用户、镜像与配置备份功能将在下一阶段实现。',
     },
   },
+  interfaces: {
+    searchLabel: '搜索',
+    searchPlaceholder: '输入接口名称、IP 地址或描述...',
+    filters: {
+      statusLabel: '状态：',
+      viewLabel: '视图：',
+    },
+    status: {
+      all: '全部',
+      active: '活跃',
+      inactive: '未启用',
+    },
+    view: {
+      simple: '简洁',
+      detailed: '详细',
+      table: '表格',
+    },
+    sections: {
+      interfaces: '接口',
+      bonds: '聚合接口',
+      bridges: '桥接',
+    },
+    types: {
+      interface: '网络接口',
+      bond: '聚合接口',
+      bridge: '桥接',
+    },
+    columns: {
+      name: '名称',
+      status: '状态',
+      address: '地址',
+      in: '入站',
+      out: '出站',
+      error: '错误',
+    },
+    sortOptions: {
+      nameAsc: '名称 A-Z',
+      nameDesc: '名称 Z-A',
+      byStatus: '按状态',
+    },
+    errorsSuffix: '个错误',
+    errorsBreakdown: '接收错误：{{rx}}，发送错误：{{tx}}',
+    collapseAddresses: '收起地址',
+    actions: {
+      moreInfo: '更多信息',
+      detailedInfo: '详细信息',
+      activate: '启用',
+      deactivate: '禁用',
+      activateInterface: '启用接口',
+      deactivateInterface: '禁用接口',
+    },
+    confirm: {
+      activateMessage: '确定要启用接口 {{name}} 吗？',
+      deactivateMessage: '确定要禁用接口 {{name}} 吗？',
+    },
+    zoom: {
+      in: '放大',
+      out: '缩小',
+      reset: '重置缩放',
+    },
+    emptyTitle: '暂无网络接口',
+    emptyDescription: 'VyOS 当前未返回任何网络接口。',
+    emptyFiltered: '没有符合当前筛选条件的网络接口。',
+    errorLoad: '从 VyOS API 获取网络接口失败。',
+  },
 } as const;
 
 export default zhCN;

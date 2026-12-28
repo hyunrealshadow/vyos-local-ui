@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@unrealshadow/ui-kit/components/select';
+import { vyosDropdownContentClass, vyosSelectTriggerClass } from '@/components/vyos';
 
 interface RoutesPaginatorProps {
   tableId: number;
@@ -60,14 +61,14 @@ export function RoutesPaginator({
           <SelectTrigger
             size="sm"
             aria-label="Rows per page"
-            className="h-8 w-[72px] cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white pr-2 pl-3.5 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none hover:bg-[#F6F8FA] dark:border-[#676D7C] focus-visible:border-[#FF9101] dark:focus-visible:border-[#FF9101] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF9101] dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:bg-[#3C3F47] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]"
+            className={vyosSelectTriggerClass('w-[72px] pr-2 pl-3.5')}
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent
             side="bottom"
             align="start"
-            className="w-(--anchor-width) min-w-[72px] rounded-[4px] border border-[#D5E0E7] bg-white shadow-[0_4px_16px_rgba(0,0,0,0.08)] ring-0 dark:border-[#454852] dark:bg-[#303237]"
+            className={vyosDropdownContentClass('w-(--anchor-width) min-w-[72px]')}
           >
             {PAGE_SIZE_OPTIONS.map((opt) => (
               <SelectItem
@@ -104,7 +105,7 @@ export function RoutesPaginator({
                   aria-current={active ? 'page' : undefined}
                   className={`flex size-8 cursor-pointer items-center justify-center rounded-[4px] font-sans text-[14px] font-medium tracking-[-0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] ${
                     active
-                      ? 'border border-transparent bg-[#FF9101] text-white'
+                      ? 'border border-transparent bg-[#FF9101] text-white dark:text-[#303237]'
                       : 'border border-[#D5E0E7] bg-white text-[#303237] hover:border-[#A3AEB3] dark:border-transparent dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:bg-[#3C3F47]'
                   }`}
                 >

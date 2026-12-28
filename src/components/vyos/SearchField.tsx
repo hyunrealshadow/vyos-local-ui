@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { FormField, VyosInput } from './FormField';
 
 export interface SearchFieldProps {
   id: string;
@@ -7,6 +8,7 @@ export interface SearchFieldProps {
   onChange: (val: string) => void;
   placeholder: string;
   clearLabel: string;
+  error?: string;
   className?: string;
 }
 
@@ -17,24 +19,21 @@ export function SearchField({
   onChange,
   placeholder,
   clearLabel,
+  error,
   className = 'w-full min-w-0 md:max-w-[333px] lg:w-[321px] lg:shrink-0',
 }: SearchFieldProps) {
   return (
-    <div className={className}>
-      <label
-        htmlFor={id}
-        className="mb-1 block font-sans text-[14px] font-medium leading-[16px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]"
-      >
-        {label}
-      </label>
+    <FormField id={id} label={label} error={error} className={className}>
       <div className="relative">
-        <input
+        <VyosInput
           id={id}
           type="text"
+          size="sm"
+          error={Boolean(error)}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="h-8 w-full rounded-[4px] border border-[#D5E0E7] bg-white px-2.5 pr-7 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] focus:border-[#FF9101] focus:outline-none focus:ring-1 focus:ring-inset focus:ring-[#FF9101] dark:border-[#676D7C] dark:bg-[#303237] dark:text-[#F3F5F8] dark:placeholder:text-[#A3AEB3] dark:focus:border-[#FF9101]"
+          className="pr-7 dark:placeholder:text-[#A3AEB3]"
         />
         {value && (
           <button
@@ -47,6 +46,6 @@ export function SearchField({
           </button>
         )}
       </div>
-    </div>
+    </FormField>
   );
 }

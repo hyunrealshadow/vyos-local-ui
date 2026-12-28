@@ -237,11 +237,49 @@ export interface InterfaceDetailInfo {
   addresses: string[];
   rxBytes: number;
   txBytes: number;
+  rxErrors?: number;
+  txErrors?: number;
   errors: number;
   description: string;
+  vrf?: string | null;
   connections: string[];
   mtu?: number;
   mac?: string;
+}
+
+export type NetworkInterfaceCategory = 'interface' | 'bond' | 'bridge';
+
+export interface NetworkInterfaceItem {
+  name: string;
+  category: NetworkInterfaceCategory;
+  configType?: string;
+  active: boolean;
+  adminDisabled: boolean;
+  operState: string;
+  addresses: string[];
+  rxBytes: number;
+  txBytes: number;
+  rxErrors: number;
+  txErrors: number;
+  errors: number;
+  description: string;
+  vrf: string | null;
+  master?: string;
+  link?: string;
+  connections: string[];
+  mtu?: number;
+  mac?: string;
+}
+
+export interface InterfaceTopologyEdge {
+  id: string;
+  from: string;
+  to: string;
+}
+
+export interface InterfacesOverviewData {
+  interfaces: NetworkInterfaceItem[];
+  edges: InterfaceTopologyEdge[];
 }
 
 export interface CreateVrfInput {

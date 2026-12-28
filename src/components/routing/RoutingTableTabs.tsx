@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@unrealshadow/ui-kit/components/button';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
-import { ActionTooltip } from '@/components/vyos';
+import { ActionTooltip, VyosButton } from '@/components/vyos';
 import type { RoutingTableInfo } from '@/api/types';
 
 interface ActiveVrfScope {
@@ -71,14 +70,10 @@ export function RoutingTableTabs({
   );
 
   const addRouteButton = (
-    <Button
-      type="button"
-      onClick={onOpenAddRoute}
-      className="hidden h-8 shrink-0 items-center gap-1.5 rounded-[4px] bg-[#FF9101] px-2 font-sans text-[14px] font-semibold leading-[20px] tracking-[-0.02em] text-white hover:bg-[#E68200] lg:inline-flex"
-    >
-      <Plus className="size-[18px]" strokeWidth={2.5} />
+    <VyosButton size="sm" onClick={onOpenAddRoute} className="hidden px-2 lg:inline-flex">
+      <Plus strokeWidth={2.5} />
       {t('routing.addNewRoute')}
-    </Button>
+    </VyosButton>
   );
 
   if (activeVrf) {

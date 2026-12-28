@@ -6,6 +6,8 @@ import {
   SelectValue,
 } from '@unrealshadow/ui-kit/components/select';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
+import { vyosDropdownContentClass, vyosSelectTriggerClass } from './FormField';
+import { StatusDot } from './StatusDot';
 
 export interface VrfSelectOption {
   name: string;
@@ -68,18 +70,15 @@ export function VrfSelect({
             id={id}
             size="sm"
             aria-label={label || 'VRF'}
-            className="h-8 w-full cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white px-3 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none hover:bg-[#F6F8FA] focus-visible:border-[#FF9101] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF9101] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#676D7C] dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:bg-[#3C3F47] dark:focus-visible:border-[#FF9101] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]"
+            className={vyosSelectTriggerClass('w-full')}
           >
           <SelectValue>
             {selectedVrf ? (
               <span className="flex min-w-0 items-center gap-2 truncate">
-                <span
-                  aria-hidden="true"
-                  className={`size-2 shrink-0 rounded-full ${
-                    selectedVrf.disabled
-                      ? 'bg-[#A3AEB3] dark:bg-[#676D7C]'
-                      : 'bg-[#47D682]'
-                  }`}
+                <StatusDot
+                  status={selectedVrf.disabled ? 'disabled' : 'active'}
+                  size="md"
+                  bordered={false}
                 />
                 <span className="truncate">{selectedVrf.name}</span>
                 {selectedVrf.disabled && <span className="sr-only">{disabledLabel}</span>}
@@ -92,7 +91,7 @@ export function VrfSelect({
         <SelectContent
           side="bottom"
           align="start"
-          className="min-w-(--anchor-width) rounded-[4px] border border-[#D5E0E7] bg-white shadow-[0_4px_16px_rgba(0,0,0,0.08)] ring-0 dark:border-[#454852] dark:bg-[#303237]"
+          className={vyosDropdownContentClass('min-w-(--anchor-width)')}
         >
           <SelectItem
             value="default"
@@ -107,11 +106,10 @@ export function VrfSelect({
               className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] dark:text-[#F3F5F8]"
             >
               <span className="flex min-w-0 items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`size-2 shrink-0 rounded-full ${
-                    vrf.disabled ? 'bg-[#A3AEB3] dark:bg-[#676D7C]' : 'bg-[#47D682]'
-                  }`}
+                <StatusDot
+                  status={vrf.disabled ? 'disabled' : 'active'}
+                  size="md"
+                  bordered={false}
                 />
                 <span className={vrf.disabled ? 'truncate opacity-70' : 'truncate'}>
                   {vrf.name}
