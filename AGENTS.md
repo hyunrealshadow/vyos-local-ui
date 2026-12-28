@@ -90,3 +90,13 @@ Do not invent ad-hoc brand colors, shadows, or animation curves. Use these token
 9. **Light / Dark Theme & i18n**:
    - Every new component must support both Light and Dark themes.
    - Every user-visible string must exist in both `src/i18n/locales/en.ts` and `src/i18n/locales/zh-CN.ts` (keep theme labels `'浅色'` / `'深色'`).
+
+## 5. Dashboard Architecture & Planned Enhancements
+
+- **Config-driven auto layout (no drag-and-drop grid builder)**: Dashboard uses a fixed 3-band skeleton (Hardware / Routing & VPN / Services) that automatically hides unconfigured modules and reflows grid columns based on VyOS runtime/config state. Do not introduce Grafana-style drag/resize grids or persist UI layout into VyOS `config.boot`.
+- **Registry-style service cards (expand as services are implemented)**: As concrete service/VPN/network modules are built (e.g., WireGuard, DHCP, L2TP/PPTP, OpenVPN, VRF/interface summaries), register their Dashboard summary cards to appear automatically in Row 3 when configured, ordered by priority.
+- **Planned lightweight enhancements** (drawn from Penpot `Backup` designs, to revisit as features land):
+  - Clickable `CPU` / `RAM` / `Storage` cards opening a `ResponsiveDrawer` with hardware details (cores, frequency, memory, disk mounts).
+  - `Routes` widget showing IPv4 / IPv6 tabs only when IPv6 routes exist, and hiding zero-count protocols.
+  - Conditional `Last Alerts` summary block that surfaces only when active alerts or link/tunnel failures exist.
+  - Optional lightweight `localStorage` show/hide visibility popover (with "Reset to automatic") only if the number of active cards grows large (6–8+).
