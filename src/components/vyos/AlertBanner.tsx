@@ -5,6 +5,7 @@ export type AlertBannerVariant = 'error' | 'warning' | 'success' | 'info';
 
 export interface AlertBannerProps {
   variant?: AlertBannerVariant;
+  inline?: boolean;
   title?: ReactNode;
   children?: ReactNode;
   codeBlock?: string;
@@ -30,6 +31,7 @@ const ICON_CLASS: Record<AlertBannerVariant, string> = {
 
 export function AlertBanner({
   variant = 'info',
+  inline = false,
   title,
   children,
   codeBlock,
@@ -42,23 +44,58 @@ export function AlertBanner({
     <div
       role={variant === 'error' || variant === 'warning' ? 'alert' : 'status'}
       className={[
-        'flex flex-wrap items-start justify-between gap-3 rounded-[4px] border px-4 py-3',
+        'flex justify-between gap-3 rounded-[4px] border',
+        inline
+          ? 'min-h-[52px] items-center px-5 py-3'
+          : 'flex-wrap items-start px-4 py-3',
         CONTAINER_CLASS[variant],
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      <div className="flex min-w-0 flex-1 items-start gap-2.5">
-        <Info className={`mt-0.5 size-4 shrink-0 ${ICON_CLASS[variant]}`} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div
+        className={[
+          'flex min-w-0 flex-1 gap-2.5',
+          inline ? 'items-center' : 'items-start',
+        ].join(' ')}
+      >
+        <Info
+          className={[
+            'size-4 shrink-0',
+            inline ? '' : 'mt-0.5',
+            ICON_CLASS[variant],
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        />
+        <div
+          className={
+            inline
+              ? 'flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2'
+              : 'flex min-w-0 flex-1 flex-col gap-1'
+          }
+        >
           {title && (
-            <p className="font-sans text-[14px] font-semibold leading-[20px] tracking-[-0.02em] text-[#303237] dark:text-white">
+            <p
+              className={[
+                'font-sans text-[14px] font-semibold leading-[20px] tracking-[-0.02em] text-[#303237] dark:text-white',
+                inline ? 'shrink-0' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
               {title}
             </p>
           )}
           {children && (
-            <div className="font-sans text-[14px] font-medium leading-[20px] tracking-[-0.02em] text-[#303237] dark:text-[#F3F5F8]">
+            <div
+              className={
+                inline
+                  ? 'min-w-0 truncate font-sans text-[14px] font-normal leading-[20px] tracking-[-0.02em] text-[#676D7C] dark:text-[#D5E0E7]'
+                  : 'font-sans text-[14px] font-medium leading-[20px] tracking-[-0.02em] text-[#303237] dark:text-[#F3F5F8]'
+              }
+            >
               {children}
             </div>
           )}

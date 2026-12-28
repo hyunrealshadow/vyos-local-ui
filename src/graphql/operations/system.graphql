@@ -1,0 +1,30 @@
+query SystemSettings {
+  sysCfg: ShowConfig(data: { path: ["system"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ntpCfg: ShowConfig(data: { path: ["service", "ntp"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  dateShow: Show(data: { path: ["date"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ntpSources: Show(data: { path: ["ntp", "sources"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}

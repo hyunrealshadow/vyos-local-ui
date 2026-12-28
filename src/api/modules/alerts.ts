@@ -82,6 +82,28 @@ export function getClearedAlertsSnapshot(): ClearedAlertsState {
   return cachedSnapshot;
 }
 
+export function dismissAlertItem(severity: AlertSeverity, id: string): void {
+  const prev = getClearedAlertsSnapshot();
+  if (prev.clearedIds[severity].includes(id)) return;
+  const mergedIds = [...prev.clearedIds[severity], id].slice(-200);
+  const next: ClearedAlertsState = {
+    clearedIds: {
+      ...prev.clearedIds,
+      [severity]: mergedIds,
+    },
+    clearedAt: prev.clearedAt,
+  };
+  cachedSnapshot = next;
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+  notifyListeners();
+}
+
 export function clearAlertsCategory(severity: AlertSeverity, itemIds: string[]): void {
   const prev = getClearedAlertsSnapshot();
   const mergedIds = Array.from(new Set([...prev.clearedIds[severity], ...itemIds])).slice(-200);

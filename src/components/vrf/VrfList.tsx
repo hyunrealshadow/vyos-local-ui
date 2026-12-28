@@ -105,7 +105,7 @@ export function VrfList({
           <button
             type="button"
             onClick={() => onOpenRoutingTable(vrf)}
-            className="cursor-pointer truncate rounded-[2px] font-sans text-[14px] font-medium leading-[20px] tracking-[-0.04em] text-[#FD5523] transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:text-[#FF9101]"
+            className="cursor-pointer truncate rounded-[2px] font-sans text-[14px] font-medium leading-[20px] tracking-[-0.04em] text-[#FD5523] underline underline-offset-2 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:text-[#FF9101]"
           >
             {formatVrfTableLabel(vrf, t('vrf.defaultTablePrefix'))}
           </button>

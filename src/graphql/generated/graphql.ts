@@ -66,6 +66,11 @@ export type ConfigureCommandsMutationVariables = Exact<{
 
 export type ConfigureCommandsMutation = { Configure: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
 
+export type SystemSettingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type SystemSettingsQuery = { sysCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ntpCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, dateShow: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ntpSources: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
 export type VrfOverviewQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -354,6 +359,38 @@ export const ConfigureCommandsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ConfigureCommandsMutation, ConfigureCommandsMutationVariables>;
+export const SystemSettingsDocument = new TypedDocumentString(`
+    query SystemSettings {
+  sysCfg: ShowConfig(data: { path: ["system"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ntpCfg: ShowConfig(data: { path: ["service", "ntp"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  dateShow: Show(data: { path: ["date"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ntpSources: Show(data: { path: ["ntp", "sources"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<SystemSettingsQuery, SystemSettingsQueryVariables>;
 export const VrfOverviewDocument = new TypedDocumentString(`
     query VrfOverview {
   ShowVrf(data: { name: null }) {

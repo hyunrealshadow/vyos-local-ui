@@ -20,8 +20,6 @@ import { useInfoDrawer } from '@/context/InfoDrawerContext';
 import { useRouterData } from '@/context/RouterDataContext';
 import { useAlertsData } from '@/hooks/useAlertsData';
 import { CounterBadge } from '@/components/vyos';
-import { LanguageSwitcher } from './LanguageSwitcher';
-import { ThemeSwitcher } from './ThemeSwitcher';
 import {
   Tooltip,
   TooltipContent,
@@ -147,14 +145,14 @@ export function Sidebar({
   const { t } = useTranslation();
   const { openDrawer } = useInfoDrawer();
   const { data: routerData } = useRouterData();
-  const { activeAlertsCount } = useAlertsData();
+  const { badgeCount, badgeTone } = useAlertsData();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     vpn: false,
     routing: false,
     services: false,
   });
 
-  const alertsCount = activeAlertsCount;
+  const alertsCount = badgeCount;
 
   const isPathActive = (to: NavPath, exact = false) =>
     exact
@@ -289,6 +287,7 @@ export function Sidebar({
                 <>
                   {/* Expanded inline badge */}
                   <CounterBadge
+                    tone={badgeTone}
                     aria-hidden={isCollapsed}
                     className={`mr-0.5 transition-opacity ${
                       isCollapsed ? 'pointer-events-none opacity-0 duration-100' : 'opacity-100 duration-200 delay-75'
@@ -298,6 +297,7 @@ export function Sidebar({
                   </CounterBadge>
                   {/* Collapsed corner badge */}
                   <CounterBadge
+                    tone={badgeTone}
                     aria-hidden={!isCollapsed}
                     className={`absolute -top-1.5 -right-1.5 min-w-[18px] px-1.5 text-[11px] transition-opacity ${
                       isCollapsed ? 'opacity-100 duration-200 delay-100' : 'pointer-events-none opacity-0 duration-75'
@@ -482,21 +482,6 @@ export function Sidebar({
           {isCollapsed && <TooltipContent side="right">{t('nav.system')}</TooltipContent>}
         </Tooltip>
       </nav>
-
-      {/* Mobile / Tablet footer: 3-mode ThemeSwitcher (+ LanguageSwitcher on mobile) */}
-      {isMobile && (
-        <div className="flex items-center justify-between border-t border-[#D5E0E7] px-6 py-4 dark:border-[#202027]">
-          <div className="flex items-center gap-2.5">
-            <span className="font-sans text-[14px] font-medium tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
-              {t('common.theme')}
-            </span>
-            <ThemeSwitcher variant="segmented" />
-          </div>
-          <div className="md:hidden">
-            <LanguageSwitcher />
-          </div>
-        </div>
-      )}
 
       {/* Collapse toggle (desktop only) — stays centered in 88px with px-6 */}
       {!isMobile && (

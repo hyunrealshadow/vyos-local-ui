@@ -96,7 +96,7 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
       {/* Chart body — stretches to match sibling donut widgets */}
       <div className="mt-4 flex flex-1 flex-col">
         <div
-          className={`grid min-h-[164px] grid-cols-[64px_1fr] items-stretch ${scrollWrapClass}`}
+          className={`grid min-h-[164px] grid-cols-[76px_1fr] items-stretch ${scrollWrapClass}`}
         >
           {/* Legend column */}
           <div aria-hidden="true" className={`flex h-full flex-col pr-2 ${density.list}`}>
@@ -232,7 +232,7 @@ export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
         </div>
 
         {/* X-axis ticks aligned strictly to gridlines */}
-        <div className="mt-1.5 grid grid-cols-[64px_1fr]">
+        <div className="mt-1.5 grid grid-cols-[76px_1fr]">
           <div />
           <div className="relative h-[14px] font-sans text-[12px] font-medium leading-[14px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
             {xTicks.map((tick) => {

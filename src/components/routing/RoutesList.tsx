@@ -207,12 +207,9 @@ export function RoutesList({
       onRowClick={onSelectRoute}
       actionsColumnClassName="w-[40px]"
       hasSubRows={(route) => route.nexthops.length > 1}
-      renderSubRows={(route, { isZebra, rowBg }) => {
+      renderSubRows={(route, { rowBg }) => {
         const extraNhs = route.nexthops.slice(1);
         if (extraNhs.length === 0) return null;
-        const subDivider = isZebra
-          ? 'border-[#D5E0E7] dark:border-[#303237]'
-          : 'border-[#F3F5F8] dark:border-[#303237]';
 
         return extraNhs.map((nh, subIdx) => {
           const isLastSub = subIdx === extraNhs.length - 1;
@@ -230,20 +227,16 @@ export function RoutesList({
               className={`h-[40px] cursor-pointer border-0 transition-colors hover:bg-[#FFF5DB]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF9101] dark:hover:bg-[#4D371F]/30 ${rowBg}`}
             >
               <TableCell
-                className={`border-t py-2 pl-4 pr-2 lg:pl-6 ${subDivider} ${
+                className={`py-2 pl-4 pr-2 lg:pl-6 ${
                   isLastSub ? 'rounded-bl-[4px]' : ''
                 }`}
               />
-              <TableCell
-                className={`max-w-[280px] truncate border-t px-2 py-2 font-sans text-[14px] font-medium leading-[20px] tracking-[-0.04em] text-[#303237] dark:text-[#F3F5F8] ${subDivider}`}
-              >
+              <TableCell className="max-w-[280px] truncate px-2 py-2 font-sans text-[14px] font-medium leading-[20px] tracking-[-0.04em] text-[#303237] dark:text-[#F3F5F8]">
                 {formatNexthopLabel(nh, t)}
               </TableCell>
               <TableCell
                 colSpan={4}
-                className={`border-t py-2 ${subDivider} ${
-                  isLastSub ? 'rounded-br-[4px]' : ''
-                }`}
+                className={`py-2 ${isLastSub ? 'rounded-br-[4px]' : ''}`}
               />
             </TableRow>
           );

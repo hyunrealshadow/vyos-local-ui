@@ -333,3 +333,35 @@ export interface AlertsOverviewData {
   warnings: AlertItem[];
   info: AlertItem[];
 }
+
+export interface NtpServerEntry {
+  server: string;
+  pool: boolean;
+  refId: string;
+  poll: string;
+}
+
+export interface SystemSettingsData {
+  hostname: string;
+  domainName: string;
+  timeZone: string;
+  routerDateIso: string | null;
+  ntpEnabled: boolean;
+  ntpServers: NtpServerEntry[];
+  versioningEnabled: boolean;
+  commitRevisions: number;
+  rebootOnPanic: boolean;
+  autoResizeRoot: boolean;
+}
+
+export interface SystemSettingsUpdateInput {
+  hostname: string;
+  domainName: string;
+  timeZone: string;
+  ntpEnabled: boolean;
+  ntpServers: Array<{ server: string; pool: boolean }>;
+  versioningEnabled: boolean;
+  commitRevisions: number;
+  rebootOnPanic: boolean;
+  autoResizeRoot: boolean;
+}

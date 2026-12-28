@@ -12,6 +12,7 @@ import { RoutingPage } from '@/pages/RoutingPage';
 import { VrfPage } from '@/pages/VrfPage';
 import { InterfacesPage } from '@/pages/InterfacesPage';
 import { AlertsPage } from '@/pages/AlertsPage';
+import { SystemPage } from '@/pages/SystemPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 
@@ -170,12 +171,7 @@ const logsRoute = createRoute({
 const systemRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/system',
-  component: () => (
-    <PlaceholderPage
-      titleKey="placeholder.system.title"
-      descriptionKey="placeholder.system.description"
-    />
-  ),
+  component: SystemPage,
 });
 
 const notFoundSplatRoute = createRoute({

@@ -3,11 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import {
   alertsOverviewQueryOptions,
   clearAlertsCategory,
+  dismissAlertItem,
   filterVisibleAlerts,
   getClearedAlertsSnapshot,
   subscribeClearedAlerts,
 } from '@/api/modules/alerts';
-import type { AlertSeverity } from '@/api/types';
+import type { AlertItem, AlertSeverity } from '@/api/types';
 
 export function useAlertsData() {
   const query = useQuery(alertsOverviewQueryOptions());
@@ -40,14 +41,27 @@ export function useAlertsData() {
     [visible],
   );
 
+  const dismissItem = useCallback((item: AlertItem) => {
+    dismissAlertItem(item.severity, item.id);
+  }, []);
+
+  const badgeCount =
+    visible.alerts.length > 0 ? visible.alerts.length : visible.warnings.length;
+  const badgeTone: 'danger' | 'warning' =
+    visible.alerts.length > 0 ? 'danger' : 'warning';
+
   return {
     alerts: visible.alerts,
     warnings: visible.warnings,
     info: visible.info,
     activeAlertsCount: visible.alerts.length,
+    activeWarningsCount: visible.warnings.length,
+    badgeCount,
+    badgeTone,
     loading: query.isPending,
     error: query.error,
     refetch: query.refetch,
     clearCategory,
+    dismissItem,
   };
 }

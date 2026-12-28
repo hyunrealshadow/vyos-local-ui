@@ -59,7 +59,15 @@ export function AlertsColumn({
           hideTooltip
           disabled={loading || items.length === 0}
           ariaLabel={t('alerts.clearListAria', { list: t(`alerts.lists.${severity}`) })}
-          message={t('alerts.confirmClear', { list: t(`alerts.lists.${severity}`) })}
+          message={
+            <>
+              {t('alerts.confirmClearPrefix')}{' '}
+              <strong className="font-semibold text-[#202027] dark:text-white">
+                {t(`alerts.lists.${severity}`)}
+              </strong>{' '}
+              {t('alerts.confirmClearSuffix')}
+            </>
+          }
           confirmLabel={t('alerts.clear')}
           cancelLabel={t('alerts.cancel')}
           onConfirm={onClear}

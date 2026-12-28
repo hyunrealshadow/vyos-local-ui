@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -13,7 +13,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@unrealshadow/ui-kit/components/tooltip';
-import { changeLanguage, normalizeLocale, type SupportedLocale } from '@/i18n';
+import {
+  getLanguagePreference,
+  normalizeLocale,
+  setLanguagePreference,
+  subscribeLanguagePreference,
+  type LanguagePreference,
+} from '@/i18n';
 
 interface LanguageSwitcherProps {
   variant?: 'default' | 'floating';
@@ -23,7 +29,12 @@ export function LanguageSwitcher({ variant = 'default' }: LanguageSwitcherProps)
   const { t, i18n } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [tooltipOpen, setTooltipOpen] = useState(false);
-  const current = normalizeLocale(i18n.resolvedLanguage || i18n.language);
+  const preference = useSyncExternalStore(
+    subscribeLanguagePreference,
+    getLanguagePreference,
+    getLanguagePreference,
+  );
+  const resolved = normalizeLocale(i18n.resolvedLanguage || i18n.language);
 
   const triggerClass =
     variant === 'floating'
@@ -49,18 +60,19 @@ export function LanguageSwitcher({ variant = 'default' }: LanguageSwitcherProps)
         >
           <Languages className="size-4 shrink-0" />
           <span className="font-sans text-[12px] font-semibold leading-none tracking-[-0.02em]">
-            {current === 'zh-CN' ? '中' : 'EN'}
+            {resolved === 'zh-CN' ? '中' : 'EN'}
           </span>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>
           {t('common.language')}
         </TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="min-w-[132px] shadow-[var(--vyos-shadow-dropdown)]">
+      <DropdownMenuContent align="end" className="min-w-[144px] shadow-[var(--vyos-shadow-dropdown)]">
         <DropdownMenuRadioGroup
-          value={current}
-          onValueChange={(value) => changeLanguage(value as SupportedLocale)}
+          value={preference}
+          onValueChange={(value) => setLanguagePreference(value as LanguagePreference)}
         >
+          <DropdownMenuRadioItem value="auto">{t('common.languageAuto')}</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="en">{t('common.english')}</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="zh-CN">{t('common.chinese')}</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>

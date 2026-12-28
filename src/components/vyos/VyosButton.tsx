@@ -1,28 +1,45 @@
-import type { ButtonHTMLAttributes, Ref } from 'react';
-import { Loader2 } from 'lucide-react';
+import type { Ref } from 'react';
+import {
+  Button,
+  buttonVariants,
+  type ButtonProps,
+} from '@unrealshadow/ui-kit/components/button';
 
 export type VyosButtonVariant = 'primary' | 'danger' | 'success' | 'neutral' | 'outline';
 export type VyosButtonSize = 'md' | 'sm';
 
-const BASE_CLASS =
-  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] font-sans font-semibold tracking-[-0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] disabled:cursor-not-allowed';
-
-const SIZE_CLASS: Record<VyosButtonSize, string> = {
-  md: 'h-10 px-4 text-[16px] leading-[20px] [&_svg]:size-5',
-  sm: 'h-8 px-2.5 text-[14px] leading-[20px] [&_svg]:size-[18px]',
+const UI_KIT_VARIANT: Record<VyosButtonVariant, NonNullable<ButtonProps['variant']>> = {
+  primary: 'default',
+  danger: 'default',
+  success: 'default',
+  neutral: 'default',
+  outline: 'outline',
 };
 
-const VARIANT_CLASS: Record<VyosButtonVariant, string> = {
+const UI_KIT_SIZE: Record<VyosButtonSize, NonNullable<ButtonProps['size']>> = {
+  md: 'lg',
+  sm: 'sm',
+};
+
+const VYOS_BASE_CLASS =
+  'cursor-pointer rounded-[4px] font-sans font-semibold tracking-[-0.02em] shadow-none focus-visible:ring-2 focus-visible:ring-[#FF9101]';
+
+const VYOS_SIZE_CLASS: Record<VyosButtonSize, string> = {
+  md: 'h-10 gap-1.5 px-4 text-[16px] leading-[20px] [&_svg:not([class*="size-"])]:size-5',
+  sm: 'h-8 gap-1.5 px-2.5 text-[14px] leading-[20px] [&_svg:not([class*="size-"])]:size-[18px]',
+};
+
+const VYOS_VARIANT_CLASS: Record<VyosButtonVariant, string> = {
   primary:
-    'bg-[#FF9101] text-white hover:bg-[#FFBF12] active:bg-[#FFF5DB] active:text-[#FF9101] disabled:opacity-25 dark:text-[#303237] dark:hover:bg-[#FFBF12] dark:active:bg-[#FF9101]/20 dark:active:text-[#FF9101] dark:disabled:opacity-35',
+    'border-transparent bg-[#FF9101] text-white not-disabled:not-data-disabled:not-aria-disabled:hover:bg-[#FFBF12] not-disabled:not-data-disabled:not-aria-disabled:active:bg-[#FFF5DB] not-disabled:not-data-disabled:not-aria-disabled:active:text-[#FF9101] disabled:opacity-25 data-disabled:opacity-25 aria-disabled:opacity-25 dark:text-white dark:not-disabled:not-data-disabled:not-aria-disabled:hover:bg-[#FFBF12] dark:not-disabled:not-data-disabled:not-aria-disabled:active:bg-[#FF9101]/20 dark:not-disabled:not-data-disabled:not-aria-disabled:active:text-[#FF9101] dark:disabled:opacity-35 dark:data-disabled:opacity-35 dark:aria-disabled:opacity-35',
   danger:
-    'bg-[#F65555] text-white hover:bg-[#FF8C8C] active:bg-[#FFE5E6] active:text-[#F65555] disabled:opacity-25 dark:text-[#303237] dark:hover:bg-[#FF8C8C] dark:active:bg-[#F65555]/20 dark:active:text-[#F65555] dark:disabled:opacity-35',
+    'border-transparent bg-[#F65555] text-white not-disabled:not-data-disabled:not-aria-disabled:hover:bg-[#FF8C8C] not-disabled:not-data-disabled:not-aria-disabled:active:bg-[#FFE5E6] not-disabled:not-data-disabled:not-aria-disabled:active:text-[#F65555] disabled:opacity-25 data-disabled:opacity-25 aria-disabled:opacity-25 dark:text-[#303237] dark:not-disabled:not-data-disabled:not-aria-disabled:hover:bg-[#FF8C8C] dark:not-disabled:not-data-disabled:not-aria-disabled:active:bg-[#F65555]/20 dark:not-disabled:not-data-disabled:not-aria-disabled:active:text-[#F65555] dark:disabled:opacity-35 dark:data-disabled:opacity-35 dark:aria-disabled:opacity-35',
   success:
-    'bg-[#47D682] text-white hover:bg-[#93EBB8] active:bg-[#D9FCE8] active:text-[#47D682] disabled:opacity-25 dark:text-[#303237] dark:hover:bg-[#93EBB8] dark:active:bg-[#47D682]/20 dark:active:text-[#47D682] dark:disabled:opacity-35',
+    'border-transparent bg-[#47D682] text-white not-disabled:not-data-disabled:not-aria-disabled:hover:bg-[#93EBB8] not-disabled:not-data-disabled:not-aria-disabled:active:bg-[#D9FCE8] not-disabled:not-data-disabled:not-aria-disabled:active:text-[#47D682] disabled:opacity-25 data-disabled:opacity-25 aria-disabled:opacity-25 dark:text-[#303237] dark:not-disabled:not-data-disabled:not-aria-disabled:hover:bg-[#93EBB8] dark:not-disabled:not-data-disabled:not-aria-disabled:active:bg-[#47D682]/20 dark:not-disabled:not-data-disabled:not-aria-disabled:active:text-[#47D682] dark:disabled:opacity-35 dark:data-disabled:opacity-35 dark:aria-disabled:opacity-35',
   neutral:
-    'bg-[#202027] text-white hover:bg-[#676D7C] disabled:bg-[#D5E0E7] dark:bg-white dark:text-[#303237] dark:hover:bg-[#D5E0E7] dark:disabled:opacity-35',
+    'border-transparent bg-[#202027] text-white not-disabled:not-data-disabled:not-aria-disabled:hover:bg-[#676D7C] not-disabled:not-data-disabled:not-aria-disabled:active:bg-[#454852] disabled:bg-[#D5E0E7] disabled:opacity-100 data-disabled:bg-[#D5E0E7] data-disabled:opacity-100 dark:bg-white dark:text-[#303237] dark:not-disabled:not-data-disabled:not-aria-disabled:hover:bg-[#D5E0E7] dark:not-disabled:not-data-disabled:not-aria-disabled:active:bg-[#A3AEB3] dark:disabled:opacity-35 dark:data-disabled:opacity-35',
   outline:
-    'border-2 border-[#A3AEB3] bg-white text-[#303237] hover:border-[#676D7C] active:border-[#D5E0E7] active:text-[#A3AEB3] disabled:opacity-25 dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:hover:border-[#A3AEB3] dark:active:text-[#A3AEB3] dark:disabled:opacity-25',
+    'border-2 border-[#A3AEB3] bg-white text-[#303237] not-disabled:not-data-disabled:not-aria-disabled:hover:border-[#676D7C] not-disabled:not-data-disabled:not-aria-disabled:hover:bg-white not-disabled:not-data-disabled:not-aria-disabled:active:border-[#D5E0E7] not-disabled:not-data-disabled:not-aria-disabled:active:bg-white not-disabled:not-data-disabled:not-aria-disabled:active:text-[#A3AEB3] disabled:opacity-25 data-disabled:opacity-25 aria-disabled:opacity-25 dark:border-[#676D7C] dark:bg-[#202027] dark:text-white dark:not-disabled:not-data-disabled:not-aria-disabled:hover:border-[#A3AEB3] dark:not-disabled:not-data-disabled:not-aria-disabled:hover:bg-[#202027] dark:not-disabled:not-data-disabled:not-aria-disabled:active:bg-[#202027] dark:not-disabled:not-data-disabled:not-aria-disabled:active:text-[#A3AEB3] dark:disabled:opacity-25 dark:data-disabled:opacity-25 dark:aria-disabled:opacity-25',
 };
 
 export function vyosButtonClass({
@@ -34,12 +51,21 @@ export function vyosButtonClass({
   size?: VyosButtonSize;
   className?: string;
 } = {}): string {
-  return [BASE_CLASS, SIZE_CLASS[size], VARIANT_CLASS[variant], className]
-    .filter(Boolean)
-    .join(' ');
+  return buttonVariants({
+    variant: UI_KIT_VARIANT[variant],
+    size: UI_KIT_SIZE[size],
+    className: [
+      VYOS_BASE_CLASS,
+      VYOS_SIZE_CLASS[size],
+      VYOS_VARIANT_CLASS[variant],
+      className,
+    ]
+      .filter(Boolean)
+      .join(' '),
+  });
 }
 
-export interface VyosButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface VyosButtonProps extends Omit<ButtonProps, 'variant' | 'size'> {
   variant?: VyosButtonVariant;
   size?: VyosButtonSize;
   loading?: boolean;
@@ -58,15 +84,24 @@ export function VyosButton({
   ...props
 }: VyosButtonProps) {
   return (
-    <button
+    <Button
       ref={ref}
       type={type}
-      disabled={disabled || loading}
-      className={vyosButtonClass({ variant, size, className })}
+      variant={UI_KIT_VARIANT[variant]}
+      size={UI_KIT_SIZE[size]}
+      loading={loading}
+      disabled={disabled}
+      className={[
+        VYOS_BASE_CLASS,
+        VYOS_SIZE_CLASS[size],
+        VYOS_VARIANT_CLASS[variant],
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       {...props}
     >
-      {loading && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
       {children}
-    </button>
+    </Button>
   );
 }

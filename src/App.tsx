@@ -33,7 +33,7 @@ export function App() {
               <InnerApp />
               <Toaster
                 position="top-right"
-                offset={{ top: 24, right: 20 }}
+                offset={{ top: 16, right: 20 }}
                 mobileOffset={{ top: 12, left: 12, right: 12 }}
               />
             </AuthProvider>

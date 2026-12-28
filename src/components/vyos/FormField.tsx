@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
+import { Input } from '@unrealshadow/ui-kit/components/input';
 
 export interface VyosFieldShellOptions {
   error?: boolean;
@@ -25,9 +26,17 @@ export function vyosFieldShellClass({
   return [heightClass, stateClass, className].filter(Boolean).join(' ');
 }
 
-export function vyosSelectTriggerClass(className?: string): string {
+export function vyosSelectTriggerClass(
+  className?: string,
+  size: 'sm' | 'md' = 'sm',
+): string {
+  const sizeClass =
+    size === 'md'
+      ? 'h-10 data-[size=default]:h-10 px-3.5'
+      : 'h-8 data-[size=default]:h-8 px-3';
   return [
-    'h-8 cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white px-3 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none transition-colors hover:border-[#FFBF12] hover:bg-[#F6F8FA] focus-visible:border-[#FF9101] focus-visible:ring-[3px] focus-visible:ring-[#FF9101]/20 disabled:cursor-not-allowed disabled:bg-[#F3F5F8] disabled:opacity-60 disabled:hover:border-[#D5E0E7] disabled:hover:bg-[#F3F5F8] disabled:[&_svg]:text-[#A3AEB3] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:border-[#FFBF12] dark:hover:bg-[#3C3F47] dark:focus-visible:border-[#FF9101] dark:disabled:bg-[#303237]/60 dark:disabled:hover:border-[#676D7C]/50 dark:disabled:hover:bg-[#303237]/60 dark:disabled:[&_svg]:text-[#676D7C] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]',
+    sizeClass,
+    'cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none transition-colors hover:border-[#FFBF12] hover:bg-[#F6F8FA] focus-visible:border-[#FF9101] focus-visible:ring-[3px] focus-visible:ring-[#FF9101]/20 disabled:cursor-not-allowed disabled:border-[#D5E0E7] disabled:bg-[#F6F8FA] disabled:text-[#A3AEB3] disabled:opacity-100 disabled:hover:border-[#D5E0E7] disabled:hover:bg-[#F6F8FA] disabled:[&_svg]:text-[#A3AEB3] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:border-[#FFBF12] dark:hover:bg-[#3C3F47] dark:focus-visible:border-[#FF9101] dark:disabled:border-[#454852] dark:disabled:bg-[#2B2D33] dark:disabled:text-[#676D7C] dark:disabled:hover:border-[#454852] dark:disabled:hover:bg-[#2B2D33] dark:disabled:[&_svg]:text-[#676D7C] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]',
     className,
   ]
     .filter(Boolean)
@@ -105,21 +114,23 @@ export function VyosInput({
   ...props
 }: VyosInputProps) {
   const paddingClass = size === 'sm' ? 'px-2.5' : 'px-4';
+  const invalidClass = error
+    ? 'aria-invalid:border-[#F65555] aria-invalid:ring-2 aria-invalid:ring-[#F65555]/10 dark:aria-invalid:border-[#F65555] dark:aria-invalid:ring-[#F65555]/10'
+    : '';
   return (
-    <input
+    <Input
       ref={ref}
+      size={size === 'sm' ? 'sm' : 'default'}
       aria-invalid={error || props['aria-invalid']}
-      className={vyosFieldShellClass({
-        error,
-        size,
-        className: [
-          'w-full font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C]',
-          paddingClass,
-          className,
-        ]
-          .filter(Boolean)
-          .join(' '),
-      })}
+      className={[
+        vyosFieldShellClass({ error, size }),
+        'py-0 shadow-none disabled:opacity-100 font-sans text-[14px] md:text-[14px] font-medium tracking-[-0.04em] text-[#303237] placeholder:text-[#A3AEB3] dark:text-[#F3F5F8] dark:placeholder:text-[#676D7C]',
+        paddingClass,
+        invalidClass,
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       {...props}
     />
   );

@@ -43,7 +43,7 @@ Do not invent ad-hoc brand colors, shadows, or animation curves. Use these token
 
 ## 3. Shared Component Library (`@/components/vyos`)
 
-**Strict reuse rule**: Always import from `@/components/vyos` instead of hand-rolling styles or importing `@unrealshadow/ui-kit/components/button` directly in pages or feature components.
+**Strict reuse rule**: Always import from `@/components/vyos` instead of hand-rolling styles or importing `@unrealshadow/ui-kit/components/button` directly in pages or feature components. Inside `src/components/vyos/`, wrapper primitives (`VyosButton`, `VyosInput`, `VyosCheckbox`, `ToggleSwitch`, etc.) must compose on top of `@unrealshadow/ui-kit` components rather than hand-rolling raw native elements.
 
 | Component / Helper | Purpose |
 | --- | --- |
@@ -74,7 +74,7 @@ Do not invent ad-hoc brand colors, shadows, or animation curves. Use these token
 
 ## 4. Interaction & Visual Conventions
 
-1. **Buttons (Dark Mode Contrast)**: Primary (`#FF9101`), danger (`#F65555`), and success (`#47D682`) solid buttons use **white text in Light mode** and **`#303237` text in Dark mode** (handled automatically by `VyosButton`).
+1. **Buttons (Dark Mode Contrast)**: Primary (`#FF9101`) solid buttons use **white text in both Light and Dark mode** (matching Pixso Dark screens); danger (`#F65555`) and success (`#47D682`) solid buttons use **white text in Light mode** and **`#303237` text in Dark mode** (handled automatically by `VyosButton`).
 2. **Legacy Hover Color Ban**: Never use `#E68200` for orange button hover — Penpot specifies `#FFBF12`.
 3. **Destructive / Toggle Action Rows**: Always use `MenuActionItem`. Buttons stay neutral grey at rest; **Deactivate / destructive** turns red (`#F65555`) on hover/focus and uses `PowerOff`; **Activate** turns green (`#47D682`) on hover/focus and uses `Power`. Icons inherit `currentColor`.
 4. **Tooltips**: Never use native HTML `title="..."` attributes. Always use `ActionTooltip`.

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { InfoDrawerProvider } from '@/context/InfoDrawerContext';
@@ -30,6 +30,20 @@ export function AppShell() {
   const { t } = useTranslation();
 
   const titleKey = ROUTE_TITLE_KEYS[location.pathname] ?? 'nav.notFound';
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.vyosShell = 'true';
+    root.style.setProperty('--vyos-sidebar-width', sidebarCollapsed ? '88px' : '272px');
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    return () => {
+      const root = document.documentElement;
+      delete root.dataset.vyosShell;
+      root.style.removeProperty('--vyos-sidebar-width');
+    };
+  }, []);
 
   return (
     <InfoDrawerProvider>

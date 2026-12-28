@@ -29,7 +29,7 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
   return (
     <section
       aria-label={t('dashboard.systemResources')}
-      className="grid grid-cols-1 gap-y-5 md:grid-cols-[minmax(0,2.1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] md:gap-x-6 md:gap-y-0 lg:gap-x-8"
+      className="grid grid-cols-1 gap-y-5 md:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-10 md:gap-y-0 lg:gap-x-12"
     >
       {/* CPU */}
       <div className="flex flex-col justify-between">
@@ -91,9 +91,8 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
         <StatProgressBar percent={cpu.progressPercent} />
       </div>
 
-      {/* Dividers */}
+      {/* Mobile divider */}
       <div className="h-px w-full bg-[#EAEBED] md:hidden dark:bg-[#303237]" />
-      <div className="hidden h-full w-px bg-[#EAEBED] md:block dark:bg-[#303237]" />
 
       {/* RAM & Storage — side-by-side on mobile, direct grid items on md+ */}
       <div className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-x-5 md:contents">
@@ -139,8 +138,8 @@ export function SystemStatsRow({ cpu, ram, storage }: SystemStatsRowProps) {
           <StatProgressBar percent={ram.usedPercent} />
         </div>
 
-        {/* Vertical divider */}
-        <div className="h-full w-px bg-[#EAEBED] dark:bg-[#303237]" />
+        {/* Mobile vertical divider */}
+        <div className="h-full w-px bg-[#EAEBED] md:hidden dark:bg-[#303237]" />
 
         {/* Storage */}
         <div className="flex flex-col justify-between">

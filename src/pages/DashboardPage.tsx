@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { AlertBanner, VyosButton } from '@/components/vyos';
 import { useRouterData } from '@/context/RouterDataContext';
+import { useAlertsData } from '@/hooks/useAlertsData';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
+import { LastAlertsSection } from '@/components/dashboard/LastAlertsSection';
 import { SystemStatsRow } from '@/components/dashboard/SystemStatsRow';
 import { RoutesChartWidget } from '@/components/dashboard/RoutesChartWidget';
 import { DonutWidget } from '@/components/dashboard/DonutWidget';
@@ -9,6 +11,7 @@ import { ServiceWidgetsRow } from '@/components/dashboard/ServiceWidgetsRow';
 
 export function DashboardPage() {
   const { data, loading, error, refresh } = useRouterData();
+  const { alerts, warnings, dismissItem } = useAlertsData();
   const { t } = useTranslation();
 
   if (loading && !data) {
@@ -124,6 +127,17 @@ export function DashboardPage() {
           <div className="my-7 h-px w-full bg-[#EAEBED] dark:bg-[#303237]" />
           {/* Row 3: Configured network service widgets only */}
           <ServiceWidgetsRow dhcp={data.dhcp} l2tp={data.l2tp} openvpn={data.openvpn} />
+        </>
+      )}
+
+      {(alerts.length > 0 || warnings.length > 0) && (
+        <>
+          <div className="my-7 h-px w-full bg-[#EAEBED] dark:bg-[#303237]" />
+          <LastAlertsSection
+            alerts={alerts}
+            warnings={warnings}
+            onDismiss={dismissItem}
+          />
         </>
       )}
     </div>

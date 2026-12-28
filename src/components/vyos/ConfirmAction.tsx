@@ -21,7 +21,7 @@ import { useIsMobile } from '@/hooks/useMediaQuery';
 import { VyosButton, type VyosButtonVariant } from './VyosButton';
 
 export interface ConfirmActionProps {
-  message: string;
+  message: ReactNode;
   confirmLabel: string;
   cancelLabel: string;
   confirmTone: 'danger' | 'success' | 'warning';
@@ -173,13 +173,13 @@ export function ConfirmAction({
         role="alertdialog"
         initialFocus={cancelBtnRef}
         onClick={(e) => e.stopPropagation()}
-        className="group/popover relative w-[273px] gap-0 overflow-visible rounded-[8px] border border-[#D5E0E7] bg-white p-4 text-left shadow-[var(--vyos-shadow-dropdown)] ring-0 dark:border-[#454852] dark:bg-[#303237]"
+        className="group/popover relative w-[257px] gap-0 overflow-visible rounded-[8px] border border-[#D5E0E7] bg-white p-4 text-center shadow-[var(--vyos-shadow-dropdown)] ring-0 dark:border-[#454852] dark:bg-[#303237]"
       >
         <PopoverTitle className="sr-only">{ariaLabel}</PopoverTitle>
-        <PopoverDescription className="font-sans text-[14px] font-medium leading-[1.45] tracking-[-0.02em] text-[#303237] dark:text-[#F3F5F8]">
+        <PopoverDescription className="text-center font-sans text-[14px] font-medium leading-[1.45] tracking-[-0.02em] text-[#303237] dark:text-[#F3F5F8]">
           {message}
         </PopoverDescription>
-        <div className="mt-4 flex items-center justify-end gap-2.5">
+        <div className="mt-4 flex items-center justify-center gap-2.5">
           <VyosButton
             ref={cancelBtnRef}
             variant="outline"

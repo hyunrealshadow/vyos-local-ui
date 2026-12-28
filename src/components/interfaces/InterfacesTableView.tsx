@@ -310,7 +310,7 @@ export function InterfacesTableView({
               rowClassName={(item) =>
                 selectedName === item.name
                   ? 'ring-1 ring-inset ring-[#FF9101]'
-                  : ''
+                  : 'hover:bg-white hover:ring-1 hover:ring-inset hover:ring-[#FF9101] dark:hover:bg-[#303237] dark:hover:ring-[#FF9101]'
               }
               actionsColumnClassName="w-[76px]"
               actions={(item) => {

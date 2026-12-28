@@ -33,8 +33,6 @@ import {
 } from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
 import { useAlertsData } from '@/hooks/useAlertsData';
-import { LanguageSwitcher } from './LanguageSwitcher';
-import { ThemeSwitcher } from './ThemeSwitcher';
 
 interface TopHeaderProps {
   title: string;
@@ -67,14 +65,14 @@ function getPageIcon(pathname: string) {
 
 export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps) {
   const { user, logout } = useAuth();
-  const { activeAlertsCount } = useAlertsData();
+  const { badgeCount, badgeTone } = useAlertsData();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
   const displayName = user?.fullName || user?.username || 'vyos';
   const username = user?.username || 'vyos';
   const avatarColor = getAvatarColor(user?.username || displayName);
-  const alertsCount = activeAlertsCount;
+  const alertsCount = badgeCount;
   const PageIcon = getPageIcon(pathname);
   const nameRef = useRef<HTMLSpanElement | null>(null);
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -132,7 +130,7 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
           <>
             <ChevronRight className="size-4 shrink-0 text-[#A3AEB3] lg:hidden" />
             <Link to="/alerts" className="lg:hidden">
-              <CounterBadge>{alertsCount}</CounterBadge>
+              <CounterBadge tone={badgeTone}>{alertsCount}</CounterBadge>
             </Link>
           </>
         )}
@@ -214,10 +212,6 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
             {userNameNode}
           </div>
         )}
-
-        <LanguageSwitcher />
-
-        <ThemeSwitcher />
 
         <div className="h-5 w-px bg-[#D5E0E7] dark:bg-[#454852]" />
 

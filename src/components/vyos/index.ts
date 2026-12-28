@@ -6,7 +6,11 @@ export {
 } from './AlertBanner';
 export { CloseCircleButton, type CloseCircleButtonProps } from './CloseCircleButton';
 export { ConfirmAction, type ConfirmActionProps } from './ConfirmAction';
-export { CounterBadge, type CounterBadgeProps } from './CounterBadge';
+export {
+  CounterBadge,
+  type CounterBadgeProps,
+  type CounterBadgeTone,
+} from './CounterBadge';
 export { EmptyIllustration, EmptyState, type EmptyStateProps } from './EmptyState';
 export { FloatingAddButton, type FloatingAddButtonProps } from './FloatingAddButton';
 export {
