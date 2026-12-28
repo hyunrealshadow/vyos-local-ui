@@ -23,6 +23,7 @@ interface InterfacesToolbarProps {
   onStatusFilterChange: (val: InterfaceStatusFilter) => void;
   viewMode: InterfaceViewMode;
   onViewModeChange: (val: InterfaceViewMode) => void;
+  loading?: boolean;
 }
 
 export function InterfacesToolbar({
@@ -32,6 +33,7 @@ export function InterfacesToolbar({
   onStatusFilterChange,
   viewMode,
   onViewModeChange,
+  loading = false,
 }: InterfacesToolbarProps) {
   const { t } = useTranslation();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -58,6 +60,7 @@ export function InterfacesToolbar({
   const renderStatusSelect = (id: string, className: string, triggerShapeClass: string) => (
     <div className={className}>
       <Select
+        disabled={loading}
         value={statusFilter}
         onValueChange={(next) => {
           if (next === 'all' || next === 'active' || next === 'inactive') {
@@ -150,6 +153,7 @@ export function InterfacesToolbar({
           onChange={onSearchChange}
           placeholder={t('interfaces.searchPlaceholder')}
           clearLabel={t('common.close')}
+          disabled={loading}
           className="w-full max-w-[333px] flex-1 lg:w-[321px] lg:flex-none"
         />
 
@@ -177,12 +181,14 @@ export function InterfacesToolbar({
             onChange={onSearchChange}
             placeholder={t('interfaces.searchPlaceholder')}
             clearLabel={t('common.close')}
+            disabled={loading}
             className="min-w-0 flex-1"
           />
 
           <VyosButton
             variant="outline"
             size="sm"
+            disabled={loading}
             onClick={() => setMobileFiltersOpen((prev) => !prev)}
             aria-label={t('routing.filters')}
             aria-expanded={mobileFiltersOpen}

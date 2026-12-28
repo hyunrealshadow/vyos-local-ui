@@ -29,6 +29,7 @@ interface InterfacesTableViewProps {
   mutatingName: string | null;
   onMoreInfo: (item: NetworkInterfaceItem) => void;
   onToggleInterface: (item: NetworkInterfaceItem) => void;
+  loading?: boolean;
 }
 
 const SECTION_ORDER: Array<{
@@ -46,6 +47,7 @@ export function InterfacesTableView({
   mutatingName,
   onMoreInfo,
   onToggleInterface,
+  loading = false,
 }: InterfacesTableViewProps) {
   const { t } = useTranslation();
   const [sortBySection, setSortBySection] = useState<
@@ -248,7 +250,7 @@ export function InterfacesTableView({
     <div className="flex flex-col gap-7">
       {SECTION_ORDER.map(({ category, titleKey }) => {
         const groupItems = items.filter((item) => item.category === category);
-        if (groupItems.length === 0) return null;
+        if (!loading && groupItems.length === 0) return null;
         const sort = sortBySection[category] ?? null;
         const sortedItems = sortInterfaces(groupItems, sort);
 
@@ -259,6 +261,7 @@ export function InterfacesTableView({
             </h2>
 
             <ResponsiveTable
+              loading={loading}
               data={sortedItems}
               columns={columns}
               getRowKey={(item) => item.name}

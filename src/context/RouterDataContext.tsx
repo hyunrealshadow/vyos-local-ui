@@ -7,8 +7,8 @@ import {
 } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { AuthExpiredError } from '@/api/client';
-import { dashboardQueryOptions } from '@/api/queries';
+import { AuthExpiredError } from '@/api/errors';
+import { dashboardQueryOptions } from '@/api/modules/dashboard';
 import type { DashboardData } from '@/api/types';
 import { useAuth } from './AuthContext';
 

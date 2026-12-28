@@ -30,6 +30,7 @@ interface VrfListProps {
   onSelectInterface: (ifName: string, vrfName: string) => void;
   onToggleVrf: (vrf: VrfItem) => void;
   onDeleteVrf: (vrf: VrfItem) => void;
+  loading?: boolean;
 }
 
 export function VrfList({
@@ -45,6 +46,7 @@ export function VrfList({
   onSelectInterface,
   onToggleVrf,
   onDeleteVrf,
+  loading = false,
 }: VrfListProps) {
   const { t } = useTranslation();
 
@@ -167,6 +169,7 @@ export function VrfList({
 
   return (
     <ResponsiveTable
+      loading={loading}
       data={vrfs}
       columns={columns}
       getRowKey={(vrf) => vrf.name}

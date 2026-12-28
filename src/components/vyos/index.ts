@@ -51,6 +51,7 @@ export {
   type VyosButtonVariant,
 } from './VyosButton';
 export { VyosCheckbox, type VyosCheckboxProps } from './VyosCheckbox';
+export { VyosLoader, type VyosLoaderProps } from './VyosLoader';
 export {
   showErrorToast,
   showInfoToast,

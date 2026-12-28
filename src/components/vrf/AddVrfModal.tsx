@@ -3,7 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { ChevronDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
+import { AuthExpiredError, WriteApiUnavailableError } from '@/api/errors';
+import { createVrf } from '@/api/modules/vrf';
 import type { CreateVrfInput, RoutingTableInfo, VrfInterfaceSummary } from '@/api/types';
 import { InfoIcon } from '@/components/common/InfoIcon';
 import { InterfaceTypeIcon } from '@/components/common/InterfaceTypeIcon';
@@ -167,7 +168,7 @@ export function AddVrfModal({
   const isFormReady = nameErrorCode === null && tableErrorCode === null;
 
   const mutation = useMutation({
-    mutationFn: (input: CreateVrfInput) => vyosApi.createVrf(input),
+    mutationFn: (input: CreateVrfInput) => createVrf(input),
     onSuccess: (_data, input) => {
       showSuccessToast(
         t('vrf.addModal.successTitle'),

@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
-import { AuthExpiredError, vyosApi } from '@/api/client';
-import { vrfOverviewQueryOptions } from '@/api/queries';
+import { AuthExpiredError } from '@/api/errors';
+import { deleteVrf, setVrfDisabled, vrfOverviewQueryOptions } from '@/api/modules/vrf';
 import type { VrfItem } from '@/api/types';
 import {
   AlertBanner,
@@ -60,7 +59,7 @@ export function VrfPage() {
   const isFiltered = Boolean(search.trim());
 
   const toggleMutation = useMutation({
-    mutationFn: (vrf: VrfItem) => vyosApi.setVrfDisabled(vrf.name, !vrf.disabled),
+    mutationFn: (vrf: VrfItem) => setVrfDisabled(vrf.name, !vrf.disabled),
     onSuccess: (_data, vrf) => {
       const nextDisabled = !vrf.disabled;
       setActionError(null);
@@ -89,7 +88,7 @@ export function VrfPage() {
         name,
         configType: interfaces.find((i) => i.name === name)?.configType,
       }));
-      return vyosApi.deleteVrf(vrf.name, boundIfs);
+      return deleteVrf(vrf.name, boundIfs);
     },
     onSuccess: (_data, vrf) => {
       setActionError(null);
@@ -145,7 +144,8 @@ export function VrfPage() {
         search={search}
         onSearchChange={setSearch}
         onOpenAddVrf={() => setAddVrfOpen(true)}
-        showAddButton={vrfs.length > 0}
+        showAddButton={overviewQuery.isPending || vrfs.length > 0}
+        loading={overviewQuery.isPending}
       />
 
       {isFiltered && !overviewQuery.isPending && (
@@ -178,11 +178,21 @@ export function VrfPage() {
       )}
 
       {overviewQuery.isPending ? (
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-10 w-full rounded-[4px]" />
-          <Skeleton className="h-10 w-full rounded-[4px]" />
-          <Skeleton className="h-10 w-full rounded-[4px]" />
-        </div>
+        <VrfList
+          loading
+          vrfs={[]}
+          sort={sort}
+          mutatingName={null}
+          isFiltered={false}
+          filteredCount={0}
+          totalCount={0}
+          onSortColumn={handleSortColumn}
+          onSortChange={setSort}
+          onOpenRoutingTable={handleOpenRoutingTable}
+          onSelectInterface={handleSelectInterface}
+          onToggleVrf={() => {}}
+          onDeleteVrf={() => {}}
+        />
       ) : sortedVrfs.length === 0 ? (
         <EmptyState
           isFiltered={isFiltered}

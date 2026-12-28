@@ -7,6 +7,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@unrealshadow/ui-kit/components/sheet';
+import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import {
   CloseCircleButton,
   SearchField,
@@ -27,6 +28,7 @@ interface RoutingToolbarProps {
   selectedVrf: string;
   onSelectVrf: (vrfName: string) => void;
   vrfLoading?: boolean;
+  loading?: boolean;
 }
 
 export function RoutingToolbar({
@@ -39,6 +41,7 @@ export function RoutingToolbar({
   selectedVrf,
   onSelectVrf,
   vrfLoading = false,
+  loading = false,
 }: RoutingToolbarProps) {
   const { t } = useTranslation();
   const [tabletFiltersOpen, setTabletFiltersOpen] = useState(false);
@@ -79,6 +82,7 @@ export function RoutingToolbar({
             onChange={onSearchChange}
             placeholder={t('routing.searchPlaceholder')}
             clearLabel={t('common.close')}
+            disabled={loading}
             className="w-[260px] shrink-0 xl:w-[300px]"
           />
 
@@ -102,15 +106,19 @@ export function RoutingToolbar({
             {t('routing.protocolsLabel')}
           </span>
           <div className="flex flex-wrap items-center gap-2">
-            {PROTOCOL_OPTIONS.map((p) => (
-              <TagPill
-                key={p.key}
-                selected={selectedProtocols.includes(p.key)}
-                onClick={() => onToggleProtocol(p.key)}
-              >
-                {p.label}
-              </TagPill>
-            ))}
+            {loading
+              ? PROTOCOL_OPTIONS.map((p) => (
+                  <Skeleton key={p.key} className="h-[30px] w-[54px] rounded-[28px]" />
+                ))
+              : PROTOCOL_OPTIONS.map((p) => (
+                  <TagPill
+                    key={p.key}
+                    selected={selectedProtocols.includes(p.key)}
+                    onClick={() => onToggleProtocol(p.key)}
+                  >
+                    {p.label}
+                  </TagPill>
+                ))}
           </div>
         </div>
       </div>
@@ -125,6 +133,7 @@ export function RoutingToolbar({
             onChange={onSearchChange}
             placeholder={t('routing.searchPlaceholder')}
             clearLabel={t('common.close')}
+            disabled={loading}
             className="w-full max-w-[333px] flex-1"
           />
 
@@ -146,6 +155,7 @@ export function RoutingToolbar({
         <VyosButton
           variant="outline"
           size="sm"
+          disabled={loading}
           onClick={() => setTabletFiltersOpen((prev) => !prev)}
           className="px-2"
         >
@@ -175,15 +185,19 @@ export function RoutingToolbar({
             {t('routing.protocolsLabel')}
           </span>
           <div className="flex flex-wrap items-center gap-2">
-            {PROTOCOL_OPTIONS.map((p) => (
-              <TagPill
-                key={p.key}
-                selected={selectedProtocols.includes(p.key)}
-                onClick={() => onToggleProtocol(p.key)}
-              >
-                {p.label}
-              </TagPill>
-            ))}
+            {loading
+              ? PROTOCOL_OPTIONS.map((p) => (
+                  <Skeleton key={p.key} className="h-[30px] w-[54px] rounded-[28px]" />
+                ))
+              : PROTOCOL_OPTIONS.map((p) => (
+                  <TagPill
+                    key={p.key}
+                    selected={selectedProtocols.includes(p.key)}
+                    onClick={() => onToggleProtocol(p.key)}
+                  >
+                    {p.label}
+                  </TagPill>
+                ))}
           </div>
         </div>
       )}
@@ -197,12 +211,14 @@ export function RoutingToolbar({
           onChange={onSearchChange}
           placeholder={t('routing.searchPlaceholder')}
           clearLabel={t('common.close')}
+          disabled={loading}
           className="min-w-0 flex-1"
         />
 
         <VyosButton
           variant="outline"
           size="sm"
+          disabled={loading}
           onClick={openMobileFilters}
           aria-label={t('routing.filters')}
           className="relative w-[34px] px-0"

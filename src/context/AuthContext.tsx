@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
-import { vyosApi } from '@/api/client';
+import { login as loginRequest, setAuthToken } from '@/api/modules/auth';
 import { queryClient } from '@/api/queryClient';
 import type { AuthUser, LoginRequest } from '@/api/types';
 
@@ -22,7 +22,7 @@ function getInitialUser(): AuthUser | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { token: string; user: AuthUser };
     if (parsed?.token && parsed?.user?.username) {
-      vyosApi.setToken(parsed.token);
+      setAuthToken(parsed.token);
       return parsed.user;
     }
   } catch {
@@ -38,8 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const getIsAuthenticated = useCallback(() => Boolean(userRef.current), []);
 
   const login = useCallback(async (req: LoginRequest) => {
-    const res = await vyosApi.login(req);
-    vyosApi.setToken(res.token);
+    const res = await loginRequest(req);
+    setAuthToken(res.token);
     window.sessionStorage.setItem(
       SESSION_KEY,
       JSON.stringify({ token: res.token, user: res.user }),
@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
-    vyosApi.setToken(null);
+    setAuthToken(null);
     queryClient.clear();
     window.sessionStorage.removeItem(SESSION_KEY);
     userRef.current = null;

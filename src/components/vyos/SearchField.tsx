@@ -9,6 +9,7 @@ export interface SearchFieldProps {
   placeholder: string;
   clearLabel: string;
   error?: string;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -20,6 +21,7 @@ export function SearchField({
   placeholder,
   clearLabel,
   error,
+  disabled = false,
   className = 'w-full min-w-0 md:max-w-[333px] lg:w-[321px] lg:shrink-0',
 }: SearchFieldProps) {
   return (
@@ -30,12 +32,13 @@ export function SearchField({
           type="text"
           size="sm"
           error={Boolean(error)}
+          disabled={disabled}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           className="pr-7 dark:placeholder:text-[#A3AEB3]"
         />
-        {value && (
+        {value && !disabled && (
           <button
             type="button"
             onClick={() => onChange('')}

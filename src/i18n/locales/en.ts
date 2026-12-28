@@ -23,6 +23,7 @@ const en = {
     showAll: 'Show All',
     showLess: 'Show Less',
     sortDefault: 'Default',
+    loading: 'Loading...',
   },
   nav: {
     dashboard: 'Dashboard',

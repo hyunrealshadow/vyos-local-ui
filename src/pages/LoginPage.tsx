@@ -6,7 +6,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import loginBgShape from '@/assets/figma/login-bg-shape.svg';
 import vyosLogoLogin from '@/assets/figma/vyos-logo-login.svg';
-import { publicInfoQueryOptions } from '@/api/queries';
+import { publicInfoQueryOptions } from '@/api/modules/auth';
 import { useAuth } from '@/context/AuthContext';
 import { AlertBanner, FormField, VyosButton, VyosInput } from '@/components/vyos';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';

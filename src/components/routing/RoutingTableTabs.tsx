@@ -16,6 +16,7 @@ interface RoutingTableTabsProps {
   activeTableId: number;
   activeVrf?: ActiveVrfScope;
   loading?: boolean;
+  addRouteDisabled?: boolean;
   onSelectTable: (tableId: number) => void;
   onOpenAddTable: () => void;
   onOpenAddRoute: () => void;
@@ -26,6 +27,7 @@ export function RoutingTableTabs({
   activeTableId,
   activeVrf,
   loading = false,
+  addRouteDisabled = false,
   onSelectTable,
   onOpenAddTable,
   onOpenAddRoute,
@@ -70,7 +72,12 @@ export function RoutingTableTabs({
   );
 
   const addRouteButton = (
-    <VyosButton size="sm" onClick={onOpenAddRoute} className="hidden px-2 lg:inline-flex">
+    <VyosButton
+      size="sm"
+      disabled={addRouteDisabled}
+      onClick={onOpenAddRoute}
+      className="hidden px-2 lg:inline-flex"
+    >
       <Plus strokeWidth={2.5} />
       {t('routing.addNewRoute')}
     </VyosButton>

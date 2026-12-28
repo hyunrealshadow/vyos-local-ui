@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@unrealshadow/ui-kit/components/table';
+import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { SortTriangles } from './SortTriangles';
 
@@ -74,6 +75,8 @@ export interface ResponsiveTableProps<T, F extends string = string> {
   mobileCardHeader?: (row: T) => ReactNode;
   renderMobileCard?: (row: T) => ReactNode;
   rowClassName?: (row: T) => string;
+  loading?: boolean;
+  loadingRows?: number;
 }
 
 export function ResponsiveTable<T, F extends string = string>({
@@ -98,6 +101,8 @@ export function ResponsiveTable<T, F extends string = string>({
   mobileCardHeader,
   renderMobileCard,
   rowClassName,
+  loading = false,
+  loadingRows = 3,
 }: ResponsiveTableProps<T, F>) {
   const isMobile = useIsMobile();
 
@@ -112,6 +117,19 @@ export function ResponsiveTable<T, F extends string = string>({
   };
 
   if (isMobile) {
+    if (loading) {
+      return (
+        <div className="flex flex-col">
+          {mobileResults && <div className="pb-4">{mobileResults}</div>}
+          <div className="flex flex-col gap-3">
+            {Array.from({ length: loadingRows }, (_, idx) => (
+              <Skeleton key={idx} className="h-[104px] w-full rounded-[6px]" />
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     const sortValue = sort ? `${sort.field}:${sort.dir}` : '__default__';
     const currentSortLabel =
       sort && sortOptions
@@ -296,14 +314,21 @@ export function ResponsiveTable<T, F extends string = string>({
                 } ${col.headerClassName ?? ''}`}
               >
                 {isSortable && col.sortField ? (
-                  <button
-                    type="button"
-                    onClick={() => onSortColumn?.(col.sortField!)}
-                    className="inline-flex cursor-pointer items-center gap-0.5 rounded-[2px] font-sans text-[14px] font-medium leading-[20px] tracking-[-0.04em] text-[#676D7C] transition-colors hover:text-[#303237] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:text-[#A3AEB3] dark:hover:text-white"
-                  >
-                    <span>{col.header}</span>
-                    <SortTriangles active={isActive} dir={sort?.dir ?? 'asc'} />
-                  </button>
+                  loading ? (
+                    <span className="inline-flex items-center gap-0.5 font-sans text-[14px] font-medium leading-[20px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
+                      <span>{col.header}</span>
+                      <SortTriangles active={false} dir="asc" />
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onSortColumn?.(col.sortField!)}
+                      className="inline-flex cursor-pointer items-center gap-0.5 rounded-[2px] font-sans text-[14px] font-medium leading-[20px] tracking-[-0.04em] text-[#676D7C] transition-colors hover:text-[#303237] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] dark:text-[#A3AEB3] dark:hover:text-white"
+                    >
+                      <span>{col.header}</span>
+                      <SortTriangles active={isActive} dir={sort?.dir ?? 'asc'} />
+                    </button>
+                  )
                 ) : (
                   <span className="inline-flex items-center font-sans text-[14px] font-medium leading-[20px] tracking-[-0.04em] text-[#676D7C] dark:text-[#A3AEB3]">
                     {col.header}
@@ -322,7 +347,18 @@ export function ResponsiveTable<T, F extends string = string>({
       </TableHeader>
 
       <TableBody className="[&_tr:last-child]:border-0">
-        {data.map((row, idx) => {
+        {loading ? (
+          <TableRow className="border-0 hover:bg-transparent">
+            <TableCell colSpan={columns.length + (actions ? 1 : 0)} className="p-0">
+              <div className="flex flex-col gap-1">
+                {Array.from({ length: loadingRows }, (_, idx) => (
+                  <Skeleton key={idx} className="h-[38px] w-full rounded-[4px]" />
+                ))}
+              </div>
+            </TableCell>
+          </TableRow>
+        ) : (
+          data.map((row, idx) => {
           const key = getRowKey(row);
           const isZebra = idx % 2 === 0;
           const rowBg = isZebra
@@ -384,7 +420,8 @@ export function ResponsiveTable<T, F extends string = string>({
               {renderSubRows?.(row, { isZebra, rowBg })}
             </Fragment>
           );
-        })}
+          })
+        )}
       </TableBody>
     </Table>
   );

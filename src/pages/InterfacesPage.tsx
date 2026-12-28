@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
-import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
-import { interfacesOverviewQueryOptions } from '@/api/queries';
+import { AuthExpiredError, WriteApiUnavailableError } from '@/api/errors';
+import {
+  interfacesOverviewQueryOptions,
+  setInterfaceDisabled,
+} from '@/api/modules/interfaces';
 import type { NetworkInterfaceItem } from '@/api/types';
 import { InterfacesGraph } from '@/components/interfaces/InterfacesGraph';
 import { InterfacesTableView } from '@/components/interfaces/InterfacesTableView';
@@ -16,7 +18,13 @@ import {
   type InterfaceViewMode,
 } from '@/components/interfaces/utils';
 import { VrfInterfaceDrawer } from '@/components/vrf/VrfInterfaceDrawer';
-import { AlertBanner, EmptyState, VyosButton, showSuccessToast } from '@/components/vyos';
+import {
+  AlertBanner,
+  EmptyState,
+  VyosButton,
+  VyosLoader,
+  showSuccessToast,
+} from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
 
 const VIEW_STORAGE_KEY = 'vyos-ui-interfaces-view';
@@ -85,7 +93,7 @@ export function InterfacesPage() {
   const toggleMutation = useMutation({
     mutationFn: async (item: NetworkInterfaceItem) => {
       if (!item.configType) return;
-      await vyosApi.setInterfaceDisabled(item.name, item.configType, !item.adminDisabled);
+      await setInterfaceDisabled(item.name, item.configType, !item.adminDisabled);
     },
     onSuccess: (_data, item) => {
       const nextDisabled = !item.adminDisabled;
@@ -143,6 +151,7 @@ export function InterfacesPage() {
         onStatusFilterChange={setStatusFilter}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
+        loading={overviewQuery.isPending}
       />
 
       {actionError && (
@@ -174,15 +183,18 @@ export function InterfacesPage() {
 
       {overviewQuery.isPending ? (
         viewMode === 'table' ? (
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-7 w-28 rounded-[4px]" />
-            <Skeleton className="h-10 w-full rounded-[4px]" />
-            <Skeleton className="h-10 w-full rounded-[4px]" />
-            <Skeleton className="h-10 w-full rounded-[4px]" />
-            <Skeleton className="h-10 w-full rounded-[4px]" />
-          </div>
+          <InterfacesTableView
+            loading
+            items={[]}
+            selectedName={null}
+            mutatingName={null}
+            onMoreInfo={() => {}}
+            onToggleInterface={() => {}}
+          />
         ) : (
-          <Skeleton className="h-[540px] w-full rounded-[4px]" />
+          <div className="vyos-dot-grid flex h-[560px] w-full items-center justify-center rounded-[4px] border border-[#D5E0E7] bg-[#F3F5F8]/50 bg-[length:17px_17px] lg:h-[600px] dark:border-[#676D7C]/50 dark:bg-[#303237]">
+            <VyosLoader label={t('common.loading')} />
+          </div>
         )
       ) : allInterfaces.length === 0 ? (
         <EmptyState

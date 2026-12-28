@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import { AlertBanner, VyosButton } from '@/components/vyos';
 import { useRouterData } from '@/context/RouterDataContext';
+import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { SystemStatsRow } from '@/components/dashboard/SystemStatsRow';
 import { RoutesChartWidget } from '@/components/dashboard/RoutesChartWidget';
 import { DonutWidget } from '@/components/dashboard/DonutWidget';
@@ -12,25 +12,7 @@ export function DashboardPage() {
   const { t } = useTranslation();
 
   if (loading && !data) {
-    return (
-      <div className="flex flex-col gap-7">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          <Skeleton className="h-[103px] w-full rounded-[6px]" />
-          <Skeleton className="h-[103px] w-full rounded-[6px]" />
-          <Skeleton className="h-[103px] w-full rounded-[6px]" />
-        </div>
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <Skeleton className="h-[244px] w-full rounded-[6px]" />
-          <Skeleton className="h-[244px] w-full rounded-[6px]" />
-          <Skeleton className="h-[244px] w-full rounded-[6px]" />
-        </div>
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <Skeleton className="h-[120px] w-full rounded-[6px]" />
-          <Skeleton className="h-[120px] w-full rounded-[6px]" />
-          <Skeleton className="h-[120px] w-full rounded-[6px]" />
-        </div>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (error && !data) {

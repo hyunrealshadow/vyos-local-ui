@@ -441,11 +441,7 @@ export function cidrContainsIp(
   return (cidr.network >> shift) === (ipVal >> shift);
 }
 
-export function normalizeRoutePrefix(value: string, family: 'inet' | 'inet6'): string {
-  const trimmed = value.trim();
-  if (trimmed.includes('/')) return trimmed;
-  return `${trimmed}${family === 'inet6' ? '/128' : '/32'}`;
-}
+export { normalizeRoutePrefix } from '@/api/modules/routing';
 
 export function detectIpFamily(value: string): 'inet' | 'inet6' | null {
   const trimmed = value.trim();

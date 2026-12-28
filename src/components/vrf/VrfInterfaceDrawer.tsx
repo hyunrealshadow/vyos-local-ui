@@ -3,8 +3,11 @@ import { useNavigate } from '@tanstack/react-router';
 import { Power, PowerOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
-import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
-import { interfaceDetailQueryOptions } from '@/api/queries';
+import { AuthExpiredError, WriteApiUnavailableError } from '@/api/errors';
+import {
+  interfaceDetailQueryOptions,
+  setInterfaceDisabled,
+} from '@/api/modules/interfaces';
 import type { NetworkInterfaceItem } from '@/api/types';
 import {
   InterfaceTypeIcon,
@@ -64,7 +67,7 @@ export function VrfInterfaceDrawer({
   const toggleMutation = useMutation({
     mutationFn: async (disabled: boolean) => {
       if (!interfaceName || !resolvedConfigType) return;
-      await vyosApi.setInterfaceDisabled(interfaceName, resolvedConfigType, disabled);
+      await setInterfaceDisabled(interfaceName, resolvedConfigType, disabled);
     },
     onSuccess: (_data, disabled) => {
       if (!interfaceName) return;

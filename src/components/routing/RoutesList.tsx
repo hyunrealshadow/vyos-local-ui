@@ -28,6 +28,7 @@ interface RoutesListProps {
   isFiltered?: boolean;
   filteredCount?: number;
   totalCount?: number;
+  loading?: boolean;
 }
 
 export function RoutesList({
@@ -40,6 +41,7 @@ export function RoutesList({
   isFiltered = false,
   filteredCount = routes.length,
   totalCount = routes.length,
+  loading = false,
 }: RoutesListProps) {
   const { t } = useTranslation();
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
@@ -190,6 +192,7 @@ export function RoutesList({
 
   return (
     <ResponsiveTable
+      loading={loading}
       data={routes}
       columns={columns}
       getRowKey={(route) => route.id}

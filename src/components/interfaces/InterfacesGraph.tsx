@@ -719,6 +719,7 @@ function InterfacesFlowCanvas({
         minZoom={0.3}
         maxZoom={2}
         colorMode={theme}
+        attributionPosition="bottom-left"
       >
         <Background
           variant={BackgroundVariant.Dots}

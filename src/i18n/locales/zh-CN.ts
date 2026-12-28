@@ -23,6 +23,7 @@ const zhCN = {
     showAll: '展开全部',
     showLess: '收起',
     sortDefault: '默认',
+    loading: '加载中...',
   },
   nav: {
     dashboard: '仪表盘',

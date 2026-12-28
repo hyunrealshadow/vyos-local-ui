@@ -3,7 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { HelpCircle } from 'lucide-react';
-import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
+import { AuthExpiredError, WriteApiUnavailableError } from '@/api/errors';
+import { createStaticRoute } from '@/api/modules/routing';
 import {
   ActionTooltip,
   AlertBanner,
@@ -165,7 +166,7 @@ export function AddRouteModal({
   };
 
   const mutation = useMutation({
-    mutationFn: (input: CreateStaticRouteInput) => vyosApi.createStaticRoute(input),
+    mutationFn: (input: CreateStaticRouteInput) => createStaticRoute(input),
     onSuccess: (_data, input) => {
       showSuccessToast(
         t('routing.addRouteModal.successTitle'),

@@ -64,12 +64,13 @@ Do not invent ad-hoc brand colors, shadows, or animation curves. Use these token
 | `VyosCheckbox` | Accessible checkbox (`checked`, `indeterminate`, `disabled`). |
 | `ToggleSwitch` | Accessible 36×22 switch. |
 | `InterfaceChip` | Clickable or static interface/VRF chip (`sm` h-6 in tables, `md` h-8 in drawers) using `InterfaceTypeIcon` / `VrfIcon`. |
-| `ResponsiveTable`, `cycleSort`, `SortTriangles` | Desktop/tablet shadcn `<Table>` + mobile card list + 3-state sort (`asc → desc → null`). |
+| `ResponsiveTable`, `cycleSort`, `SortTriangles` | Desktop/tablet shadcn `<Table>` + mobile card list + 3-state sort (`asc → desc → null`) + Penpot `loading` skeleton rows (real headers + 3×38px rows). |
 | `ResponsiveModal` | Desktop `<Dialog>` + mobile bottom `<Sheet>` using `VyosButton` and `CloseCircleButton`. |
 | `ResponsiveDrawer` | Desktop right drawer + mobile bottom `<Sheet>` using `CloseCircleButton`. |
 | `EmptyState`, `EmptyIllustration` | Unified empty & filtered-empty states (`actionLabel`/`onAction` optional). |
 | `FloatingAddButton` | Mobile floating circular primary `+` button (`lg:hidden`). |
 | `ActionTooltip` | Accessible Radix/ui-kit tooltip wrapper. |
+| `VyosLoader` | Penpot 48×48 4-tile `#FF9101` loading animation (static 3-tile frame under `prefers-reduced-motion`). |
 
 ## 4. Interaction & Visual Conventions
 
@@ -90,6 +91,11 @@ Do not invent ad-hoc brand colors, shadows, or animation curves. Use these token
 9. **Light / Dark Theme & i18n**:
    - Every new component must support both Light and Dark themes.
    - Every user-visible string must exist in both `src/i18n/locales/en.ts` and `src/i18n/locales/zh-CN.ts` (keep theme labels `'浅色'` / `'深色'`).
+10. **Skeletons & Loading States (Penpot `Skeletons` / `Animations`)**:
+    - Table pages (`Routing`, `VRF`, `Interfaces` Table View) keep real section titles & column headers and render `ResponsiveTable` with `loading` (`3 × 38px` skeleton bars with `4px` gap on desktop/tablet; skeleton cards on mobile).
+    - Topology / Nodes View renders the dotted workspace canvas with a centered `VyosLoader`.
+    - Toolbars disable search inputs, filter controls, and primary action buttons while loading; the `View` switcher stays enabled.
+    - Dashboard uses `DashboardSkeleton` with structural labels and value/chart/donut skeletons.
 
 ## 5. Dashboard Architecture & Planned Enhancements
 
@@ -100,3 +106,12 @@ Do not invent ad-hoc brand colors, shadows, or animation curves. Use these token
   - `Routes` widget showing IPv4 / IPv6 tabs only when IPv6 routes exist, and hiding zero-count protocols.
   - Conditional `Last Alerts` summary block that surfaces only when active alerts or link/tunnel failures exist.
   - Optional lightweight `localStorage` show/hide visibility popover (with "Reset to automatic") only if the number of active cards grows large (6–8+).
+
+## 6. API Layer Architecture (`src/api/`)
+
+Keep transport, mapping, and domain logic strictly decoupled. Do not add a monolithic `VyosApiClient` class or import from `src/components/` inside `src/api/`.
+
+- `src/api/errors.ts`: Shared error types & helpers (`AuthExpiredError`, `WriteApiUnavailableError`, `isAuthExpired`, `assertNotAuthExpired`, `formatGraphqlError`).
+- `src/api/http.ts`: Transport-only `VyosHttpClient` / `vyosHttp` (`getJson`, `execute`, `configureCommands`). Never import domain mappers or UI components here.
+- `src/api/mappers/<domain>.ts`: Pure GraphQL/config response parsers (`shared.ts`, `config.ts`, `routing.ts`, `vrf.ts`, `interfaces.ts`, `dashboard.ts`).
+- `src/api/modules/<domain>.ts`: Self-contained domain API functions, CLI command builders, and TanStack `queryOptions` (`auth.ts`, `dashboard.ts`, `routing.ts`, `vrf.ts`, `interfaces.ts`). New domains (e.g., `alerts.ts`, `logs.ts`, `bgp.ts`, `vpn.ts`) add one module + mapper without touching existing domains.

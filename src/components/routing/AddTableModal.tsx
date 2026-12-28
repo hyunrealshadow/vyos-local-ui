@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AuthExpiredError, WriteApiUnavailableError, vyosApi } from '@/api/client';
+import { AuthExpiredError, WriteApiUnavailableError } from '@/api/errors';
+import { createRoutingTable } from '@/api/modules/routing';
 import {
   AlertBanner,
   FormField,
@@ -72,7 +73,7 @@ export function AddTableModal({
     !existingTableIds.includes(parsedNum);
 
   const mutation = useMutation({
-    mutationFn: (input: CreateRoutingTableInput) => vyosApi.createRoutingTable(input),
+    mutationFn: (input: CreateRoutingTableInput) => createRoutingTable(input),
     onSuccess: (_data, input) => {
       showSuccessToast(
         t('routing.addTableModal.successTitle'),

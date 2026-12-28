@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
-import { AuthExpiredError } from './client';
+import { AuthExpiredError } from './errors';
 
 export const queryClient = new QueryClient({
   defaultOptions: {

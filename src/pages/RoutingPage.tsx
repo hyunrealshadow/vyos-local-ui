@@ -2,14 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import type { FamilyRoute } from '@/graphql/generated/graphql';
-import { AuthExpiredError } from '@/api/client';
+import { AuthExpiredError } from '@/api/errors';
+import { interfacesListQueryOptions } from '@/api/modules/interfaces';
 import {
-  interfacesListQueryOptions,
   routesQueryOptions,
   routingTablesQueryOptions,
-} from '@/api/queries';
+} from '@/api/modules/routing';
 import type { RouteEntry } from '@/api/types';
 import { useAuth } from '@/context/AuthContext';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
@@ -190,6 +189,7 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
         vrfs={vrfOptions}
         selectedVrf={selectedVrf}
         vrfLoading={tablesQuery.isPending}
+        loading={routesQuery.isPending}
         onSelectVrf={(nextVrf) => {
           setSelectedVrf(nextVrf);
           if (routeSearch.table || routeSearch.vrf) {
@@ -203,6 +203,7 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
         activeTableId={defaultTableId}
         activeVrf={activeVrf}
         loading={tablesQuery.isPending}
+        addRouteDisabled={routesQuery.isPending}
         onSelectTable={(id) => {
           setDefaultTableId(id);
           if (routeSearch.table || routeSearch.vrf) {
@@ -241,12 +242,15 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
       )}
 
       {routesQuery.isPending ? (
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-10 w-full rounded-[4px]" />
-          <Skeleton className="h-10 w-full rounded-[4px]" />
-          <Skeleton className="h-10 w-full rounded-[4px]" />
-          <Skeleton className="h-10 w-full rounded-[4px]" />
-        </div>
+        <RoutesList
+          family={family}
+          loading
+          routes={[]}
+          sort={sort}
+          onSortColumn={handleSortColumn}
+          onSortChange={setSort}
+          onSelectRoute={handleSelectRoute}
+        />
       ) : pagedRoutes.length === 0 ? (
         <EmptyState
           isFiltered={isFiltered}

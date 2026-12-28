@@ -7,6 +7,7 @@ interface VrfToolbarProps {
   onSearchChange: (val: string) => void;
   onOpenAddVrf: () => void;
   showAddButton: boolean;
+  loading?: boolean;
 }
 
 export function VrfToolbar({
@@ -14,6 +15,7 @@ export function VrfToolbar({
   onSearchChange,
   onOpenAddVrf,
   showAddButton,
+  loading = false,
 }: VrfToolbarProps) {
   const { t } = useTranslation();
 
@@ -26,10 +28,16 @@ export function VrfToolbar({
         onChange={onSearchChange}
         placeholder={t('vrf.searchPlaceholder')}
         clearLabel={t('vrf.clearSearch')}
+        disabled={loading}
       />
 
       {showAddButton && (
-        <VyosButton size="sm" onClick={onOpenAddVrf} className="hidden lg:inline-flex">
+        <VyosButton
+          size="sm"
+          disabled={loading}
+          onClick={onOpenAddVrf}
+          className="hidden lg:inline-flex"
+        >
           <Plus strokeWidth={2.5} />
           {t('vrf.addVrf')}
         </VyosButton>

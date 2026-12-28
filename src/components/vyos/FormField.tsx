@@ -20,14 +20,14 @@ export function vyosFieldShellClass({
 
   const stateClass = error
     ? 'rounded-[4px] border-2 border-[#F65555] bg-[#F65555]/[0.06] ring-2 ring-[#F65555]/10 focus:outline-none dark:border-[#F65555] dark:bg-[#F65555]/[0.06]'
-    : `rounded-[4px] border border-[#D5E0E7] bg-white transition-colors hover:border-[#FFBF12] focus:outline-none dark:border-[#676D7C]/50 dark:bg-[#303237] dark:hover:border-[#FFBF12] ${focusClass}`;
+    : `rounded-[4px] border border-[#D5E0E7] bg-white transition-colors hover:border-[#FFBF12] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F3F5F8] disabled:text-[#A3AEB3] disabled:hover:border-[#D5E0E7] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:hover:border-[#FFBF12] dark:disabled:bg-[#303237]/60 dark:disabled:text-[#676D7C] dark:disabled:hover:border-[#676D7C]/50 ${focusClass}`;
 
   return [heightClass, stateClass, className].filter(Boolean).join(' ');
 }
 
 export function vyosSelectTriggerClass(className?: string): string {
   return [
-    'h-8 cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white px-3 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none transition-colors hover:border-[#FFBF12] hover:bg-[#F6F8FA] focus-visible:border-[#FF9101] focus-visible:ring-[3px] focus-visible:ring-[#FF9101]/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#676D7C]/50 dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:border-[#FFBF12] dark:hover:bg-[#3C3F47] dark:focus-visible:border-[#FF9101] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]',
+    'h-8 cursor-pointer rounded-[4px] border border-[#D5E0E7] bg-white px-3 font-sans text-[14px] font-medium tracking-[-0.04em] text-[#303237] shadow-none transition-colors hover:border-[#FFBF12] hover:bg-[#F6F8FA] focus-visible:border-[#FF9101] focus-visible:ring-[3px] focus-visible:ring-[#FF9101]/20 disabled:cursor-not-allowed disabled:bg-[#F3F5F8] disabled:opacity-60 disabled:hover:border-[#D5E0E7] disabled:hover:bg-[#F3F5F8] disabled:[&_svg]:text-[#A3AEB3] dark:border-[#676D7C]/50 dark:bg-[#303237] dark:text-[#F3F5F8] dark:hover:border-[#FFBF12] dark:hover:bg-[#3C3F47] dark:focus-visible:border-[#FF9101] dark:disabled:bg-[#303237]/60 dark:disabled:hover:border-[#676D7C]/50 dark:disabled:hover:bg-[#303237]/60 dark:disabled:[&_svg]:text-[#676D7C] [&_svg]:size-3.5 [&_svg]:text-[#FF9101]',
     className,
   ]
     .filter(Boolean)

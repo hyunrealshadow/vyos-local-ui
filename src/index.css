@@ -210,6 +210,126 @@
   }
 }
 
+/* Penpot 4-tile Loading Anim (exact 9-frame sequence, 8 steps x 12.5%) */
+@keyframes vyos-loader-tile-1 {
+  0% {
+    clip-path: inset(0% 0% 83.33% 0% round 2px);
+    opacity: 0;
+  }
+  12.5%,
+  50% {
+    clip-path: inset(0% 0% 0% 0% round 2px);
+    opacity: 1;
+  }
+  62.5%,
+  99.99% {
+    clip-path: inset(83.33% 0% 0% 0% round 2px);
+    opacity: 0;
+  }
+  100% {
+    clip-path: inset(0% 0% 83.33% 0% round 2px);
+    opacity: 0;
+  }
+}
+
+@keyframes vyos-loader-tile-2 {
+  0%,
+  12.5% {
+    clip-path: inset(0% 0% 83.33% 0% round 2px);
+    opacity: 0;
+  }
+  25%,
+  62.5% {
+    clip-path: inset(0% 0% 0% 0% round 2px);
+    opacity: 1;
+  }
+  75%,
+  99.99% {
+    clip-path: inset(83.33% 0% 0% 0% round 2px);
+    opacity: 0;
+  }
+  100% {
+    clip-path: inset(0% 0% 83.33% 0% round 2px);
+    opacity: 0;
+  }
+}
+
+@keyframes vyos-loader-tile-3 {
+  0%,
+  25% {
+    clip-path: inset(0% 0% 83.33% 0% round 2px);
+    opacity: 0;
+  }
+  37.5%,
+  75% {
+    clip-path: inset(0% 0% 0% 0% round 2px);
+    opacity: 1;
+  }
+  87.5%,
+  99.99% {
+    clip-path: inset(83.33% 0% 0% 0% round 2px);
+    opacity: 0;
+  }
+  100% {
+    clip-path: inset(0% 0% 83.33% 0% round 2px);
+    opacity: 0;
+  }
+}
+
+@keyframes vyos-loader-tile-4 {
+  0%,
+  37.5% {
+    clip-path: inset(0% 0% 83.33% 0% round 2px);
+    opacity: 0;
+  }
+  50%,
+  87.5% {
+    clip-path: inset(0% 0% 0% 0% round 2px);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(83.33% 0% 0% 0% round 2px);
+    opacity: 0;
+  }
+}
+
+.vyos-loader-tile {
+  border-radius: 2px;
+  background-color: #ff9101;
+}
+
+.vyos-loader-tile:nth-child(1) {
+  animation: vyos-loader-tile-1 1.6s ease-in-out infinite;
+}
+
+.vyos-loader-tile:nth-child(2) {
+  animation: vyos-loader-tile-2 1.6s ease-in-out infinite;
+}
+
+.vyos-loader-tile:nth-child(3) {
+  animation: vyos-loader-tile-3 1.6s ease-in-out infinite;
+}
+
+.vyos-loader-tile:nth-child(4) {
+  animation: vyos-loader-tile-4 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vyos-loader-tile:nth-child(1),
+  .vyos-loader-tile:nth-child(2),
+  .vyos-loader-tile:nth-child(3) {
+    animation: none;
+    clip-path: none;
+    opacity: 1;
+  }
+
+  .vyos-loader-tile:nth-child(4) {
+    animation: none;
+    clip-path: none;
+    opacity: 0;
+  }
+}
+
 .vyos-dot-grid {
   background-image: radial-gradient(#d5e0e7 1.2px, transparent 1.2px);
 }
@@ -270,7 +390,7 @@
 }
 
 .vyos-flow .react-flow__attribution {
-  border-radius: 3px 0 0 0;
+  border-radius: 0 3px 0 0;
   background: rgba(255, 255, 255, 0.8);
   color: #a3aeb3;
   font-size: 10px;
