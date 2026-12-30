@@ -53,6 +53,11 @@ export type InterfacesOverviewQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type InterfacesOverviewQuery = { ShowInterfaces: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ifCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, vrfCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
 
+export type IpsecOverviewQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type IpsecOverviewQuery = { ShowConnectionsIpsec: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowConnectionsSummaryIpsec: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowSaIpsec: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
 export type SystemLogsQueryVariables = Exact<{
   count?: number | null | undefined;
   reverse?: boolean | null | undefined;
@@ -374,6 +379,31 @@ export const InterfacesOverviewDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<InterfacesOverviewQuery, InterfacesOverviewQueryVariables>;
+export const IpsecOverviewDocument = new TypedDocumentString(`
+    query IpsecOverview {
+  ShowConnectionsIpsec {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowConnectionsSummaryIpsec {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ShowSaIpsec {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<IpsecOverviewQuery, IpsecOverviewQueryVariables>;
 export const SystemLogsDocument = new TypedDocumentString(`
     query SystemLogs($count: Int = 500, $reverse: Boolean = true) {
   ShowLog(data: { count: $count, reverse: $reverse }) {

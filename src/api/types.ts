@@ -511,3 +511,33 @@ export interface OpenVpnOverviewData {
   clients: OpenVpnClientItem[];
   siteToSite: OpenVpnSiteToSiteItem[];
 }
+
+export type IpsecTunnelState = 'up' | 'down';
+
+export interface IpsecTunnelItem {
+  id: string;
+  connection: string;
+  ikeName: string;
+  state: IpsecTunnelState;
+  uptimeSeconds: number | null;
+  uptimeLabel: string;
+  bytesIn: number | null;
+  bytesOut: number | null;
+  bytesLabel: string;
+  packetsIn: number | null;
+  packetsOut: number | null;
+  packetsLabel: string;
+  remoteAddress: string;
+  remoteId: string;
+  proposal: string;
+  localTs: string[];
+  remoteTs: string[];
+}
+
+export interface IpsecOverviewData {
+  configured: boolean;
+  upCount: number;
+  downCount: number;
+  totalCount: number;
+  tunnels: IpsecTunnelItem[];
+}

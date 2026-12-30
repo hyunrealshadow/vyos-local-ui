@@ -1,0 +1,5 @@
+query IpsecOverview {
+  ShowConnectionsIpsec { success errors data { result } }
+  ShowConnectionsSummaryIpsec { success errors data { result } }
+  ShowSaIpsec { success errors data { result } }
+}

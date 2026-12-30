@@ -9,6 +9,7 @@ import {
   validateBgpSearch,
   validateDashboardSearch,
   validateInterfacesSearch,
+  validateIpsecSearch,
   validateLogsSearch,
   validateOpenVpnDetailSearch,
   validateOpenVpnSearch,
@@ -24,6 +25,7 @@ import { InterfacesPage } from '@/pages/InterfacesPage';
 import { AlertsPage } from '@/pages/AlertsPage';
 import { BgpPage } from '@/pages/BgpPage';
 import { LogsPage } from '@/pages/LogsPage';
+import { IpsecPage } from '@/pages/IpsecPage';
 import { OpenVpnPage } from '@/pages/OpenVpnPage';
 import { OpenVpnServerDetailPage } from '@/pages/OpenVpnServerDetailPage';
 import { SystemPage } from '@/pages/SystemPage';
@@ -108,12 +110,8 @@ const bgpRoute = createRoute({
 const ipsecRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/vpn/ipsec',
-  component: () => (
-    <PlaceholderPage
-      titleKey="placeholder.ipsec.title"
-      descriptionKey="placeholder.ipsec.description"
-    />
-  ),
+  validateSearch: validateIpsecSearch,
+  component: IpsecPage,
 });
 
 const openvpnRoute = createRoute({

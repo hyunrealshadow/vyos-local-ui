@@ -973,6 +973,47 @@ const en = {
       emptyClientsFiltered: 'No connected clients match the search query.',
     },
   },
+  ipsec: {
+    summaryAria: 'IPsec tunnels summary',
+    up: 'Up',
+    down: 'Down',
+    total: 'Total',
+    siteToSite: 'Site-to-site',
+    manageTable: 'Manage Table',
+    tableManage: 'Table Manage',
+    sortLabel: 'Sorting:',
+    columns: {
+      connection: 'Connection',
+      state: 'State',
+      uptime: 'Uptime',
+      bytes: 'Bytes In/Out',
+      packets: 'Packets In/Out',
+      remoteAddress: 'Remote address',
+      remoteId: 'Remote ID',
+      proposal: 'Proposal',
+    },
+    mobileLabels: {
+      connection: 'Connection',
+      bytes: 'B. In/Out',
+      packets: 'P. In/Out',
+      remoteAddress: 'Remote',
+      remoteId: 'Remote ID',
+    },
+    states: {
+      up: 'up',
+      down: 'down',
+    },
+    sort: {
+      connectionAsc: 'Connection A-Z',
+      connectionDesc: 'Connection Z-A',
+      stateUp: 'State Up First',
+      uptimeDesc: 'Longest Uptime',
+      bytesDesc: 'Traffic High-Low',
+    },
+    emptyTitle: 'No IPsec tunnels configured',
+    emptyDescription: 'Configure vpn ipsec site-to-site peers on VyOS to monitor tunnels here.',
+    errorLoad: 'Failed to load IPsec tunnels',
+  },
 } as const;
 
 export default en;

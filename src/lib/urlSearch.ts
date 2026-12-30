@@ -254,6 +254,19 @@ export const OPENVPN_DETAIL_SORT_FIELDS = [
   'connectedSince',
 ] as const;
 
+export const IPSEC_COLUMNS = [
+  'connection',
+  'state',
+  'uptime',
+  'bytes',
+  'packets',
+  'remoteAddress',
+  'remoteId',
+  'proposal',
+] as const;
+
+export const IPSEC_SORT_FIELDS = IPSEC_COLUMNS;
+
 // 1. Dashboard
 export interface DashboardSearch {
   routes?: 'ipv6';
@@ -431,4 +444,22 @@ export function validateOpenVpnDetailSearch(
   const q = parseSearchQuery(search.q);
   const sort = formatSort(parseSort(search.sort, OPENVPN_DETAIL_SORT_FIELDS));
   return cleanSearch({ q, sort });
+}
+
+// 9. IPsec
+export interface IpsecSearch {
+  sort?: string;
+  cols?: string;
+}
+
+export function validateIpsecSearch(
+  search: Record<string, unknown>,
+): IpsecSearch {
+  const sort = formatSort(parseSort(search.sort, IPSEC_SORT_FIELDS));
+  const colList = parseStringList(search.cols, IPSEC_COLUMNS);
+  const cols =
+    colList.length > 0 && colList.length < IPSEC_COLUMNS.length
+      ? formatStringList(colList)
+      : undefined;
+  return cleanSearch({ sort, cols });
 }

@@ -962,6 +962,47 @@ const zhCN = {
       emptyClientsFiltered: '没有符合搜索条件的在线客户端。',
     },
   },
+  ipsec: {
+    summaryAria: 'IPsec 隧道概览',
+    up: '在线',
+    down: '离线',
+    total: '总数',
+    siteToSite: '站点到站点',
+    manageTable: '管理表格',
+    tableManage: '表格管理',
+    sortLabel: '排序:',
+    columns: {
+      connection: '连接名称',
+      state: '状态',
+      uptime: '运行时长',
+      bytes: '字节 入/出',
+      packets: '包数 入/出',
+      remoteAddress: '远端地址',
+      remoteId: '远端 ID',
+      proposal: '加密方案',
+    },
+    mobileLabels: {
+      connection: '连接',
+      bytes: '字节 入/出',
+      packets: '包数 入/出',
+      remoteAddress: '远端',
+      remoteId: '远端 ID',
+    },
+    states: {
+      up: '在线',
+      down: '离线',
+    },
+    sort: {
+      connectionAsc: '连接 A-Z',
+      connectionDesc: '连接 Z-A',
+      stateUp: '在线优先',
+      uptimeDesc: '运行时长降序',
+      bytesDesc: '流量降序',
+    },
+    emptyTitle: '尚未配置 IPsec 隧道',
+    emptyDescription: '请在 VyOS 中配置 vpn ipsec site-to-site 对等体后在此查看状态。',
+    errorLoad: '加载 IPsec 隧道失败',
+  },
 } as const;
 
 export default zhCN;
