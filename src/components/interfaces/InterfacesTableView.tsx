@@ -27,6 +27,11 @@ interface InterfacesTableViewProps {
   items: NetworkInterfaceItem[];
   selectedName: string | null;
   mutatingName: string | null;
+  sortBySection?: Partial<Record<NetworkInterfaceCategory, InterfaceSortState | null>>;
+  onSortSectionChange?: (
+    category: NetworkInterfaceCategory,
+    next: InterfaceSortState | null,
+  ) => void;
   onMoreInfo: (item: NetworkInterfaceItem) => void;
   onToggleInterface: (item: NetworkInterfaceItem) => void;
   loading?: boolean;
@@ -45,14 +50,24 @@ export function InterfacesTableView({
   items,
   selectedName,
   mutatingName,
+  sortBySection: controlledSortBySection,
+  onSortSectionChange,
   onMoreInfo,
   onToggleInterface,
   loading = false,
 }: InterfacesTableViewProps) {
   const { t } = useTranslation();
-  const [sortBySection, setSortBySection] = useState<
+  const [localSortBySection, setLocalSortBySection] = useState<
     Partial<Record<NetworkInterfaceCategory, InterfaceSortState | null>>
   >({});
+  const sortBySection = controlledSortBySection ?? localSortBySection;
+  const setSectionSort = (
+    category: NetworkInterfaceCategory,
+    next: InterfaceSortState | null,
+  ) => {
+    if (onSortSectionChange) onSortSectionChange(category, next);
+    else setLocalSortBySection((prev) => ({ ...prev, [category]: next }));
+  };
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
   const [mobileMenuItem, setMobileMenuItem] = useState<NetworkInterfaceItem | null>(null);
 
@@ -267,15 +282,10 @@ export function InterfacesTableView({
               getRowKey={(item) => item.name}
               sort={sort}
               onSortColumn={(field) =>
-                setSortBySection((prev) => ({
-                  ...prev,
-                  [category]: cycleSort(prev[category] ?? null, field),
-                }))
+                setSectionSort(category, cycleSort(sort, field))
               }
               sortOptions={sortOptions}
-              onSortChange={(next) =>
-                setSortBySection((prev) => ({ ...prev, [category]: next }))
-              }
+              onSortChange={(next) => setSectionSort(category, next)}
               sortingLabel={t('vrf.sortingLabel')}
               defaultSortLabel={t('common.sortDefault')}
               mobileResults={

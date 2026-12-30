@@ -6,10 +6,21 @@ import { useTheme } from '@/context/ThemeContext';
 
 interface RoutesChartWidgetProps {
   data: RoutesWidgetData;
+  family?: 'ipv4' | 'ipv6';
+  onFamilyChange?: (next: 'ipv4' | 'ipv6') => void;
 }
 
-export function RoutesChartWidget({ data }: RoutesChartWidgetProps) {
-  const [family, setFamily] = useState<'ipv4' | 'ipv6'>('ipv4');
+export function RoutesChartWidget({
+  data,
+  family: controlledFamily,
+  onFamilyChange,
+}: RoutesChartWidgetProps) {
+  const [localFamily, setLocalFamily] = useState<'ipv4' | 'ipv6'>('ipv4');
+  const family = controlledFamily ?? localFamily;
+  const setFamily = (next: 'ipv4' | 'ipv6') => {
+    if (onFamilyChange) onFamilyChange(next);
+    else setLocalFamily(next);
+  };
   const [hoveredProtocol, setHoveredProtocol] = useState<string | null>(null);
   const [plotWidth, setPlotWidth] = useState(0);
   const plotRef = useRef<HTMLDivElement | null>(null);

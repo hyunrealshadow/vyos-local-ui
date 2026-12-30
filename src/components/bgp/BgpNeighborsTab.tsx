@@ -31,9 +31,13 @@ import { BGP_PEER_STATES, BgpStateBadge } from './BgpStateBadge';
 interface BgpNeighborsTabProps {
   neighbors: BgpNeighborItem[];
   loading: boolean;
+  stateFilter: StateFilter;
+  onStateFilterChange: (next: StateFilter) => void;
+  sort: ResponsiveSortState<NeighborSortField> | null;
+  onSortChange: (next: ResponsiveSortState<NeighborSortField> | null) => void;
 }
 
-type NeighborSortField =
+export type NeighborSortField =
   | 'address'
   | 'remoteAs'
   | 'msgRcvd'
@@ -73,15 +77,30 @@ function sortNeighbors(
   });
 }
 
-export function BgpNeighborsTab({ neighbors, loading }: BgpNeighborsTabProps) {
+export function BgpNeighborsTab({
+  neighbors,
+  loading,
+  stateFilter,
+  onStateFilterChange: setStateFilter,
+  sort,
+  onSortChange: setSort,
+}: BgpNeighborsTabProps) {
   const { t } = useTranslation();
-  const [stateFilter, setStateFilter] = useState<StateFilter>('all');
-  const [sort, setSort] = useState<ResponsiveSortState<NeighborSortField> | null>(null);
-  const [mobileSort, setMobileSort] = useState<'addressAsc' | 'addressDesc' | 'state'>(
-    'addressAsc',
-  );
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [expandedSet, setExpandedSet] = useState<Set<string>>(() => new Set());
+
+  const mobileSort: 'addressAsc' | 'addressDesc' | 'state' =
+    sort?.field === 'address' && sort.dir === 'desc'
+      ? 'addressDesc'
+      : sort?.field === 'state' && sort.dir === 'asc'
+        ? 'state'
+        : 'addressAsc';
+
+  const setMobileSort = (next: 'addressAsc' | 'addressDesc' | 'state') => {
+    if (next === 'addressDesc') setSort({ field: 'address', dir: 'desc' });
+    else if (next === 'state') setSort({ field: 'state', dir: 'asc' });
+    else setSort({ field: 'address', dir: 'asc' });
+  };
 
   const filtered = useMemo(() => {
     if (stateFilter === 'all') return neighbors;
@@ -273,7 +292,7 @@ export function BgpNeighborsTab({ neighbors, loading }: BgpNeighborsTabProps) {
               getRowKey={(n) => n.address}
               loading={loading}
               sort={sort}
-              onSortColumn={(field) => setSort((prev) => cycleSort(prev, field))}
+              onSortColumn={(field) => setSort(cycleSort(sort, field))}
               minTableWidthClass="min-w-[680px]"
             />
           </div>

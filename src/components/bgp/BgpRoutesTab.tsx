@@ -49,6 +49,16 @@ interface BgpRoutesTabProps {
   ipv4RibCount: number;
   ipv6RibCount: number;
   summaryLoading: boolean;
+  familyParam?: BgpRouteFamily;
+  onFamilyChange: (next: BgpRouteFamily) => void;
+  filterMode: BgpRouteFilterMode;
+  onFilterModeChange: (next: BgpRouteFilterMode) => void;
+  appliedFilterValue: string | undefined;
+  onApplyFilter: (mode: BgpRouteFilterMode, value: string | undefined) => void;
+  sort: ResponsiveSortState<BgpRouteColumnId> | null;
+  onSortChange: (next: ResponsiveSortState<BgpRouteColumnId> | null) => void;
+  visibleColumns: BgpRouteColumnId[];
+  onVisibleColumnsChange: (next: BgpRouteColumnId[]) => void;
   onAuthExpired: () => void;
 }
 
@@ -95,8 +105,6 @@ const ALL_COLUMN_IDS: BgpRouteColumnId[] = [
   'origin',
   'roa',
 ];
-
-const DEFAULT_VISIBLE_COLUMNS: BgpRouteColumnId[] = ALL_COLUMN_IDS;
 
 const INITIAL_DISPLAY_LIMIT = 200;
 const LOAD_MORE_STEP_SM = 200;
@@ -722,32 +730,51 @@ export function BgpRoutesTab({
   ipv4RibCount,
   ipv6RibCount,
   summaryLoading,
+  familyParam,
+  onFamilyChange,
+  filterMode,
+  onFilterModeChange,
+  appliedFilterValue,
+  onApplyFilter,
+  sort,
+  onSortChange,
+  visibleColumns,
+  onVisibleColumnsChange,
   onAuthExpired,
 }: BgpRoutesTabProps) {
   const { t, i18n } = useTranslation();
   const isMobile = useIsMobile();
 
-  const [family, setFamily] = useState<BgpRouteFamily>(() =>
-    ipv4RibCount === 0 && ipv6RibCount > 0 ? 'ipv6' : 'ipv4',
+  const family: BgpRouteFamily =
+    familyParam ?? (ipv4RibCount === 0 && ipv6RibCount > 0 ? 'ipv6' : 'ipv4');
+  const [draftFilterValue, setDraftFilterValue] = useState(
+    () => appliedFilterValue ?? '',
   );
-  const [draftFilterMode, setDraftFilterMode] =
-    useState<BgpRouteFilterMode>('prefix');
-  const [draftFilterValue, setDraftFilterValue] = useState('');
-  const [appliedFilter, setAppliedFilter] = useState<{
-    mode: BgpRouteFilterMode;
-    value: string;
-  } | null>(null);
+  useEffect(() => {
+    setDraftFilterValue(appliedFilterValue ?? '');
+  }, [appliedFilterValue]);
+
+  const appliedFilter = useMemo(
+    () =>
+      appliedFilterValue
+        ? { mode: filterMode, value: appliedFilterValue }
+        : null,
+    [filterMode, appliedFilterValue],
+  );
   const [forceFullLoad, setForceFullLoad] = useState(false);
   const [displayLimit, setDisplayLimit] = useState(INITIAL_DISPLAY_LIMIT);
 
-  const [sort, setSort] =
-    useState<ResponsiveSortState<BgpRouteColumnId> | null>(null);
-  const [mobileSort, setMobileSort] = useState<
-    'networkAsc' | 'networkDesc' | 'metric'
-  >('networkAsc');
-  const [visibleColumns, setVisibleColumns] = useState<BgpRouteColumnId[]>(
-    DEFAULT_VISIBLE_COLUMNS,
-  );
+  const mobileSort: 'networkAsc' | 'networkDesc' | 'metric' =
+    sort?.field === 'network' && sort.dir === 'desc'
+      ? 'networkDesc'
+      : sort?.field === 'metric' && sort.dir === 'asc'
+        ? 'metric'
+        : 'networkAsc';
+  const setMobileSort = (next: 'networkAsc' | 'networkDesc' | 'metric') => {
+    if (next === 'networkDesc') onSortChange({ field: 'network', dir: 'desc' });
+    else if (next === 'metric') onSortChange({ field: 'metric', dir: 'asc' });
+    else onSortChange({ field: 'network', dir: 'asc' });
+  };
   const [manageOpen, setManageOpen] = useState(false);
 
   const activeRibCount = family === 'ipv6' ? ipv6RibCount : ipv4RibCount;
@@ -814,40 +841,40 @@ export function BgpRoutesTab({
 
   const resetScrollKey = `${family}:${appliedFilter?.mode ?? ''}:${appliedFilter?.value ?? ''}:${activeSort?.field ?? ''}:${activeSort?.dir ?? ''}`;
 
-  const handleSortColumn = useCallback((col: BgpRouteColumnId) => {
-    setSort((prev) => cycleSort(prev, col));
-  }, []);
+  const handleSortColumn = useCallback(
+    (col: BgpRouteColumnId) => {
+      onSortChange(cycleSort(sort, col));
+    },
+    [onSortChange, sort],
+  );
 
   const handleFamilyChange = (next: BgpRouteFamily) => {
     if (next === family) return;
-    setFamily(next);
+    onFamilyChange(next);
     setForceFullLoad(false);
   };
 
   const handleFilterSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = draftFilterValue.trim();
-    if (!trimmed) {
-      setAppliedFilter(null);
-      return;
-    }
-    setAppliedFilter({ mode: draftFilterMode, value: trimmed });
+    onApplyFilter(filterMode, trimmed || undefined);
   };
 
   const handleClearFilter = () => {
     setDraftFilterValue('');
-    setAppliedFilter(null);
+    onApplyFilter(filterMode, undefined);
   };
 
   const toggleColumn = (id: BgpRouteColumnId, checked: boolean) => {
-    setVisibleColumns((prev) => {
-      if (checked) {
-        if (prev.includes(id)) return prev;
-        return ALL_COLUMN_IDS.filter((c) => c === id || prev.includes(c));
-      }
-      if (prev.length <= 1) return prev;
-      return prev.filter((c) => c !== id);
-    });
+    if (checked) {
+      if (visibleColumns.includes(id)) return;
+      onVisibleColumnsChange(
+        ALL_COLUMN_IDS.filter((c) => c === id || visibleColumns.includes(c)),
+      );
+      return;
+    }
+    if (visibleColumns.length <= 1) return;
+    onVisibleColumnsChange(visibleColumns.filter((c) => c !== id));
   };
 
   const columns = useMemo<BgpRouteColumnDef[]>(
@@ -933,9 +960,9 @@ export function BgpRoutesTab({
         className="flex shrink-0 flex-wrap items-center gap-2"
       >
         <Select
-          value={draftFilterMode}
+          value={filterMode}
           onValueChange={(v) => {
-            if (v) setDraftFilterMode(v as BgpRouteFilterMode);
+            if (v) onFilterModeChange(v as BgpRouteFilterMode);
           }}
         >
           <SelectTrigger
@@ -944,7 +971,7 @@ export function BgpRoutesTab({
           >
             <SelectValue>
               <span className="truncate">
-                {t(`bgp.routes.filterModes.${draftFilterMode}`)}
+                {t(`bgp.routes.filterModes.${filterMode}`)}
               </span>
             </SelectValue>
           </SelectTrigger>
@@ -962,8 +989,8 @@ export function BgpRoutesTab({
           size="sm"
           value={draftFilterValue}
           onChange={(e) => setDraftFilterValue(e.target.value)}
-          placeholder={t(`bgp.routes.filterPlaceholder.${draftFilterMode}`)}
-          aria-label={t(`bgp.routes.filterModes.${draftFilterMode}`)}
+          placeholder={t(`bgp.routes.filterPlaceholder.${filterMode}`)}
+          aria-label={t(`bgp.routes.filterModes.${filterMode}`)}
           className="min-w-[200px] flex-1 sm:max-w-[300px]"
         />
 

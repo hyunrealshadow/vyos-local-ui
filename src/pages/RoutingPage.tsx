@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,16 @@ import {
 import type { RouteEntry } from '@/api/types';
 import { useAuth } from '@/context/AuthContext';
 import { useInfoDrawer } from '@/context/InfoDrawerContext';
+import {
+  ROUTING_PROTOCOLS,
+  ROUTING_SORT_FIELDS,
+  cleanSearch,
+  formatSort,
+  formatStringList,
+  parseSort,
+  parseStringList,
+  type RoutingSearch,
+} from '@/lib/urlSearch';
 import { RoutingTableTabs } from '@/components/routing/RoutingTableTabs';
 import { RoutingToolbar } from '@/components/routing/RoutingToolbar';
 import { RoutesList } from '@/components/routing/RoutesList';
@@ -42,23 +52,26 @@ interface RoutingPageProps {
 export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
   const { t } = useTranslation();
   const { logout } = useAuth();
-  const navigate = useNavigate();
-  const routeSearch = useSearch({ strict: false }) as { table?: number; vrf?: string };
+  const routeId =
+    family === 'inet6' ? '/_authenticated/routing/ipv6' : '/_authenticated/routing';
+  const routePath = family === 'inet6' ? '/routing/ipv6' : '/routing';
+  const navigate = useNavigate({ from: routePath });
+  const routeSearch = useSearch({ from: routeId });
   const { openDrawer } = useInfoDrawer();
 
-  const [selectedVrf, setSelectedVrf] = useState<string>(
-    () => routeSearch.vrf || 'default',
-  );
-  const [defaultTableId, setDefaultTableId] = useState<number>(
-    () => (!routeSearch.vrf && routeSearch.table && routeSearch.table > 0 ? routeSearch.table : 0),
-  );
-  const [selectedProtocols, setSelectedProtocols] = useState<string[]>([]);
-  const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<SortState | null>(null);
-  const [pageSize, setPageSize] = useState(10);
-  const [currentPage, setCurrentPage] = useState(1);
   const [addRouteOpen, setAddRouteOpen] = useState(false);
   const [addTableOpen, setAddTableOpen] = useState(false);
+
+  const updateSearch = useCallback(
+    (patch: Partial<RoutingSearch>) => {
+      void navigate({
+        search: (prev) => cleanSearch({ ...prev, ...patch }),
+        replace: true,
+        resetScroll: false,
+      });
+    },
+    [navigate],
+  );
 
   const tablesQuery = useQuery(routingTablesQueryOptions());
   const interfacesQuery = useQuery(interfacesListQueryOptions());
@@ -85,19 +98,24 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
     [vrfTables],
   );
 
-  useEffect(() => {
-    if (routeSearch.vrf) {
-      setSelectedVrf(routeSearch.vrf);
-    } else if (routeSearch.table && routeSearch.table > 0) {
-      const matchedVrf = vrfTables.find((tbl) => tbl.id === routeSearch.table);
-      if (matchedVrf?.vrfName) {
-        setSelectedVrf(matchedVrf.vrfName);
-      } else {
-        setSelectedVrf('default');
-        setDefaultTableId(routeSearch.table);
-      }
-    }
-  }, [routeSearch.vrf, routeSearch.table, vrfTables]);
+  const matchedVrfByTable =
+    !routeSearch.vrf && routeSearch.table
+      ? vrfTables.find((tbl) => tbl.id === routeSearch.table)
+      : undefined;
+  const selectedVrf = routeSearch.vrf ?? matchedVrfByTable?.vrfName ?? 'default';
+  const defaultTableId = selectedVrf === 'default' ? (routeSearch.table ?? 0) : 0;
+
+  const selectedProtocols = useMemo<string[]>(
+    () => parseStringList(routeSearch.proto, ROUTING_PROTOCOLS),
+    [routeSearch.proto],
+  );
+  const search = routeSearch.q ?? '';
+  const sort = useMemo<SortState | null>(
+    () => parseSort(routeSearch.sort, ROUTING_SORT_FIELDS) ?? null,
+    [routeSearch.sort],
+  );
+  const pageSize = routeSearch.pageSize ?? 10;
+  const currentPage = routeSearch.page ?? 1;
 
   const activeVrfTable =
     selectedVrf !== 'default'
@@ -115,10 +133,6 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
   const effectiveVrfName = activeVrf ? activeVrf.name : undefined;
 
   const routesQuery = useQuery(routesQueryOptions(family, effectiveTableId));
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [family, effectiveTableId, search, selectedProtocols, pageSize]);
 
   useEffect(() => {
     if (routesQuery.error instanceof AuthExpiredError) {
@@ -156,13 +170,18 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
       : null;
 
   const handleToggleProtocol = (key: string) => {
-    setSelectedProtocols((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
-    );
+    const next = selectedProtocols.includes(key)
+      ? selectedProtocols.filter((k) => k !== key)
+      : [...selectedProtocols, key];
+    updateSearch({ proto: formatStringList(next), page: undefined });
   };
 
   const handleSortColumn = (field: SortField) => {
-    setSort((prev) => cycleSort(prev, field));
+    updateSearch({ sort: formatSort(cycleSort(sort, field)) });
+  };
+
+  const handleSortChange = (next: SortState | null) => {
+    updateSearch({ sort: formatSort(next) });
   };
 
   const handleSelectRoute = (route: RouteEntry) => {
@@ -174,8 +193,7 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
   };
 
   const clearFilters = () => {
-    setSelectedProtocols([]);
-    setSearch('');
+    updateSearch({ proto: undefined, q: undefined, page: undefined });
   };
 
   return (
@@ -183,17 +201,25 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
       <RoutingToolbar
         selectedProtocols={selectedProtocols}
         onToggleProtocol={handleToggleProtocol}
-        onSetProtocols={setSelectedProtocols}
+        onSetProtocols={(next) =>
+          updateSearch({ proto: formatStringList(next), page: undefined })
+        }
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={(q) => updateSearch({ q: q || undefined, page: undefined })}
         vrfs={vrfOptions}
         selectedVrf={selectedVrf}
         vrfLoading={tablesQuery.isPending}
         loading={routesQuery.isPending}
         onSelectVrf={(nextVrf) => {
-          setSelectedVrf(nextVrf);
-          if (routeSearch.table || routeSearch.vrf) {
-            void navigate({ search: {} as never, replace: true });
+          if (nextVrf === 'default') {
+            updateSearch({ vrf: undefined, table: undefined, page: undefined });
+          } else {
+            const matched = vrfTables.find((tbl) => tbl.vrfName === nextVrf);
+            updateSearch({
+              vrf: nextVrf,
+              table: matched?.id && matched.id > 0 ? matched.id : undefined,
+              page: undefined,
+            });
           }
         }}
       />
@@ -205,10 +231,11 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
         loading={tablesQuery.isPending}
         addRouteDisabled={routesQuery.isPending}
         onSelectTable={(id) => {
-          setDefaultTableId(id);
-          if (routeSearch.table || routeSearch.vrf) {
-            void navigate({ search: {} as never, replace: true });
-          }
+          updateSearch({
+            vrf: undefined,
+            table: id > 0 ? id : undefined,
+            page: undefined,
+          });
         }}
         onOpenAddTable={() => setAddTableOpen(true)}
         onOpenAddRoute={() => setAddRouteOpen(true)}
@@ -248,7 +275,7 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
           routes={[]}
           sort={sort}
           onSortColumn={handleSortColumn}
-          onSortChange={setSort}
+          onSortChange={handleSortChange}
           onSelectRoute={handleSelectRoute}
         />
       ) : pagedRoutes.length === 0 ? (
@@ -269,7 +296,7 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
             routes={pagedRoutes}
             sort={sort}
             onSortColumn={handleSortColumn}
-            onSortChange={setSort}
+            onSortChange={handleSortChange}
             onSelectRoute={handleSelectRoute}
             isFiltered={isFiltered}
             filteredCount={sortedRoutes.length}
@@ -280,8 +307,15 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
             totalItems={sortedRoutes.length}
             pageSize={pageSize}
             currentPage={safePage}
-            onPageSizeChange={setPageSize}
-            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) =>
+              updateSearch({
+                pageSize: size === 10 ? undefined : size,
+                page: undefined,
+              })
+            }
+            onPageChange={(page) =>
+              updateSearch({ page: page <= 1 ? undefined : page })
+            }
           />
         </div>
       )}
@@ -304,8 +338,11 @@ export function RoutingPage({ family = 'inet' }: RoutingPageProps) {
         onOpenChange={setAddTableOpen}
         existingTableIds={allTables.map((tbl) => tbl.id)}
         onCreated={(tableId) => {
-          setSelectedVrf('default');
-          setDefaultTableId(tableId);
+          updateSearch({
+            vrf: undefined,
+            table: tableId > 0 ? tableId : undefined,
+            page: undefined,
+          });
         }}
       />
     </div>

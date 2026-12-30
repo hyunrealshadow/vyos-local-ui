@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { ChevronRight, Filter, FilterX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -39,6 +39,15 @@ import {
   type ResponsiveSortState,
 } from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
+import {
+  OPENVPN_CLIENT_SORT_FIELDS,
+  OPENVPN_S2S_SORT_FIELDS,
+  OPENVPN_SERVER_SORT_FIELDS,
+  cleanSearch,
+  formatSort,
+  parseSort,
+  type OpenVpnSearch,
+} from '@/lib/urlSearch';
 
 type StatusFilter = 'all' | OpenVpnStatus;
 type ServerSortField = 'vtun' | 'users' | 'activeUsers' | 'description' | 'status';
@@ -57,19 +66,47 @@ function cmpStatus(a: OpenVpnStatus, b: OpenVpnStatus): number {
 export function OpenVpnPage() {
   const { t } = useTranslation();
   const { logout } = useAuth();
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: '/vpn/openvpn' });
+  const routeSearch = useSearch({ from: '/_authenticated/vpn/openvpn' });
 
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const updateSearch = useCallback(
+    (patch: Partial<OpenVpnSearch>) => {
+      void navigate({
+        search: (prev) => cleanSearch({ ...prev, ...patch }),
+        replace: true,
+        resetScroll: false,
+      });
+    },
+    [navigate],
+  );
+
+  const search = routeSearch.q ?? '';
+  const statusFilter: StatusFilter = routeSearch.status ?? 'all';
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [draftStatusFilter, setDraftStatusFilter] = useState<StatusFilter>('all');
 
-  const [serverSort, setServerSort] =
-    useState<ResponsiveSortState<ServerSortField> | null>(null);
-  const [clientSort, setClientSort] =
-    useState<ResponsiveSortState<ClientSortField> | null>(null);
-  const [s2sSort, setS2sSort] =
-    useState<ResponsiveSortState<S2sSortField> | null>(null);
+  const serverSort = useMemo<ResponsiveSortState<ServerSortField> | null>(
+    () => parseSort(routeSearch.ssort, OPENVPN_SERVER_SORT_FIELDS) ?? null,
+    [routeSearch.ssort],
+  );
+  const clientSort = useMemo<ResponsiveSortState<ClientSortField> | null>(
+    () => parseSort(routeSearch.csort, OPENVPN_CLIENT_SORT_FIELDS) ?? null,
+    [routeSearch.csort],
+  );
+  const s2sSort = useMemo<ResponsiveSortState<S2sSortField> | null>(
+    () => parseSort(routeSearch.s2ssort, OPENVPN_S2S_SORT_FIELDS) ?? null,
+    [routeSearch.s2ssort],
+  );
+
+  const setSearch = (next: string) => updateSearch({ q: next || undefined });
+  const setStatusFilter = (next: StatusFilter) =>
+    updateSearch({ status: next === 'all' ? undefined : next });
+  const setServerSort = (next: ResponsiveSortState<ServerSortField> | null) =>
+    updateSearch({ ssort: formatSort(next) });
+  const setClientSort = (next: ResponsiveSortState<ClientSortField> | null) =>
+    updateSearch({ csort: formatSort(next) });
+  const setS2sSort = (next: ResponsiveSortState<S2sSortField> | null) =>
+    updateSearch({ s2ssort: formatSort(next) });
 
   const query = useQuery(openVpnOverviewQueryOptions());
 
@@ -174,8 +211,7 @@ export function OpenVpnPage() {
   }, [query.data?.siteToSite, normalizedSearch, statusFilter, s2sSort]);
 
   const clearFilters = () => {
-    setSearch('');
-    setStatusFilter('all');
+    updateSearch({ q: undefined, status: undefined });
     setDraftStatusFilter('all');
   };
 
@@ -428,10 +464,10 @@ export function OpenVpnPage() {
             getRowKey={(row) => row.vtun}
             loading={isLoading}
             sort={serverSort}
-            onSortColumn={(field) => setServerSort((prev) => cycleSort(prev, field))}
+            onSortColumn={(field) => setServerSort(cycleSort(serverSort, field))}
             onSortChange={setServerSort}
             sortingLabel={t('openvpn.sortLabel')}
-            defaultSortLabel={t('openvpn.servers.sort.vtunAsc')}
+            defaultSortLabel={t('common.sortDefault')}
             sortOptions={[
               { field: 'vtun', dir: 'asc', label: t('openvpn.servers.sort.vtunAsc') },
               { field: 'vtun', dir: 'desc', label: t('openvpn.servers.sort.vtunDesc') },
@@ -542,10 +578,10 @@ export function OpenVpnPage() {
             getRowKey={(row) => row.vtun}
             loading={isLoading}
             sort={clientSort}
-            onSortColumn={(field) => setClientSort((prev) => cycleSort(prev, field))}
+            onSortColumn={(field) => setClientSort(cycleSort(clientSort, field))}
             onSortChange={setClientSort}
             sortingLabel={t('openvpn.sortLabel')}
-            defaultSortLabel={t('openvpn.clients.sort.vtunAsc')}
+            defaultSortLabel={t('common.sortDefault')}
             sortOptions={[
               { field: 'vtun', dir: 'asc', label: t('openvpn.clients.sort.vtunAsc') },
               { field: 'vtun', dir: 'desc', label: t('openvpn.clients.sort.vtunDesc') },
@@ -614,10 +650,10 @@ export function OpenVpnPage() {
             getRowKey={(row) => row.vtun}
             loading={isLoading}
             sort={s2sSort}
-            onSortColumn={(field) => setS2sSort((prev) => cycleSort(prev, field))}
+            onSortColumn={(field) => setS2sSort(cycleSort(s2sSort, field))}
             onSortChange={setS2sSort}
             sortingLabel={t('openvpn.sortLabel')}
-            defaultSortLabel={t('openvpn.siteToSite.sort.vtunAsc')}
+            defaultSortLabel={t('common.sortDefault')}
             sortOptions={[
               { field: 'vtun', dir: 'asc', label: t('openvpn.siteToSite.sort.vtunAsc') },
               { field: 'vtun', dir: 'desc', label: t('openvpn.siteToSite.sort.vtunDesc') },
@@ -719,8 +755,7 @@ export function OpenVpnPage() {
                 size="md"
                 onClick={() => {
                   setDraftStatusFilter('all');
-                  setStatusFilter('all');
-                  setSearch('');
+                  updateSearch({ q: undefined, status: undefined });
                   setFilterSheetOpen(false);
                 }}
               >

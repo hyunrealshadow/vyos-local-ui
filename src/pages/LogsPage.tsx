@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AuthExpiredError } from '@/api/errors';
 import { systemLogsQueryOptions } from '@/api/modules/logs';
@@ -20,18 +20,42 @@ import {
   VyosPaginator,
 } from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
+import {
+  cleanSearch,
+  dateParamToDate,
+  dateToDateParam,
+  type LogsSearch,
+} from '@/lib/urlSearch';
 
 export function LogsPage() {
   const { t, i18n } = useTranslation();
   const { logout } = useAuth();
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: '/logs' });
+  const routeSearch = useSearch({ from: '/_authenticated/logs' });
 
   const logsQuery = useQuery(systemLogsQueryOptions(500));
 
-  const [search, setSearch] = useState('');
-  const [dateRange, setDateRange] = useState<LogDateRange | undefined>(undefined);
-  const [pageSize, setPageSize] = useState(10);
-  const [currentPage, setCurrentPage] = useState(1);
+  const updateSearch = useCallback(
+    (patch: Partial<LogsSearch>) => {
+      void navigate({
+        search: (prev) => cleanSearch({ ...prev, ...patch }),
+        replace: true,
+        resetScroll: false,
+      });
+    },
+    [navigate],
+  );
+
+  const search = routeSearch.q ?? '';
+  const dateRange = useMemo<LogDateRange | undefined>(() => {
+    if (!routeSearch.from) return undefined;
+    return {
+      from: dateParamToDate(routeSearch.from),
+      to: dateParamToDate(routeSearch.to),
+    };
+  }, [routeSearch.from, routeSearch.to]);
+  const pageSize = routeSearch.pageSize ?? 10;
+  const currentPage = routeSearch.page ?? 1;
   const [selectedEntry, setSelectedEntry] = useState<LogEntry | null>(null);
 
   useEffect(() => {
@@ -97,9 +121,12 @@ export function LogsPage() {
   const hasFilters = Boolean(search.trim() || dateRange?.from);
 
   const handleClearFilters = () => {
-    setSearch('');
-    setDateRange(undefined);
-    setCurrentPage(1);
+    updateSearch({
+      q: undefined,
+      from: undefined,
+      to: undefined,
+      page: undefined,
+    });
   };
 
   const loadError =
@@ -136,8 +163,7 @@ export function LogsPage() {
             value={search}
             disabled={isInitialLoading}
             onChange={(val) => {
-              setSearch(val);
-              setCurrentPage(1);
+              updateSearch({ q: val || undefined, page: undefined });
             }}
             placeholder={t('logs.searchPlaceholder')}
             clearLabel={t('common.close')}
@@ -148,8 +174,11 @@ export function LogsPage() {
             value={dateRange}
             disabled={isInitialLoading}
             onChange={(next) => {
-              setDateRange(next);
-              setCurrentPage(1);
+              updateSearch({
+                from: dateToDateParam(next?.from),
+                to: dateToDateParam(next?.to),
+                page: undefined,
+              });
             }}
           />
         </div>
@@ -178,10 +207,14 @@ export function LogsPage() {
               pageSize={pageSize}
               currentPage={safePage}
               onPageSizeChange={(nextSize) => {
-                setPageSize(nextSize);
-                setCurrentPage(1);
+                updateSearch({
+                  pageSize: nextSize === 10 ? undefined : nextSize,
+                  page: undefined,
+                });
               }}
-              onPageChange={setCurrentPage}
+              onPageChange={(page) =>
+                updateSearch({ page: page <= 1 ? undefined : page })
+              }
             />
           )}
         </div>

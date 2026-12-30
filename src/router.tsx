@@ -5,6 +5,16 @@ import {
   createRouter,
   redirect,
 } from '@tanstack/react-router';
+import {
+  validateBgpSearch,
+  validateDashboardSearch,
+  validateInterfacesSearch,
+  validateLogsSearch,
+  validateOpenVpnDetailSearch,
+  validateOpenVpnSearch,
+  validateRoutingSearch,
+  validateVrfSearch,
+} from '@/lib/urlSearch';
 import { AppShell } from '@/components/layout/AppShell';
 import { LoginPage } from '@/pages/LoginPage';
 import { DashboardPage } from '@/pages/DashboardPage';
@@ -57,6 +67,7 @@ const authenticatedRoute = createRoute({
 const indexRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/',
+  validateSearch: validateDashboardSearch,
   component: DashboardPage,
 });
 
@@ -66,43 +77,31 @@ const alertsRoute = createRoute({
   component: AlertsPage,
 });
 
-const routingSearchSchema = (search: Record<string, unknown>): { table?: number; vrf?: string } => {
-  const rawTable = search.table;
-  const num =
-    typeof rawTable === 'number'
-      ? rawTable
-      : typeof rawTable === 'string' && /^\d+$/.test(rawTable)
-        ? Number(rawTable)
-        : undefined;
-  return {
-    ...(num !== undefined && Number.isInteger(num) && num > 0 ? { table: num } : {}),
-    ...(typeof search.vrf === 'string' && search.vrf.trim() ? { vrf: search.vrf.trim() } : {}),
-  };
-};
-
 const routingRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/routing',
-  validateSearch: routingSearchSchema,
+  validateSearch: validateRoutingSearch,
   component: () => <RoutingPage family="inet" />,
 });
 
 const routingIpv6Route = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/routing/ipv6',
-  validateSearch: routingSearchSchema,
+  validateSearch: validateRoutingSearch,
   component: () => <RoutingPage family="inet6" />,
 });
 
 const vrfRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/routing/vrf',
+  validateSearch: validateVrfSearch,
   component: VrfPage,
 });
 
 const bgpRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/routing/bgp',
+  validateSearch: validateBgpSearch,
   component: BgpPage,
 });
 
@@ -120,12 +119,14 @@ const ipsecRoute = createRoute({
 const openvpnRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/vpn/openvpn',
+  validateSearch: validateOpenVpnSearch,
   component: OpenVpnPage,
 });
 
 const openvpnServerDetailRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/vpn/openvpn/$vtun',
+  validateSearch: validateOpenVpnDetailSearch,
   component: OpenVpnServerDetailPage,
 });
 
@@ -154,12 +155,14 @@ const dhcpRoute = createRoute({
 const interfacesRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/interfaces',
+  validateSearch: validateInterfacesSearch,
   component: InterfacesPage,
 });
 
 const logsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/logs',
+  validateSearch: validateLogsSearch,
   component: LogsPage,
 });
 

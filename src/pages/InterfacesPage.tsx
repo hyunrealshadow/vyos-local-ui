@@ -1,19 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AuthExpiredError, WriteApiUnavailableError } from '@/api/errors';
 import {
   interfacesOverviewQueryOptions,
   setInterfaceDisabled,
 } from '@/api/modules/interfaces';
-import type { NetworkInterfaceItem } from '@/api/types';
+import type { NetworkInterfaceCategory, NetworkInterfaceItem } from '@/api/types';
 import { InterfacesGraph } from '@/components/interfaces/InterfacesGraph';
 import { InterfacesTableView } from '@/components/interfaces/InterfacesTableView';
 import { InterfacesToolbar } from '@/components/interfaces/InterfacesToolbar';
 import {
   filterInterfacesByStatus,
   matchesInterfaceSearch,
+  type InterfaceSortState,
   type InterfaceStatusFilter,
   type InterfaceViewMode,
 } from '@/components/interfaces/utils';
@@ -26,6 +27,13 @@ import {
   showSuccessToast,
 } from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
+import {
+  INTERFACE_SORT_FIELDS,
+  cleanSearch,
+  formatSort,
+  parseSort,
+  type InterfacesSearch,
+} from '@/lib/urlSearch';
 
 const VIEW_STORAGE_KEY = 'vyos-ui-interfaces-view';
 
@@ -42,25 +50,58 @@ function readStoredViewMode(): InterfaceViewMode {
 export function InterfacesPage() {
   const { t } = useTranslation();
   const { logout } = useAuth();
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: '/interfaces' });
+  const routeSearch = useSearch({ from: '/_authenticated/interfaces' });
   const queryClient = useQueryClient();
 
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<InterfaceStatusFilter>('all');
-  const [viewMode, setViewMode] = useState<InterfaceViewMode>(readStoredViewMode);
+  const updateSearch = useCallback(
+    (patch: Partial<InterfacesSearch>) => {
+      void navigate({
+        search: (prev) => cleanSearch({ ...prev, ...patch }),
+        replace: true,
+        resetScroll: false,
+      });
+    },
+    [navigate],
+  );
+
+  const search = routeSearch.q ?? '';
+  const statusFilter: InterfaceStatusFilter = routeSearch.status ?? 'all';
+  const viewMode: InterfaceViewMode = routeSearch.view ?? readStoredViewMode();
+  const sortBySection = useMemo<
+    Partial<Record<NetworkInterfaceCategory, InterfaceSortState | null>>
+  >(
+    () => ({
+      interface: parseSort(routeSearch.isort, INTERFACE_SORT_FIELDS) ?? null,
+      bond: parseSort(routeSearch.bsort, INTERFACE_SORT_FIELDS) ?? null,
+      bridge: parseSort(routeSearch.brsort, INTERFACE_SORT_FIELDS) ?? null,
+    }),
+    [routeSearch.isort, routeSearch.bsort, routeSearch.brsort],
+  );
   const [selectedDrawerName, setSelectedDrawerName] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [cliFallback, setCliFallback] = useState<string | null>(null);
 
   const overviewQuery = useQuery(interfacesOverviewQueryOptions());
 
-  useEffect(() => {
+  const handleViewModeChange = (next: InterfaceViewMode) => {
     try {
-      window.localStorage.setItem(VIEW_STORAGE_KEY, viewMode);
+      window.localStorage.setItem(VIEW_STORAGE_KEY, next);
     } catch {
       // ignore storage errors
     }
-  }, [viewMode]);
+    updateSearch({ view: next === 'simple' ? undefined : next });
+  };
+
+  const handleSortSectionChange = (
+    category: NetworkInterfaceCategory,
+    next: InterfaceSortState | null,
+  ) => {
+    const formatted = formatSort(next);
+    if (category === 'interface') updateSearch({ isort: formatted });
+    else if (category === 'bond') updateSearch({ bsort: formatted });
+    else if (category === 'bridge') updateSearch({ brsort: formatted });
+  };
 
   useEffect(() => {
     if (overviewQuery.error instanceof AuthExpiredError) {
@@ -138,19 +179,20 @@ export function InterfacesPage() {
       : null;
 
   const clearFilters = () => {
-    setSearch('');
-    setStatusFilter('all');
+    updateSearch({ q: undefined, status: undefined });
   };
 
   return (
     <div className="flex flex-col gap-6">
       <InterfacesToolbar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={(q) => updateSearch({ q: q || undefined })}
         statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
+        onStatusFilterChange={(next) =>
+          updateSearch({ status: next === 'all' ? undefined : next })
+        }
         viewMode={viewMode}
-        onViewModeChange={setViewMode}
+        onViewModeChange={handleViewModeChange}
         loading={overviewQuery.isPending}
       />
 
@@ -220,6 +262,8 @@ export function InterfacesPage() {
             items={tableFiltered}
             selectedName={selectedDrawerName}
             mutatingName={mutatingName}
+            sortBySection={sortBySection}
+            onSortSectionChange={handleSortSectionChange}
             onMoreInfo={(item) => setSelectedDrawerName(item.name)}
             onToggleInterface={(item) => toggleMutation.mutate(item)}
           />

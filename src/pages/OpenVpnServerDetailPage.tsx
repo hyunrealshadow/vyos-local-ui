@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { ChevronDown, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
@@ -19,6 +19,13 @@ import {
   type ResponsiveSortState,
 } from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
+import {
+  OPENVPN_DETAIL_SORT_FIELDS,
+  cleanSearch,
+  formatSort,
+  parseSort,
+  type OpenVpnDetailSearch,
+} from '@/lib/urlSearch';
 
 type ClientSortField =
   | 'name'
@@ -35,11 +42,29 @@ function cmpText(a: string, b: string): number {
 export function OpenVpnServerDetailPage() {
   const { t } = useTranslation();
   const { logout } = useAuth();
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: '/vpn/openvpn/$vtun' });
   const { vtun } = useParams({ from: '/_authenticated/vpn/openvpn/$vtun' });
+  const routeSearch = useSearch({ from: '/_authenticated/vpn/openvpn/$vtun' });
 
-  const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<ResponsiveSortState<ClientSortField> | null>(null);
+  const updateSearch = useCallback(
+    (patch: Partial<OpenVpnDetailSearch>) => {
+      void navigate({
+        search: (prev) => cleanSearch({ ...prev, ...patch }),
+        replace: true,
+        resetScroll: false,
+      });
+    },
+    [navigate],
+  );
+
+  const search = routeSearch.q ?? '';
+  const sort = useMemo<ResponsiveSortState<ClientSortField> | null>(
+    () => parseSort(routeSearch.sort, OPENVPN_DETAIL_SORT_FIELDS) ?? null,
+    [routeSearch.sort],
+  );
+  const setSearch = (next: string) => updateSearch({ q: next || undefined });
+  const setSort = (next: ResponsiveSortState<ClientSortField> | null) =>
+    updateSearch({ sort: formatSort(next) });
   const [expandedSet, setExpandedSet] = useState<Set<string>>(() => new Set());
 
   const query = useQuery(openVpnOverviewQueryOptions());
@@ -301,10 +326,10 @@ export function OpenVpnServerDetailPage() {
           getRowKey={(c) => c.id}
           loading={isLoading}
           sort={sort}
-          onSortColumn={(field) => setSort((prev) => cycleSort(prev, field))}
+          onSortColumn={(field) => setSort(cycleSort(sort, field))}
           onSortChange={setSort}
           sortingLabel={t('openvpn.sortLabel')}
-          defaultSortLabel={t('openvpn.detail.sort.remoteAsc')}
+          defaultSortLabel={t('common.sortDefault')}
           sortOptions={[
             {
               field: 'remoteHost',

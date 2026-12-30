@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AuthExpiredError } from '@/api/errors';
 import { deleteVrf, setVrfDisabled, vrfOverviewQueryOptions } from '@/api/modules/vrf';
@@ -24,15 +24,39 @@ import {
   type VrfSortState,
 } from '@/components/vrf/utils';
 import { useAuth } from '@/context/AuthContext';
+import {
+  VRF_SORT_FIELDS,
+  cleanSearch,
+  formatSort,
+  parseSort,
+  type VrfSearch,
+} from '@/lib/urlSearch';
 
 export function VrfPage() {
   const { t } = useTranslation();
   const { logout } = useAuth();
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: '/routing/vrf' });
+  const routeSearch = useSearch({ from: '/_authenticated/routing/vrf' });
   const queryClient = useQueryClient();
 
-  const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<VrfSortState | null>(null);
+  const search = routeSearch.q ?? '';
+  const sort = useMemo<VrfSortState | null>(
+    () => parseSort(routeSearch.sort, VRF_SORT_FIELDS) ?? null,
+    [routeSearch.sort],
+  );
+  const updateSearch = useCallback(
+    (patch: Partial<VrfSearch>) => {
+      void navigate({
+        search: (prev) => cleanSearch({ ...prev, ...patch }),
+        replace: true,
+        resetScroll: false,
+      });
+    },
+    [navigate],
+  );
+  const setSearch = (next: string) => updateSearch({ q: next || undefined });
+  const setSort = (next: VrfSortState | null) =>
+    updateSearch({ sort: formatSort(next) });
   const [addVrfOpen, setAddVrfOpen] = useState(false);
   const [selectedIf, setSelectedIf] = useState<{
     name: string;
@@ -116,7 +140,7 @@ export function VrfPage() {
       : null;
 
   const handleSortColumn = (field: VrfSortField) => {
-    setSort((prev) => cycleSort(prev, field));
+    setSort(cycleSort(sort, field));
   };
 
   const handleOpenRoutingTable = (vrf: VrfItem) => {

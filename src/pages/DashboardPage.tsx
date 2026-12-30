@@ -1,7 +1,9 @@
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AlertBanner, VyosButton } from '@/components/vyos';
 import { useRouterData } from '@/context/RouterDataContext';
 import { useAlertsData } from '@/hooks/useAlertsData';
+import { cleanSearch } from '@/lib/urlSearch';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { LastAlertsSection } from '@/components/dashboard/LastAlertsSection';
 import { SystemStatsRow } from '@/components/dashboard/SystemStatsRow';
@@ -13,6 +15,17 @@ export function DashboardPage() {
   const { data, loading, error, refresh } = useRouterData();
   const { alerts, warnings, dismissItem } = useAlertsData();
   const { t } = useTranslation();
+  const routeSearch = useSearch({ from: '/_authenticated/' });
+  const navigate = useNavigate({ from: '/' });
+  const routesFamily = routeSearch.routes ?? 'ipv4';
+  const handleRoutesFamilyChange = (next: 'ipv4' | 'ipv6') => {
+    void navigate({
+      search: (prev) =>
+        cleanSearch({ ...prev, routes: next === 'ipv4' ? undefined : next }),
+      replace: true,
+      resetScroll: false,
+    });
+  };
 
   if (loading && !data) {
     return <DashboardSkeleton />;
@@ -61,7 +74,11 @@ export function DashboardPage() {
           aria-label={t('dashboard.routingAndVpn')}
           className="grid grid-cols-1 gap-y-7 xl:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)_1px_minmax(0,1fr)] xl:gap-x-7 xl:gap-y-0"
         >
-          <RoutesChartWidget data={data.routes} />
+          <RoutesChartWidget
+            data={data.routes}
+            family={routesFamily}
+            onFamilyChange={handleRoutesFamilyChange}
+          />
           <div className="h-px w-full bg-[#EAEBED] xl:hidden dark:bg-[#303237]" />
           <div className="hidden h-full w-px bg-[#EAEBED] xl:block dark:bg-[#303237]" />
           <div className="grid grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] gap-x-4 md:gap-x-7 xl:contents">
@@ -92,7 +109,11 @@ export function DashboardPage() {
           aria-label={t('dashboard.routingAndVpn')}
           className="grid grid-cols-1 gap-y-7 md:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] md:gap-x-7 md:gap-y-0 lg:grid-cols-[minmax(0,2fr)_1px_minmax(0,1fr)]"
         >
-          <RoutesChartWidget data={data.routes} />
+          <RoutesChartWidget
+            data={data.routes}
+            family={routesFamily}
+            onFamilyChange={handleRoutesFamilyChange}
+          />
           <div className="h-px w-full bg-[#EAEBED] md:hidden dark:bg-[#303237]" />
           <div className="hidden h-full w-px bg-[#EAEBED] md:block dark:bg-[#303237]" />
           {hasBgp ? (
@@ -118,7 +139,11 @@ export function DashboardPage() {
         </section>
       ) : (
         <section aria-label={t('dashboard.routingAndVpn')} className="grid grid-cols-1">
-          <RoutesChartWidget data={data.routes} />
+          <RoutesChartWidget
+            data={data.routes}
+            family={routesFamily}
+            onFamilyChange={handleRoutesFamilyChange}
+          />
         </section>
       )}
 
