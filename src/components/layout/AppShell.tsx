@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { InfoDrawerProvider } from '@/context/InfoDrawerContext';
-import { RouterDataProvider } from '@/context/RouterDataContext';
+import { RouterDataProvider, useRouterData } from '@/context/RouterDataContext';
 import { Sidebar } from './Sidebar';
 import { TopHeader } from './TopHeader';
 import { InfoDrawer } from './InfoDrawer';
@@ -23,6 +23,23 @@ const ROUTE_TITLE_KEYS: Record<string, string> = {
   '/system': 'nav.system',
 };
 
+const DOCUMENT_TITLE_KEYS: Record<string, string> = {
+  ...ROUTE_TITLE_KEYS,
+  '/routing': 'nav.routingIpv4',
+  '/routing/ipv6': 'nav.routingIpv6',
+};
+
+function DocumentTitleSync({ pageTitle }: { pageTitle: string }) {
+  const { data } = useRouterData();
+  const domain = data?.router.hostname?.trim();
+
+  useEffect(() => {
+    document.title = domain ? `${pageTitle} - VyOS ${domain}` : `${pageTitle} - VyOS`;
+  }, [pageTitle, domain]);
+
+  return null;
+}
+
 export function AppShell() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -32,6 +49,9 @@ export function AppShell() {
   const titleKey = ROUTE_TITLE_KEYS[location.pathname] ?? 'nav.notFound';
   const ovpnDetailMatch = location.pathname.match(/^\/vpn\/openvpn\/([^/]+)$/);
   const ovpnVtun = ovpnDetailMatch ? decodeURIComponent(ovpnDetailMatch[1]) : undefined;
+  const documentPageTitle = ovpnVtun
+    ? `${t('openvpn.detail.headerPrefix')} ${ovpnVtun}`
+    : t(DOCUMENT_TITLE_KEYS[location.pathname] ?? 'nav.notFound');
   const isViewportFitRoute = location.pathname === '/routing/bgp';
 
   useEffect(() => {
@@ -51,6 +71,7 @@ export function AppShell() {
   return (
     <InfoDrawerProvider>
       <RouterDataProvider>
+        <DocumentTitleSync pageTitle={documentPageTitle} />
         <div
           className={`flex min-h-screen bg-white text-[#202027] dark:bg-[#202027] dark:text-white ${
             isViewportFitRoute ? 'md:h-dvh md:overflow-hidden' : ''

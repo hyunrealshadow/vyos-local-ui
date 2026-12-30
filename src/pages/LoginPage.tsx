@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +24,12 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const { data: routerInfo, isPending } = useQuery(publicInfoQueryOptions());
   const infoLoaded = !isPending;
+  const routerHostname = routerInfo?.hostname?.trim();
+
+  useEffect(() => {
+    const pageTitle = t('login.heading');
+    document.title = routerHostname ? `${pageTitle} - VyOS ${routerHostname}` : `${pageTitle} - VyOS`;
+  }, [routerHostname, t]);
 
   const subtitle = (() => {
     const version = routerInfo?.version?.trim() || '';
