@@ -30,6 +30,8 @@ export function AppShell() {
   const { t } = useTranslation();
 
   const titleKey = ROUTE_TITLE_KEYS[location.pathname] ?? 'nav.notFound';
+  const ovpnDetailMatch = location.pathname.match(/^\/vpn\/openvpn\/([^/]+)$/);
+  const ovpnVtun = ovpnDetailMatch ? decodeURIComponent(ovpnDetailMatch[1]) : undefined;
   const isViewportFitRoute = location.pathname === '/routing/bgp';
 
   useEffect(() => {
@@ -62,7 +64,11 @@ export function AppShell() {
           />
           <div className="flex min-w-0 flex-1 flex-col md:min-h-0">
             <TopHeader
-              title={t(titleKey)}
+              title={ovpnVtun ? t('openvpn.detail.headerPrefix') : t(titleKey)}
+              titleAccent={ovpnVtun}
+              mobileTitle={ovpnVtun}
+              backTo={ovpnVtun ? '/vpn/openvpn' : undefined}
+              backAriaLabel={ovpnVtun ? t('openvpn.detail.backToList') : undefined}
               pathname={location.pathname}
               onOpenMobileMenu={() => setMobileMenuOpen(true)}
             />

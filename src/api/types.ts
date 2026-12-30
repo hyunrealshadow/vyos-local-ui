@@ -468,3 +468,46 @@ export interface BgpOverviewData {
   peerMemoryBytes: number;
   neighbors: BgpNeighborItem[];
 }
+
+export type OpenVpnStatus = 'on' | 'off';
+
+export interface OpenVpnConnectedClient {
+  id: string;
+  name: string;
+  remoteHost: string;
+  localHost: string;
+  txBytes: number;
+  txBytesLabel: string;
+  rxBytes: number;
+  rxBytesLabel: string;
+  connectedSince: string;
+}
+
+export interface OpenVpnServerItem {
+  vtun: string;
+  users: number;
+  activeUsers: number;
+  description: string;
+  status: OpenVpnStatus;
+  clients: OpenVpnConnectedClient[];
+}
+
+export interface OpenVpnClientItem {
+  vtun: string;
+  server: string;
+  description: string;
+  status: OpenVpnStatus;
+}
+
+export interface OpenVpnSiteToSiteItem {
+  vtun: string;
+  remote: string;
+  description: string;
+  status: OpenVpnStatus;
+}
+
+export interface OpenVpnOverviewData {
+  servers: OpenVpnServerItem[];
+  clients: OpenVpnClientItem[];
+  siteToSite: OpenVpnSiteToSiteItem[];
+}

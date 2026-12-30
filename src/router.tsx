@@ -14,6 +14,8 @@ import { InterfacesPage } from '@/pages/InterfacesPage';
 import { AlertsPage } from '@/pages/AlertsPage';
 import { BgpPage } from '@/pages/BgpPage';
 import { LogsPage } from '@/pages/LogsPage';
+import { OpenVpnPage } from '@/pages/OpenVpnPage';
+import { OpenVpnServerDetailPage } from '@/pages/OpenVpnServerDetailPage';
 import { SystemPage } from '@/pages/SystemPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
@@ -118,12 +120,13 @@ const ipsecRoute = createRoute({
 const openvpnRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/vpn/openvpn',
-  component: () => (
-    <PlaceholderPage
-      titleKey="placeholder.openvpn.title"
-      descriptionKey="placeholder.openvpn.description"
-    />
-  ),
+  component: OpenVpnPage,
+});
+
+const openvpnServerDetailRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/vpn/openvpn/$vtun',
+  component: OpenVpnServerDetailPage,
 });
 
 const l2tpRoute = createRoute({
@@ -183,6 +186,7 @@ const routeTree = rootRoute.addChildren([
     bgpRoute,
     ipsecRoute,
     openvpnRoute,
+    openvpnServerDetailRoute,
     l2tpRoute,
     dhcpRoute,
     interfacesRoute,

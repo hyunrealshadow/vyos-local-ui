@@ -61,6 +61,11 @@ export type SystemLogsQueryVariables = Exact<{
 
 export type SystemLogsQuery = { ShowLog: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
 
+export type OpenVpnOverviewQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type OpenVpnOverviewQuery = { ovpnServer: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnClient: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnS2s: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ovpnIfaces: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
 export type RoutesListQueryVariables = Exact<{
   family: FamilyRoute;
   table?: number | null | undefined;
@@ -380,6 +385,45 @@ export const SystemLogsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<SystemLogsQuery, SystemLogsQueryVariables>;
+export const OpenVpnOverviewDocument = new TypedDocumentString(`
+    query OpenVpnOverview {
+  ovpnServer: ShowOpenvpn(data: { mode: server }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ovpnClient: ShowOpenvpn(data: { mode: client }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ovpnS2s: ShowOpenvpn(data: { mode: site_to_site }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ovpnCfg: ShowConfig(data: { path: ["interfaces", "openvpn"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  ovpnIfaces: ShowInterfaces {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<OpenVpnOverviewQuery, OpenVpnOverviewQueryVariables>;
 export const RoutesListDocument = new TypedDocumentString(`
     query RoutesList($family: FamilyRoute!, $table: Int, $vrf: String, $net: String) {
   ShowRoute(data: { family: $family, table: $table, vrf: $vrf, net: $net }) {

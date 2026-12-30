@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import {
   Bell,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   FileText,
   LayoutGrid,
@@ -36,6 +37,10 @@ import { useAlertsData } from '@/hooks/useAlertsData';
 
 interface TopHeaderProps {
   title: string;
+  titleAccent?: string;
+  mobileTitle?: string;
+  backTo?: string;
+  backAriaLabel?: string;
   pathname: string;
   onOpenMobileMenu: () => void;
 }
@@ -63,7 +68,15 @@ function getPageIcon(pathname: string) {
   return LayoutGrid;
 }
 
-export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps) {
+export function TopHeader({
+  title,
+  titleAccent,
+  mobileTitle,
+  backTo,
+  backAriaLabel,
+  pathname,
+  onOpenMobileMenu,
+}: TopHeaderProps) {
   const { user, logout } = useAuth();
   const { badgeCount, badgeTone } = useAlertsData();
   const navigate = useNavigate();
@@ -122,9 +135,42 @@ export function TopHeader({ title, pathname, onOpenMobileMenu }: TopHeaderProps)
         >
           <Menu className="size-6" />
         </button>
-        <PageIcon className="size-6 shrink-0 text-[#303237] lg:hidden dark:text-white" />
+        {backTo ? (
+          <Link
+            to={backTo}
+            aria-label={backAriaLabel ?? t('common.back')}
+            className="flex size-7 shrink-0 items-center justify-center rounded-[4px] text-[#303237] transition-colors hover:bg-[#F3F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] lg:h-[28px] lg:w-[20px] lg:bg-[#FFF5DB] lg:text-[#FF9101] lg:hover:bg-[#FFBF12]/30 dark:text-white dark:hover:bg-[#303237] dark:lg:bg-[#FFBF12]/15 dark:lg:text-[#FF9101] dark:lg:hover:bg-[#FFBF12]/25"
+          >
+            <ChevronLeft className="size-5 lg:size-4" strokeWidth={2.25} />
+          </Link>
+        ) : (
+          <PageIcon className="size-6 shrink-0 text-[#303237] lg:hidden dark:text-white" />
+        )}
         <h1 className="truncate font-heading text-[22px] font-semibold leading-normal tracking-[-0.5px] text-[#303237] md:text-[24px] lg:text-[32px] dark:text-white">
-          {title}
+          {mobileTitle ? (
+            <>
+              <span className="lg:hidden">{mobileTitle}</span>
+              <span className="hidden lg:inline">
+                {title}
+                {titleAccent ? (
+                  <>
+                    {' '}
+                    <span className="text-[#FF9101]">{titleAccent}</span>
+                  </>
+                ) : null}
+              </span>
+            </>
+          ) : (
+            <>
+              {title}
+              {titleAccent ? (
+                <>
+                  {' '}
+                  <span className="text-[#FF9101]">{titleAccent}</span>
+                </>
+              ) : null}
+            </>
+          )}
         </h1>
         {alertsCount > 0 && (
           <>
