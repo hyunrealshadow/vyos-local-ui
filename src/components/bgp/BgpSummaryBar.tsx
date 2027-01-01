@@ -1,14 +1,25 @@
+import { RotateCw, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import { formatBgpMemory } from '@/api/mappers/bgp';
 import type { BgpOverviewData } from '@/api/types';
+import { ConfirmAction, VyosButton } from '@/components/vyos';
 
 interface BgpSummaryBarProps {
   data: BgpOverviewData | undefined;
   loading: boolean;
+  onOpenSettings?: () => void;
+  onResetAll?: () => void;
+  resettingAll?: boolean;
 }
 
-export function BgpSummaryBar({ data, loading }: BgpSummaryBarProps) {
+export function BgpSummaryBar({
+  data,
+  loading,
+  onOpenSettings,
+  onResetAll,
+  resettingAll = false,
+}: BgpSummaryBarProps) {
   const { t } = useTranslation();
 
   return (
@@ -91,6 +102,42 @@ export function BgpSummaryBar({ data, loading }: BgpSummaryBarProps) {
           )}
         </div>
       </div>
+
+      {/* Config & session actions */}
+      {(onOpenSettings || onResetAll) && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 md:ml-auto">
+          {onResetAll && data && data.peerCount > 0 && (
+            <ConfirmAction
+              message={t('bgp.config.resetAllConfirm')}
+              confirmLabel={t('bgp.config.resetAll')}
+              cancelLabel={t('bgp.config.cancel')}
+              confirmTone="primary"
+              ariaLabel={t('bgp.config.resetAll')}
+              hideTooltip
+              disabled={loading || resettingAll}
+              onConfirm={onResetAll}
+              triggerClassName="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] px-2.5 font-sans text-[14px] font-medium leading-[20px] tracking-[-0.02em] text-[#676D7C] transition-colors hover:bg-[#F3F5F8] hover:text-[#202027] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#A3AEB3] dark:hover:bg-[#303237] dark:hover:text-white"
+            >
+              <RotateCw
+                className={`size-4 ${resettingAll ? 'animate-spin' : ''}`}
+              />
+              {t('bgp.config.resetAll')}
+            </ConfirmAction>
+          )}
+
+          {onOpenSettings && (
+            <VyosButton
+              variant="outline"
+              size="sm"
+              disabled={loading}
+              onClick={onOpenSettings}
+            >
+              <Settings className="size-4" />
+              {t('bgp.config.settings')}
+            </VyosButton>
+          )}
+        </div>
+      )}
     </section>
   );
 }

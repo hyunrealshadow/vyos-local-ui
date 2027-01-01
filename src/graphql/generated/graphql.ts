@@ -31,7 +31,14 @@ export type AuthTokenMutation = { AuthToken: { success: boolean, errors: Array<s
 export type BgpSummaryAndNeighborsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type BgpSummaryAndNeighborsQuery = { ShowSummaryBgp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowNeighborsBgp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+export type BgpSummaryAndNeighborsQuery = { ShowSummaryBgp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowNeighborsBgp: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, bgpCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export type ResetBgpMutationVariables = Exact<{
+  command: string;
+}>;
+
+
+export type ResetBgpMutation = { ResetBgp: { success: boolean, errors: Array<string | null> | null } | null };
 
 export type BgpRoutesQueryVariables = Exact<{
   family: FamilyBgp;
@@ -208,8 +215,23 @@ export const BgpSummaryAndNeighborsDocument = new TypedDocumentString(`
       result
     }
   }
+  bgpCfg: ShowConfig(data: { path: ["protocols", "bgp"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
 }
     `) as unknown as TypedDocumentString<BgpSummaryAndNeighborsQuery, BgpSummaryAndNeighborsQueryVariables>;
+export const ResetBgpDocument = new TypedDocumentString(`
+    mutation ResetBgp($command: String!) {
+  ResetBgp(data: { command: $command }) {
+    success
+    errors
+  }
+}
+    `) as unknown as TypedDocumentString<ResetBgpMutation, ResetBgpMutationVariables>;
 export const BgpRoutesDocument = new TypedDocumentString(`
     query BgpRoutes($family: FamilyBgp!, $prefix: String, $longerPrefixes: Boolean, $regex: String) {
   ShowBgp(

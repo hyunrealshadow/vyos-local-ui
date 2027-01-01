@@ -1,14 +1,33 @@
-import { useCallback, useEffect, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AuthExpiredError } from '@/api/errors';
-import { bgpOverviewQueryOptions } from '@/api/modules/bgp';
-import type { BgpPeerState, BgpRouteFamily, BgpRouteFilterMode } from '@/api/types';
+import { AuthExpiredError, WriteApiUnavailableError } from '@/api/errors';
+import {
+  bgpOverviewQueryOptions,
+  deleteBgpNeighbor,
+  resetBgpSession,
+  setBgpNeighborShutdown,
+} from '@/api/modules/bgp';
+import type {
+  BgpNeighborItem,
+  BgpPeerState,
+  BgpRouteFamily,
+  BgpRouteFilterMode,
+} from '@/api/types';
+import { BgpNeighborModal } from '@/components/bgp/BgpNeighborModal';
 import { BgpNeighborsTab, type NeighborSortField } from '@/components/bgp/BgpNeighborsTab';
 import { BgpRoutesTab, type BgpRouteColumnId } from '@/components/bgp/BgpRoutesTab';
+import { BgpSettingsModal } from '@/components/bgp/BgpSettingsModal';
 import { BgpSummaryBar } from '@/components/bgp/BgpSummaryBar';
-import { AlertBanner, EmptyState, VyosButton, type ResponsiveSortState } from '@/components/vyos';
+import {
+  AlertBanner,
+  EmptyState,
+  FloatingAddButton,
+  VyosButton,
+  showSuccessToast,
+  type ResponsiveSortState,
+} from '@/components/vyos';
 import { useAuth } from '@/context/AuthContext';
 import {
   BGP_NEIGHBOR_SORT_FIELDS,
@@ -27,8 +46,17 @@ type BgpTab = 'neighbors' | 'routes';
 export function BgpPage() {
   const { t } = useTranslation();
   const { logout } = useAuth();
+  const queryClient = useQueryClient();
   const navigate = useNavigate({ from: '/routing/bgp' });
   const routeSearch = useSearch({ from: '/_authenticated/routing/bgp' });
+
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [neighborModal, setNeighborModal] = useState<{
+    open: boolean;
+    neighbor: BgpNeighborItem | null;
+  }>({ open: false, neighbor: null });
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [cliFallback, setCliFallback] = useState<string | null>(null);
 
   const updateSearch = useCallback(
     (patch: Partial<BgpSearch>) => {
@@ -60,6 +88,105 @@ export function BgpPage() {
   }, [routeSearch.cols]);
 
   const bgpQuery = useQuery(bgpOverviewQueryOptions());
+
+  const handleMutationError = useCallback(
+    (err: unknown, fallback: string) => {
+      if (err instanceof AuthExpiredError) {
+        logout();
+        void navigate({ to: '/login', replace: true });
+        return;
+      }
+      if (err instanceof WriteApiUnavailableError) {
+        setActionError(t('routing.writeApiUnavailable'));
+        setCliFallback(err.commands.join('\n'));
+      } else {
+        setActionError(err instanceof Error ? err.message : fallback);
+        setCliFallback(null);
+      }
+    },
+    [logout, navigate, t],
+  );
+
+  const invalidateBgp = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: ['bgpOverview'] });
+    void queryClient.invalidateQueries({ queryKey: ['bgpRoutes'] });
+    void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+  }, [queryClient]);
+
+  const toggleNeighborMutation = useMutation({
+    mutationFn: (n: BgpNeighborItem) =>
+      setBgpNeighborShutdown(n.address, !n.adminDisabled),
+    onSuccess: (_res, n) => {
+      setActionError(null);
+      setCliFallback(null);
+      const nextDisabled = !n.adminDisabled;
+      showSuccessToast(
+        t(
+          nextDisabled
+            ? 'bgp.toasts.neighborDisabledTitle'
+            : 'bgp.toasts.neighborEnabledTitle',
+        ),
+        t(
+          nextDisabled
+            ? 'bgp.toasts.neighborDisabledDesc'
+            : 'bgp.toasts.neighborEnabledDesc',
+          { address: n.address },
+        ),
+      );
+      invalidateBgp();
+    },
+    onError: (err) => handleMutationError(err, 'Failed to update neighbor'),
+  });
+
+  const deleteNeighborMutation = useMutation({
+    mutationFn: (n: BgpNeighborItem) => deleteBgpNeighbor(n.address),
+    onSuccess: (_res, n) => {
+      setActionError(null);
+      setCliFallback(null);
+      showSuccessToast(
+        t('bgp.toasts.neighborDeletedTitle'),
+        t('bgp.toasts.neighborDeletedDesc', { address: n.address }),
+      );
+      invalidateBgp();
+    },
+    onError: (err) => handleMutationError(err, 'Failed to delete neighbor'),
+  });
+
+  const resetNeighborMutation = useMutation({
+    mutationFn: (n: BgpNeighborItem) => resetBgpSession(n.address, true),
+    onSuccess: (_res, n) => {
+      setActionError(null);
+      setCliFallback(null);
+      showSuccessToast(
+        t('bgp.toasts.resetSuccessTitle'),
+        t('bgp.toasts.resetSuccessDesc', { address: n.address }),
+      );
+      invalidateBgp();
+    },
+    onError: (err) => handleMutationError(err, 'Failed to reset neighbor'),
+  });
+
+  const resetAllMutation = useMutation({
+    mutationFn: () => resetBgpSession(undefined, true),
+    onSuccess: () => {
+      setActionError(null);
+      setCliFallback(null);
+      showSuccessToast(
+        t('bgp.toasts.resetAllSuccessTitle'),
+        t('bgp.toasts.resetAllSuccessDesc'),
+      );
+      invalidateBgp();
+    },
+    onError: (err) => handleMutationError(err, 'Failed to reset BGP sessions'),
+  });
+
+  const mutatingAddress = toggleNeighborMutation.isPending
+    ? toggleNeighborMutation.variables?.address ?? null
+    : deleteNeighborMutation.isPending
+      ? deleteNeighborMutation.variables?.address ?? null
+      : resetNeighborMutation.isPending
+        ? resetNeighborMutation.variables?.address ?? null
+        : null;
 
   useEffect(() => {
     if (bgpQuery.error instanceof AuthExpiredError) {
@@ -95,14 +222,23 @@ export function BgpPage() {
 
   if (!isLoading && data && !data.configured) {
     return (
-      <EmptyState
-        isFiltered={false}
-        filteredMessage=""
-        clearLabel=""
-        onClear={() => {}}
-        emptyTitle={t('bgp.emptyTitle')}
-        emptyDescription={t('bgp.emptyDescription')}
-      />
+      <>
+        <EmptyState
+          isFiltered={false}
+          filteredMessage=""
+          clearLabel=""
+          onClear={() => {}}
+          emptyTitle={t('bgp.emptyTitle')}
+          emptyDescription={t('bgp.emptyDescription')}
+          actionLabel={t('bgp.config.configureBgp')}
+          onAction={() => setSettingsOpen(true)}
+        />
+        <BgpSettingsModal
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          data={data}
+        />
+      </>
     );
   }
 
@@ -112,8 +248,28 @@ export function BgpPage() {
         activeTab === 'routes' ? 'md:h-full md:min-h-0 md:flex-1' : ''
       }`}
     >
+      {actionError && (
+        <AlertBanner
+          variant="error"
+          codeBlock={cliFallback ?? undefined}
+          onDismiss={() => {
+            setActionError(null);
+            setCliFallback(null);
+          }}
+          dismissLabel={t('common.close')}
+        >
+          {actionError}
+        </AlertBanner>
+      )}
+
       <div className="shrink-0">
-        <BgpSummaryBar data={data} loading={isLoading} />
+        <BgpSummaryBar
+          data={data}
+          loading={isLoading}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onResetAll={() => resetAllMutation.mutate()}
+          resettingAll={resetAllMutation.isPending}
+        />
       </div>
 
       {/* Underline tabs */}
@@ -155,6 +311,12 @@ export function BgpPage() {
           }
           sort={neighborSort}
           onSortChange={(next) => updateSearch({ nsort: formatSort(next) })}
+          mutatingAddress={mutatingAddress}
+          onAddNeighbor={() => setNeighborModal({ open: true, neighbor: null })}
+          onEditNeighbor={(n) => setNeighborModal({ open: true, neighbor: n })}
+          onToggleNeighbor={(n) => toggleNeighborMutation.mutate(n)}
+          onResetNeighbor={(n) => resetNeighborMutation.mutate(n)}
+          onDeleteNeighbor={(n) => deleteNeighborMutation.mutate(n)}
         />
       ) : (
         <BgpRoutesTab
@@ -191,6 +353,28 @@ export function BgpPage() {
           }}
         />
       )}
+
+      {activeTab === 'neighbors' && data?.configured && (
+        <FloatingAddButton
+          label={t('bgp.actions.addNeighbor')}
+          onClick={() => setNeighborModal({ open: true, neighbor: null })}
+        />
+      )}
+
+      <BgpSettingsModal
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        data={data}
+      />
+
+      <BgpNeighborModal
+        open={neighborModal.open}
+        onOpenChange={(open) =>
+          setNeighborModal((prev) => ({ ...prev, open }))
+        }
+        neighbor={neighborModal.neighbor}
+        existingAddresses={(data?.neighbors ?? []).map((n) => n.address)}
+      />
     </div>
   );
 }

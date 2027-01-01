@@ -421,6 +421,12 @@ export interface BgpNeighborItem {
   pfxRcd: number;
   pfxSnt: number;
   description: string;
+  adminDisabled: boolean;
+  updateSource?: string;
+  ebgpMultihop?: number;
+  ipv4Unicast: boolean;
+  ipv6Unicast: boolean;
+  configured: boolean;
 }
 
 export interface BgpRouteItem {
@@ -458,6 +464,7 @@ export interface BgpRoutesData {
 export interface BgpOverviewData {
   configured: boolean;
   routerId: string;
+  configRouterId: string;
   localAs: number;
   vrfId: number;
   ribCount: number;
@@ -466,7 +473,28 @@ export interface BgpOverviewData {
   ribMemoryBytes: number;
   peerCount: number;
   peerMemoryBytes: number;
+  ipv4Networks: string[];
+  ipv6Networks: string[];
   neighbors: BgpNeighborItem[];
+}
+
+export interface BgpSettingsInput {
+  localAs: number;
+  routerId: string;
+  ipv4Networks: string[];
+  ipv6Networks: string[];
+}
+
+export interface BgpNeighborInput {
+  address: string;
+  remoteAs: number;
+  description: string;
+  updateSource: string;
+  ebgpMultihop?: number;
+  password: string;
+  ipv4Unicast: boolean;
+  ipv6Unicast: boolean;
+  shutdown: boolean;
 }
 
 export type OpenVpnStatus = 'on' | 'off';

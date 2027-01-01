@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, Filter } from 'lucide-react';
+import {
+  ChevronDown,
+  Filter,
+  Pencil,
+  Plus,
+  Power,
+  PowerOff,
+  RotateCw,
+  Trash2,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   Select,
@@ -17,9 +26,12 @@ import {
 import { Skeleton } from '@unrealshadow/ui-kit/components/skeleton';
 import type { BgpNeighborItem, BgpPeerState } from '@/api/types';
 import {
+  ActionTooltip,
   CloseCircleButton,
+  ConfirmAction,
   EmptyState,
   ResponsiveTable,
+  VyosButton,
   cycleSort,
   vyosDropdownContentClass,
   vyosSelectTriggerClass,
@@ -35,6 +47,12 @@ interface BgpNeighborsTabProps {
   onStateFilterChange: (next: StateFilter) => void;
   sort: ResponsiveSortState<NeighborSortField> | null;
   onSortChange: (next: ResponsiveSortState<NeighborSortField> | null) => void;
+  mutatingAddress?: string | null;
+  onAddNeighbor?: () => void;
+  onEditNeighbor?: (neighbor: BgpNeighborItem) => void;
+  onToggleNeighbor?: (neighbor: BgpNeighborItem) => void;
+  onResetNeighbor?: (neighbor: BgpNeighborItem) => void;
+  onDeleteNeighbor?: (neighbor: BgpNeighborItem) => void;
 }
 
 export type NeighborSortField =
@@ -84,6 +102,12 @@ export function BgpNeighborsTab({
   onStateFilterChange: setStateFilter,
   sort,
   onSortChange: setSort,
+  mutatingAddress = null,
+  onAddNeighbor,
+  onEditNeighbor,
+  onToggleNeighbor,
+  onResetNeighbor,
+  onDeleteNeighbor,
 }: BgpNeighborsTabProps) {
   const { t } = useTranslation();
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
@@ -195,8 +219,8 @@ export function BgpNeighborsTab({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Desktop / Tablet filter */}
-      <div className="hidden md:flex md:items-center">
+      {/* Desktop / Tablet filter + Add Neighbor */}
+      <div className="hidden md:flex md:items-center md:justify-between md:gap-3">
         <Select
           disabled={loading}
           value={stateFilter}
@@ -226,6 +250,18 @@ export function BgpNeighborsTab({
             ))}
           </SelectContent>
         </Select>
+
+        {onAddNeighbor && (
+          <VyosButton
+            variant="primary"
+            size="sm"
+            disabled={loading}
+            onClick={onAddNeighbor}
+          >
+            <Plus className="size-4" />
+            {t('bgp.actions.addNeighbor')}
+          </VyosButton>
+        )}
       </div>
 
       {/* Mobile toolbar */}
@@ -281,6 +317,8 @@ export function BgpNeighborsTab({
           onClear={() => setStateFilter('all')}
           emptyTitle={t('bgp.neighbors.emptyTitle')}
           emptyDescription={t('bgp.neighbors.emptyDescription')}
+          actionLabel={onAddNeighbor ? t('bgp.actions.addNeighbor') : undefined}
+          onAction={onAddNeighbor}
         />
       ) : (
         <>
@@ -293,7 +331,105 @@ export function BgpNeighborsTab({
               loading={loading}
               sort={sort}
               onSortColumn={(field) => setSort(cycleSort(sort, field))}
-              minTableWidthClass="min-w-[680px]"
+              minTableWidthClass="min-w-[760px]"
+              actionsColumnClassName="w-[128px]"
+              actions={
+                onEditNeighbor || onResetNeighbor || onToggleNeighbor || onDeleteNeighbor
+                  ? (n) => {
+                      const busy = mutatingAddress === n.address;
+                      return (
+                        <>
+                          {onEditNeighbor && (
+                            <ActionTooltip content={t('bgp.actions.edit')} side="top">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                aria-label={t('bgp.actions.edit')}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onEditNeighbor(n);
+                                }}
+                                className="flex size-6 cursor-pointer items-center justify-center rounded-[4px] text-[#A3AEB3] transition-colors hover:bg-[#F3F5F8] hover:text-[#FF9101] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#676D7C] dark:hover:bg-[#303237] dark:hover:text-[#FF9101]"
+                              >
+                                <Pencil className="size-3.5" />
+                              </button>
+                            </ActionTooltip>
+                          )}
+
+                          {onResetNeighbor && !n.adminDisabled && (
+                            <ConfirmAction
+                              message={t('bgp.actions.resetConfirm', {
+                                address: n.address,
+                              })}
+                              confirmLabel={t('bgp.actions.reset')}
+                              cancelLabel={t('bgp.config.cancel')}
+                              confirmTone="primary"
+                              ariaLabel={t('bgp.actions.reset')}
+                              tooltip={t('bgp.actions.reset')}
+                              disabled={busy}
+                              onConfirm={() => onResetNeighbor(n)}
+                            >
+                              <RotateCw className="size-3.5" />
+                            </ConfirmAction>
+                          )}
+
+                          {onToggleNeighbor && (
+                            <ConfirmAction
+                              message={t(
+                                n.adminDisabled
+                                  ? 'bgp.actions.enableConfirm'
+                                  : 'bgp.actions.disableConfirm',
+                                { address: n.address },
+                              )}
+                              confirmLabel={t(
+                                n.adminDisabled
+                                  ? 'bgp.actions.enable'
+                                  : 'bgp.actions.disable',
+                              )}
+                              cancelLabel={t('bgp.config.cancel')}
+                              confirmTone={n.adminDisabled ? 'success' : 'danger'}
+                              ariaLabel={t(
+                                n.adminDisabled
+                                  ? 'bgp.actions.enable'
+                                  : 'bgp.actions.disable',
+                              )}
+                              tooltip={t(
+                                n.adminDisabled
+                                  ? 'bgp.actions.enable'
+                                  : 'bgp.actions.disable',
+                              )}
+                              disabled={busy}
+                              onConfirm={() => onToggleNeighbor(n)}
+                            >
+                              {n.adminDisabled ? (
+                                <Power className="size-3.5" />
+                              ) : (
+                                <PowerOff className="size-3.5" />
+                              )}
+                            </ConfirmAction>
+                          )}
+
+                          {onDeleteNeighbor && (
+                            <ConfirmAction
+                              message={t('bgp.actions.deleteConfirm', {
+                                address: n.address,
+                              })}
+                              confirmLabel={t('bgp.actions.delete')}
+                              cancelLabel={t('bgp.config.cancel')}
+                              confirmTone="danger"
+                              ariaLabel={t('bgp.actions.delete')}
+                              tooltip={t('bgp.actions.delete')}
+                              disabled={busy}
+                              onConfirm={() => onDeleteNeighbor(n)}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </ConfirmAction>
+                          )}
+                        </>
+                      );
+                    }
+                  : undefined
+              }
             />
           </div>
 
@@ -403,6 +539,103 @@ export function BgpNeighborsTab({
                           }`}
                         />
                       </button>
+
+                      {expanded &&
+                        (onEditNeighbor ||
+                          onResetNeighbor ||
+                          onToggleNeighbor ||
+                          onDeleteNeighbor) && (
+                          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#D5E0E7] pt-3 dark:border-[#454852]">
+                            {onEditNeighbor && (
+                              <VyosButton
+                                variant="outline"
+                                size="sm"
+                                disabled={mutatingAddress === n.address}
+                                onClick={() => onEditNeighbor(n)}
+                              >
+                                <Pencil className="size-3.5" />
+                                {t('bgp.actions.edit')}
+                              </VyosButton>
+                            )}
+                            {onResetNeighbor && !n.adminDisabled && (
+                              <ConfirmAction
+                                message={t('bgp.actions.resetConfirm', {
+                                  address: n.address,
+                                })}
+                                confirmLabel={t('bgp.actions.reset')}
+                                cancelLabel={t('bgp.config.cancel')}
+                                confirmTone="primary"
+                                ariaLabel={t('bgp.actions.reset')}
+                                hideTooltip
+                                disabled={mutatingAddress === n.address}
+                                onConfirm={() => onResetNeighbor(n)}
+                                triggerClassName="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] px-2.5 font-sans text-[14px] font-medium leading-[20px] tracking-[-0.02em] text-[#676D7C] transition-colors hover:bg-[#E7ECF1] hover:text-[#202027] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#A3AEB3] dark:hover:bg-[#3C3F47] dark:hover:text-white"
+                              >
+                                <RotateCw className="size-3.5" />
+                                {t('bgp.actions.reset')}
+                              </ConfirmAction>
+                            )}
+                            {onToggleNeighbor && (
+                              <ConfirmAction
+                                message={t(
+                                  n.adminDisabled
+                                    ? 'bgp.actions.enableConfirm'
+                                    : 'bgp.actions.disableConfirm',
+                                  { address: n.address },
+                                )}
+                                confirmLabel={t(
+                                  n.adminDisabled
+                                    ? 'bgp.actions.enable'
+                                    : 'bgp.actions.disable',
+                                )}
+                                cancelLabel={t('bgp.config.cancel')}
+                                confirmTone={n.adminDisabled ? 'success' : 'danger'}
+                                ariaLabel={t(
+                                  n.adminDisabled
+                                    ? 'bgp.actions.enable'
+                                    : 'bgp.actions.disable',
+                                )}
+                                hideTooltip
+                                disabled={mutatingAddress === n.address}
+                                onConfirm={() => onToggleNeighbor(n)}
+                                triggerClassName={
+                                  n.adminDisabled
+                                    ? 'inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] px-2.5 font-sans text-[14px] font-medium leading-[20px] tracking-[-0.02em] text-[#676D7C] transition-colors hover:bg-[#47D682]/15 hover:text-[#1F8A4C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#A3AEB3] dark:hover:bg-[#47D682]/20 dark:hover:text-[#47D682]'
+                                    : 'inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] px-2.5 font-sans text-[14px] font-medium leading-[20px] tracking-[-0.02em] text-[#676D7C] transition-colors hover:bg-[#F65555]/10 hover:text-[#F65555] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#A3AEB3] dark:hover:bg-[#F65555]/15 dark:hover:text-[#FF7070]'
+                                }
+                              >
+                                {n.adminDisabled ? (
+                                  <Power className="size-3.5" />
+                                ) : (
+                                  <PowerOff className="size-3.5" />
+                                )}
+                                {t(
+                                  n.adminDisabled
+                                    ? 'bgp.actions.enable'
+                                    : 'bgp.actions.disable',
+                                )}
+                              </ConfirmAction>
+                            )}
+                            {onDeleteNeighbor && (
+                              <ConfirmAction
+                                message={t('bgp.actions.deleteConfirm', {
+                                  address: n.address,
+                                })}
+                                confirmLabel={t('bgp.actions.delete')}
+                                cancelLabel={t('bgp.config.cancel')}
+                                confirmTone="danger"
+                                ariaLabel={t('bgp.actions.delete')}
+                                hideTooltip
+                                disabled={mutatingAddress === n.address}
+                                onConfirm={() => onDeleteNeighbor(n)}
+                                triggerClassName="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] px-2.5 font-sans text-[14px] font-medium leading-[20px] tracking-[-0.02em] text-[#676D7C] transition-colors hover:bg-[#F65555]/10 hover:text-[#F65555] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9101] disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#A3AEB3] dark:hover:bg-[#F65555]/15 dark:hover:text-[#FF7070]"
+                              >
+                                <Trash2 className="size-3.5" />
+                                {t('bgp.actions.delete')}
+                              </ConfirmAction>
+                            )}
+                          </div>
+                        )}
                     </div>
                   );
                 })}

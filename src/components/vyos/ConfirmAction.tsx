@@ -24,7 +24,7 @@ export interface ConfirmActionProps {
   message: ReactNode;
   confirmLabel: string;
   cancelLabel: string;
-  confirmTone: 'danger' | 'success' | 'warning';
+  confirmTone: 'danger' | 'success' | 'warning' | 'primary';
   ariaLabel: string;
   tooltip?: string;
   disabled?: boolean;
@@ -39,6 +39,7 @@ const CONFIRM_VARIANT: Record<ConfirmActionProps['confirmTone'], VyosButtonVaria
   danger: 'danger',
   success: 'success',
   warning: 'primary',
+  primary: 'primary',
 };
 
 const TRIGGER_TONE_CLASS: Record<ConfirmActionProps['confirmTone'], string> = {
@@ -48,6 +49,8 @@ const TRIGGER_TONE_CLASS: Record<ConfirmActionProps['confirmTone'], string> = {
     'hover:bg-[#F65555]/12 hover:text-[#DC3B3B] focus-visible:text-[#DC3B3B] dark:hover:bg-[#F65555]/20 dark:hover:text-[#FF7070] dark:focus-visible:text-[#FF7070]',
   success:
     'hover:bg-[#47D682]/15 hover:text-[#1F8A4C] focus-visible:text-[#1F8A4C] dark:hover:bg-[#47D682]/20 dark:hover:text-[#47D682] dark:focus-visible:text-[#47D682]',
+  primary:
+    'hover:bg-[#F3F5F8] hover:text-[#303237] focus-visible:text-[#303237] dark:hover:bg-[#303237] dark:hover:text-white dark:focus-visible:text-white',
 };
 
 const TRIGGER_BASE_CLASS =

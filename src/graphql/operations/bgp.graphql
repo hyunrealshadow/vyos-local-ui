@@ -13,6 +13,20 @@ query BgpSummaryAndNeighbors {
       result
     }
   }
+  bgpCfg: ShowConfig(data: { path: ["protocols", "bgp"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+
+mutation ResetBgp($command: String!) {
+  ResetBgp(data: { command: $command }) {
+    success
+    errors
+  }
 }
 
 query BgpRoutes(

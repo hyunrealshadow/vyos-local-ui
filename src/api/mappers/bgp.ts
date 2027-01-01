@@ -13,6 +13,141 @@ type RawRecord = Record<string, unknown>;
 export interface BgpOverviewGraphqlPayload {
   ShowSummaryBgp?: VyosGraphqlEnvelope<RawRecord>;
   ShowNeighborsBgp?: VyosGraphqlEnvelope<unknown[]>;
+  bgpCfg?: VyosGraphqlEnvelope<string>;
+}
+
+interface ParsedBgpNeighborCfg {
+  address: string;
+  remoteAs: number;
+  description: string;
+  shutdown: boolean;
+  updateSource?: string;
+  ebgpMultihop?: number;
+  ipv4Unicast: boolean;
+  ipv6Unicast: boolean;
+}
+
+interface ParsedBgpConfig {
+  systemAs: number;
+  routerId: string;
+  ipv4Networks: string[];
+  ipv6Networks: string[];
+  neighbors: Map<string, ParsedBgpNeighborCfg>;
+}
+
+function unquote(val: string): string {
+  const t = val.trim();
+  if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) {
+    return t.slice(1, -1);
+  }
+  return t;
+}
+
+function parseBgpConfig(raw?: string): ParsedBgpConfig {
+  const result: ParsedBgpConfig = {
+    systemAs: 0,
+    routerId: '',
+    ipv4Networks: [],
+    ipv6Networks: [],
+    neighbors: new Map(),
+  };
+  if (!raw || typeof raw !== 'string') return result;
+
+  const stack: string[] = [];
+  let currentNeighbor: ParsedBgpNeighborCfg | null = null;
+
+  for (const rawLine of raw.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+
+    if (line === '}') {
+      const closed = stack.pop();
+      if (closed?.startsWith('neighbor:')) {
+        if (currentNeighbor) {
+          result.neighbors.set(currentNeighbor.address, currentNeighbor);
+          currentNeighbor = null;
+        }
+      }
+      continue;
+    }
+
+    if (line.endsWith('{')) {
+      const header = line.slice(0, -1).trim();
+      const parts = header.split(/\s+/);
+
+      if (parts[0] === 'neighbor' && parts[1] && stack.length === 0) {
+        const addr = unquote(parts[1]);
+        currentNeighbor = {
+          address: addr,
+          remoteAs: 0,
+          description: '',
+          shutdown: false,
+          ipv4Unicast: false,
+          ipv6Unicast: false,
+        };
+        stack.push(`neighbor:${addr}`);
+        continue;
+      }
+
+      if (currentNeighbor && stack.length === 2 && stack[1] === 'address-family') {
+        if (parts[0] === 'ipv4-unicast') currentNeighbor.ipv4Unicast = true;
+        if (parts[0] === 'ipv6-unicast') currentNeighbor.ipv6Unicast = true;
+      }
+
+      if (
+        !currentNeighbor &&
+        stack.length === 2 &&
+        stack[0] === 'address-family' &&
+        parts[0] === 'network' &&
+        parts[1]
+      ) {
+        const cidr = unquote(parts[1]);
+        if (stack[1] === 'ipv4-unicast' && !result.ipv4Networks.includes(cidr)) {
+          result.ipv4Networks.push(cidr);
+        } else if (stack[1] === 'ipv6-unicast' && !result.ipv6Networks.includes(cidr)) {
+          result.ipv6Networks.push(cidr);
+        }
+      }
+
+      stack.push(parts[0] || header);
+      continue;
+    }
+
+    // Leaf lines
+    const tokens = line.split(/\s+/);
+    const key = tokens[0];
+    const rest = unquote(line.slice(key.length).trim());
+
+    if (stack.length === 0 && key === 'system-as') {
+      result.systemAs = toNum(rest, 0);
+      continue;
+    }
+
+    if (stack.length === 1 && stack[0] === 'parameters' && key === 'router-id') {
+      result.routerId = rest;
+      continue;
+    }
+
+    if (currentNeighbor && stack.length === 1) {
+      if (key === 'remote-as') currentNeighbor.remoteAs = toNum(rest, 0);
+      else if (key === 'description') currentNeighbor.description = rest;
+      else if (key === 'update-source') currentNeighbor.updateSource = rest;
+      else if (key === 'ebgp-multihop') {
+        const n = toNum(rest, 0);
+        if (n > 0) currentNeighbor.ebgpMultihop = n;
+      } else if (key === 'shutdown') {
+        currentNeighbor.shutdown = true;
+      }
+      continue;
+    }
+
+    if (currentNeighbor && stack.length === 2 && stack[1] === 'address-family') {
+      if (key === 'ipv4-unicast') currentNeighbor.ipv4Unicast = true;
+      if (key === 'ipv6-unicast') currentNeighbor.ipv6Unicast = true;
+    }
+  }
+
+  return result;
 }
 
 export interface BgpRoutesGraphqlPayload {
@@ -180,6 +315,9 @@ function mapRoutes(rawList: unknown, family: 'ipv4' | 'ipv6'): BgpRouteItem[] {
 }
 
 export function mapBgpOverview(payload: BgpOverviewGraphqlPayload): BgpOverviewData {
+  const cfgRaw = payload.bgpCfg?.success ? payload.bgpCfg.data?.result : undefined;
+  const parsedCfg = parseBgpConfig(typeof cfgRaw === 'string' ? cfgRaw : undefined);
+
   const summaryRoot = payload.ShowSummaryBgp?.success
     ? payload.ShowSummaryBgp.data?.result
     : undefined;
@@ -231,20 +369,29 @@ export function mapBgpOverview(payload: BgpOverviewGraphqlPayload): BgpOverviewD
       const uptimeRaw = toStr(peer.peer_uptime ?? peer.peerUptime);
       const uptime = !uptimeRaw || uptimeRaw.toLowerCase() === 'never' ? 'Never' : uptimeRaw;
 
+      const cfg = parsedCfg.neighbors.get(address);
+      const isAdminDisabled = Boolean(cfg?.shutdown) || state === 'Disabled';
+
       neighbors.push({
         address,
-        remoteAs: toNum(peer.remote_as ?? peer.remoteAs ?? detail?.remote_as, 0),
+        remoteAs: toNum(peer.remote_as ?? peer.remoteAs ?? detail?.remote_as, cfg?.remoteAs ?? 0),
         msgRcvd: toNum(peer.msg_rcvd ?? peer.msgRcvd, 0),
         msgSent: toNum(peer.msg_sent ?? peer.msgSent, 0),
         inQ: toNum(peer.inq ?? peer.inQ, 0),
         outQ: toNum(peer.outq ?? peer.outQ, 0),
         uptime,
         uptimeMsec: toNum(peer.peer_uptime_msec ?? peer.peerUptimeMsec, 0),
-        state,
+        state: isAdminDisabled ? 'Disabled' : state,
         rawState: rawState || state,
         pfxRcd: toNum(peer.pfx_rcd ?? peer.pfxRcd, 0),
         pfxSnt: toNum(peer.pfx_snt ?? peer.pfxSnt, 0),
-        description: toStr(peer.desc ?? detail?.nbr_desc),
+        description: toStr(peer.desc ?? detail?.nbr_desc) || cfg?.description || '',
+        adminDisabled: isAdminDisabled,
+        updateSource: cfg?.updateSource,
+        ebgpMultihop: cfg?.ebgpMultihop,
+        ipv4Unicast: cfg ? cfg.ipv4Unicast : !address.includes(':'),
+        ipv6Unicast: cfg ? cfg.ipv6Unicast : address.includes(':'),
+        configured: Boolean(cfg),
       });
     }
   }
@@ -257,22 +404,58 @@ export function mapBgpOverview(payload: BgpOverviewGraphqlPayload): BgpOverviewD
       if (!address || seenAddresses.has(address)) continue;
       seenAddresses.add(address);
       const rawState = toStr(rec.bgp_state);
+      const cfg = parsedCfg.neighbors.get(address);
+      const state = normalizePeerState(rawState);
+      const isAdminDisabled = Boolean(cfg?.shutdown) || state === 'Disabled';
       neighbors.push({
         address,
-        remoteAs: toNum(rec.remote_as, 0),
+        remoteAs: toNum(rec.remote_as, cfg?.remoteAs ?? 0),
         msgRcvd: 0,
         msgSent: 0,
         inQ: 0,
         outQ: 0,
         uptime: 'Never',
         uptimeMsec: 0,
-        state: normalizePeerState(rawState),
+        state: isAdminDisabled ? 'Disabled' : state,
         rawState: rawState || 'Down',
         pfxRcd: 0,
         pfxSnt: 0,
-        description: toStr(rec.nbr_desc),
+        description: toStr(rec.nbr_desc) || cfg?.description || '',
+        adminDisabled: isAdminDisabled,
+        updateSource: cfg?.updateSource,
+        ebgpMultihop: cfg?.ebgpMultihop,
+        ipv4Unicast: cfg ? cfg.ipv4Unicast : !address.includes(':'),
+        ipv6Unicast: cfg ? cfg.ipv6Unicast : address.includes(':'),
+        configured: Boolean(cfg),
       });
     }
+  }
+
+  // Append configured neighbors not yet present in FRR summary (e.g. freshly created or shutdown)
+  for (const cfg of parsedCfg.neighbors.values()) {
+    if (seenAddresses.has(cfg.address)) continue;
+    seenAddresses.add(cfg.address);
+    neighbors.push({
+      address: cfg.address,
+      remoteAs: cfg.remoteAs,
+      msgRcvd: 0,
+      msgSent: 0,
+      inQ: 0,
+      outQ: 0,
+      uptime: 'Never',
+      uptimeMsec: 0,
+      state: cfg.shutdown ? 'Disabled' : 'Idle',
+      rawState: cfg.shutdown ? 'Admin' : 'Idle',
+      pfxRcd: 0,
+      pfxSnt: 0,
+      description: cfg.description,
+      adminDisabled: cfg.shutdown,
+      updateSource: cfg.updateSource,
+      ebgpMultihop: cfg.ebgpMultihop,
+      ipv4Unicast: cfg.ipv4Unicast,
+      ipv6Unicast: cfg.ipv6Unicast,
+      configured: true,
+    });
   }
 
   const ipv4RibCount = toNum(v4Summary?.rib_count ?? v4Summary?.ribCount, 0);
@@ -290,13 +473,23 @@ export function mapBgpOverview(payload: BgpOverviewGraphqlPayload): BgpOverviewD
     toNum(v4Summary?.peer_memory ?? v4Summary?.peerMemory, 0) +
     toNum(v6Summary?.peer_memory ?? v6Summary?.peerMemory, 0);
 
-  const localAs = toNum(afSummary?.as, 0);
-  const routerId = toStr(afSummary?.router_id ?? afSummary?.routerId);
-  const configured = Boolean(localAs > 0 || routerId || neighbors.length > 0 || ribCount > 0);
+  const localAs = toNum(afSummary?.as, 0) || parsedCfg.systemAs;
+  const frrRouterId = toStr(afSummary?.router_id ?? afSummary?.routerId);
+  const routerId = frrRouterId || parsedCfg.routerId;
+  const configured = Boolean(
+    localAs > 0 ||
+      parsedCfg.systemAs > 0 ||
+      parsedCfg.routerId ||
+      routerId ||
+      neighbors.length > 0 ||
+      parsedCfg.neighbors.size > 0 ||
+      ribCount > 0,
+  );
 
   return {
     configured,
     routerId: routerId || '—',
+    configRouterId: parsedCfg.routerId,
     localAs,
     vrfId: toNum(afSummary?.vrf_id ?? afSummary?.vrfId, 0),
     ribCount,
@@ -305,6 +498,8 @@ export function mapBgpOverview(payload: BgpOverviewGraphqlPayload): BgpOverviewD
     ribMemoryBytes,
     peerCount,
     peerMemoryBytes,
+    ipv4Networks: parsedCfg.ipv4Networks,
+    ipv6Networks: parsedCfg.ipv6Networks,
     neighbors,
   };
 }
