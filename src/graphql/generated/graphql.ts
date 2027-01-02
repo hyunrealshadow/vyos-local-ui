@@ -65,6 +65,20 @@ export type IpsecOverviewQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type IpsecOverviewQuery = { ShowConnectionsIpsec: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowConnectionsSummaryIpsec: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, ShowSaIpsec: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
 
+export type L2tpOverviewQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type L2tpOverviewQuery = { l2tpStats: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, l2tpSessions: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, pptpStats: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, pptpSessions: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, l2tpCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null, pptpCfg: { success: boolean, errors: Array<string | null> | null, data: { result: unknown } | null } | null };
+
+export type ResetL2tpConnectionMutationVariables = Exact<{
+  protocol: string;
+  username?: string | null | undefined;
+  interface?: string | null | undefined;
+}>;
+
+
+export type ResetL2tpConnectionMutation = { ResetConnResetVpn: { success: boolean, errors: Array<string | null> | null } | null };
+
 export type SystemLogsQueryVariables = Exact<{
   count?: number | null | undefined;
   reverse?: boolean | null | undefined;
@@ -426,6 +440,62 @@ export const IpsecOverviewDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<IpsecOverviewQuery, IpsecOverviewQueryVariables>;
+export const L2tpOverviewDocument = new TypedDocumentString(`
+    query L2tpOverview {
+  l2tpStats: ShowStatisticsAccelppp(data: { protocol: "l2tp" }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  l2tpSessions: ShowSessionsAccelppp(data: { protocol: "l2tp" }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  pptpStats: ShowStatisticsAccelppp(data: { protocol: "pptp" }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  pptpSessions: ShowSessionsAccelppp(data: { protocol: "pptp" }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  l2tpCfg: ShowConfig(data: { path: ["vpn", "l2tp", "remote-access"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+  pptpCfg: ShowConfig(data: { path: ["vpn", "pptp", "remote-access"] }) {
+    success
+    errors
+    data {
+      result
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<L2tpOverviewQuery, L2tpOverviewQueryVariables>;
+export const ResetL2tpConnectionDocument = new TypedDocumentString(`
+    mutation ResetL2tpConnection($protocol: String!, $username: String, $interface: String) {
+  ResetConnResetVpn(
+    data: { protocol: $protocol, username: $username, interface: $interface }
+  ) {
+    success
+    errors
+  }
+}
+    `) as unknown as TypedDocumentString<ResetL2tpConnectionMutation, ResetL2tpConnectionMutationVariables>;
 export const SystemLogsDocument = new TypedDocumentString(`
     query SystemLogs($count: Int = 500, $reverse: Boolean = true) {
   ShowLog(data: { count: $count, reverse: $reverse }) {

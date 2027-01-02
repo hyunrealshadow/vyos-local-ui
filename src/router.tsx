@@ -10,6 +10,7 @@ import {
   validateDashboardSearch,
   validateInterfacesSearch,
   validateIpsecSearch,
+  validateL2tpSearch,
   validateLogsSearch,
   validateOpenVpnDetailSearch,
   validateOpenVpnSearch,
@@ -26,6 +27,7 @@ import { AlertsPage } from '@/pages/AlertsPage';
 import { BgpPage } from '@/pages/BgpPage';
 import { LogsPage } from '@/pages/LogsPage';
 import { IpsecPage } from '@/pages/IpsecPage';
+import { L2tpPage } from '@/pages/L2tpPage';
 import { OpenVpnPage } from '@/pages/OpenVpnPage';
 import { OpenVpnServerDetailPage } from '@/pages/OpenVpnServerDetailPage';
 import { SystemPage } from '@/pages/SystemPage';
@@ -131,12 +133,8 @@ const openvpnServerDetailRoute = createRoute({
 const l2tpRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: '/vpn/l2tp',
-  component: () => (
-    <PlaceholderPage
-      titleKey="placeholder.l2tp.title"
-      descriptionKey="placeholder.l2tp.description"
-    />
-  ),
+  validateSearch: validateL2tpSearch,
+  component: L2tpPage,
 });
 
 const dhcpRoute = createRoute({

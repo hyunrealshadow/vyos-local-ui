@@ -569,3 +569,108 @@ export interface IpsecOverviewData {
   totalCount: number;
   tunnels: IpsecTunnelItem[];
 }
+
+export type L2tpProtocol = 'l2tp' | 'pptp';
+export type L2tpSessionState = 'active' | 'starting' | 'finishing';
+
+export interface L2tpSessionItem {
+  id: string;
+  ifname: string;
+  username: string;
+  ip: string;
+  ip6: string;
+  rateLimit: string;
+  type: L2tpProtocol;
+  comp: string;
+  state: L2tpSessionState;
+  rxBytes: number;
+  rxBytesLabel: string;
+  txBytes: number;
+  txBytesLabel: string;
+  uptimeSeconds: number;
+  uptimeLabel: string;
+  callingSid: string;
+  calledSid: string;
+  sid: string;
+}
+
+export interface L2tpLocalUserItem {
+  protocol: L2tpProtocol;
+  username: string;
+  staticIp: string;
+  rateLimitDownload?: number;
+  rateLimitUpload?: number;
+  disabled: boolean;
+}
+
+export interface L2tpIpPoolItem {
+  protocol: L2tpProtocol;
+  name: string;
+  ranges: string[];
+  nextPool: string;
+  isDefault: boolean;
+  capacity: number;
+}
+
+export interface L2tpServerConfig {
+  configured: boolean;
+  outsideAddress: string;
+  gatewayAddress: string;
+  defaultPool: string;
+  nameServers: string[];
+  authMode: string;
+  hasIpsecPsk: boolean;
+  mtu?: number;
+  maxSessions?: number;
+}
+
+export interface L2tpOverviewData {
+  configured: boolean;
+  l2tpConfigured: boolean;
+  pptpConfigured: boolean;
+  activeCount: number;
+  startingCount: number;
+  finishingCount: number;
+  uptime: string;
+  cpuLoadPercent: number;
+  l2tpConfig: L2tpServerConfig;
+  pptpConfig: L2tpServerConfig;
+  pools: L2tpIpPoolItem[];
+  sessions: L2tpSessionItem[];
+  localUsers: L2tpLocalUserItem[];
+}
+
+export interface L2tpSettingsInput {
+  protocol: L2tpProtocol;
+  outsideAddress: string;
+  gatewayAddress: string;
+  defaultPool?: string;
+  /** Used when bootstrapping a new server or when no pools exist yet */
+  initialPoolName?: string;
+  initialPoolRange?: string;
+  /** Required by VyOS when bootstrapping authentication mode local on a new server */
+  initialUsername?: string;
+  initialPassword?: string;
+  nameServers: string[];
+  ipsecPsk?: string;
+  mtu?: number;
+  maxSessions?: number;
+}
+
+export interface L2tpIpPoolInput {
+  protocol: L2tpProtocol;
+  name: string;
+  ranges: string[];
+  nextPool: string;
+  setAsDefault: boolean;
+}
+
+export interface L2tpLocalUserInput {
+  protocol: L2tpProtocol;
+  username: string;
+  password: string;
+  staticIp: string;
+  rateLimitDownload?: number;
+  rateLimitUpload?: number;
+  disabled: boolean;
+}

@@ -267,6 +267,29 @@ export const IPSEC_COLUMNS = [
 
 export const IPSEC_SORT_FIELDS = IPSEC_COLUMNS;
 
+export const L2TP_SESSION_COLUMNS = [
+  'ifname',
+  'username',
+  'ip',
+  'rateLimit',
+  'type',
+  'comp',
+  'state',
+  'rxBytes',
+  'txBytes',
+  'uptime',
+] as const;
+
+export const L2TP_POOL_SORT_FIELDS = ['name', 'protocol', 'capacity'] as const;
+
+export const L2TP_USER_SORT_FIELDS = [
+  'username',
+  'protocol',
+  'staticIp',
+  'rateLimit',
+  'status',
+] as const;
+
 // 1. Dashboard
 export interface DashboardSearch {
   routes?: 'ipv6';
@@ -462,4 +485,54 @@ export function validateIpsecSearch(
       ? formatStringList(colList)
       : undefined;
   return cleanSearch({ sort, cols });
+}
+
+// 10. L2TP/PPTP
+export interface L2tpSearch {
+  tab?: 'pools' | 'users';
+  q?: string;
+  state?: 'active' | 'starting' | 'finishing';
+  proto?: 'l2tp' | 'pptp';
+  sort?: string;
+  psort?: string;
+  usort?: string;
+  cols?: string;
+}
+
+export function validateL2tpSearch(
+  search: Record<string, unknown>,
+): L2tpSearch {
+  const tab = parseEnum(
+    search.tab,
+    ['sessions', 'pools', 'users'] as const,
+    'sessions',
+  );
+  const q = parseSearchQuery(search.q);
+  const state = parseEnum(
+    search.state,
+    ['all', 'active', 'starting', 'finishing'] as const,
+    'all',
+  );
+  const proto = parseEnum(search.proto, ['all', 'l2tp', 'pptp'] as const, 'all');
+  const sort = formatSort(parseSort(search.sort, L2TP_SESSION_COLUMNS));
+  const psort = formatSort(parseSort(search.psort, L2TP_POOL_SORT_FIELDS));
+  const usort = formatSort(parseSort(search.usort, L2TP_USER_SORT_FIELDS));
+  const colList = parseStringList(search.cols, L2TP_SESSION_COLUMNS);
+  const cols =
+    colList.length > 0 && colList.length < L2TP_SESSION_COLUMNS.length
+      ? formatStringList(colList)
+      : undefined;
+  return cleanSearch({
+    tab: tab === 'pools' || tab === 'users' ? tab : undefined,
+    q,
+    state:
+      state === 'active' || state === 'starting' || state === 'finishing'
+        ? state
+        : undefined,
+    proto: proto === 'l2tp' || proto === 'pptp' ? proto : undefined,
+    sort,
+    psort,
+    usort,
+    cols,
+  });
 }
